@@ -1,0 +1,52 @@
+# 靈元院 https://lyyuan.tw robots.txt
+# 政策：允許搜尋、AI 檢索與引用；原則上封鎖模型訓練用途。
+# 各平台規範依官方文件於 2026-11 查核（OpenAI、Anthropic、Google、Apple、Perplexity、Meta）。
+# 注意：本檔不 Disallow 任何設有 noindex 的頁面，讓搜尋引擎可以讀到 noindex。
+# 本檔由 scripts/seo/sitemap.mjs --check 在 CI 與部署前驗證。
+
+# 一般爬蟲：全站可抓取
+User-agent: *
+Allow: /
+
+# 搜尋引擎與 AI 搜尋／檢索／引用：明確允許
+# Googlebot（Google 搜尋）、Bingbot（Bing／Copilot 搜尋）、Applebot（Siri／Spotlight／Safari 搜尋）
+# OAI-SearchBot（ChatGPT 搜尋）、ChatGPT-User（ChatGPT 使用者觸發的讀取）
+# Claude-SearchBot（Claude 搜尋）、Claude-User（Claude 使用者觸發的讀取）
+# PerplexityBot（Perplexity 搜尋）、Perplexity-User（Perplexity 使用者觸發的讀取）
+# Meta-WebIndexer（Meta AI 搜尋引用）
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Meta-WebIndexer
+Allow: /
+
+# 生成式 AI 模型訓練：封鎖
+# GPTBot（OpenAI 模型訓練）
+# Google-Extended（Gemini 模型訓練與 Google 搜尋以外的 Gemini grounding；不影響 Google 搜尋與排名）
+# Applebot-Extended（Apple 基礎模型訓練；不影響 Apple 搜尋）
+# ClaudeBot（Anthropic 模型訓練）、anthropic-ai（Anthropic 舊版代號，保留以相容）
+# CCBot（Common Crawl，常被用於模型訓練資料集）
+# Bytespider（字節跳動）
+# meta-externalagent（Meta AI 模型訓練）
+User-agent: GPTBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+Disallow: /
+
+# IETF aipref 草案的通用 AI 訓練偏好（Anthropic 已開始採用；Google 預計 2027 年初支援）
+# 只表達「不同意用於 AI 訓練」，不影響任何爬蟲的抓取。
+User-agent: __usage_ai-training
+Disallow: /
+
+Sitemap: https://lyyuan.tw/sitemap.xml
