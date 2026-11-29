@@ -13,7 +13,8 @@ const css = readFileSync(join(root, 'site-footer.css'));
 const version = createHash('sha1').update(css).update(template).digest('hex').slice(0, 8);
 const linkTag = `<link rel="stylesheet" href="/site-footer.css?v=${version}">`;
 // 預覽、後台與暫存頁不納入（沒有頁尾的頁面本來就不會被改）
-const skip = /(^|\/)(node_modules|\.git|partials|previews|scripts)(\/|$)|preview|admin/i;
+// spiritual-aesthetics.html：靈性美學館沿用館內專屬頁尾（原本由 iframe 內的預覽頁顯示），維持既有 CIS 不套用全站頁尾。
+const skip = /(^|\/)(node_modules|\.git|partials|previews|scripts)(\/|$)|preview|admin|(^|\/)spiritual-aesthetics\.html$/i;
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const p = join(dir, name);
