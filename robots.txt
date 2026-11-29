@@ -1,7 +1,7 @@
 # 靈元院 https://lyyuan.tw robots.txt
-# 政策：允許搜尋、AI 檢索與引用；原則上封鎖模型訓練用途。
+# 政策：允許搜尋與 AI 檢索；Google-Extended 只開放公開品牌頁，其餘模型訓練原則上封鎖。
 # 各平台規範依官方文件於 2026-11 查核（OpenAI、Anthropic、Google、Apple、Perplexity、Meta）。
-# 注意：本檔不 Disallow 任何設有 noindex 的頁面，讓搜尋引擎可以讀到 noindex。
+# 注意：Googlebot 等搜尋爬蟲不 Disallow 設有 noindex 的頁面，以便讀取 noindex；Google-Extended 為獨立的內容使用政策。
 # 本檔由 scripts/seo/sitemap.mjs --check 在 CI 與部署前驗證。
 
 # 一般爬蟲：全站可抓取
@@ -26,16 +26,38 @@ User-agent: Perplexity-User
 User-agent: Meta-WebIndexer
 Allow: /
 
-# 生成式 AI 模型訓練：封鎖
-# GPTBot（OpenAI 模型訓練）
-# Google-Extended（Gemini 模型訓練與 Google 搜尋以外的 Gemini grounding；不影響 Google 搜尋與排名）
-# Applebot-Extended（Apple 基礎模型訓練；不影響 Apple 搜尋）
-# ClaudeBot（Anthropic 模型訓練）、anthropic-ai（Anthropic 舊版代號，保留以相容）
-# CCBot（Common Crawl，常被用於模型訓練資料集）
-# Bytespider（字節跳動）
-# meta-externalagent（Meta AI 模型訓練）
-User-agent: GPTBot
+# Google-Extended：僅開放已上線的公開品牌／服務介紹頁供 Gemini 等產品使用。
+# 訓練與 Gemini App 引用無法各自獨立設定；開放這些頁面也代表允許相關模型訓練用途。
+# 採完整路徑白名單並以 $ 鎖定結尾；其他全部拒絕（含文選、會員專區、付費內容、預覽／後台）。
+# 將來 /about/yuse/、/collaboration/、/media/ 正式上線後，須另案加入白名單及 CI 驗證。
 User-agent: Google-Extended
+Disallow: /
+Allow: /$
+Allow: /index.html$
+Allow: /books.html$
+Allow: /talks/$
+Allow: /membership.html$
+Allow: /courses/$
+Allow: /courses/lingji-practice.html$
+Allow: /courses/spiritual-awakening.html$
+Allow: /courses/spiritual-awakening-advanced.html$
+Allow: /courses/male-yoga-energy.html$
+Allow: /courses/male-yoga-energy-advanced.html$
+Allow: /courses/refined-dialogue.html$
+Allow: /courses/lecture-series.html$
+Allow: /services/$
+Allow: /services/naming.html$
+Allow: /niandian.html$
+Allow: /dizhi.html$
+Allow: /lixing.html$
+Allow: /fahui.html$
+Allow: /wuji-chanyi-2026/$
+Allow: /spiritual-aesthetics.html$
+
+# 其他生成式 AI 模型訓練用途：封鎖。
+# GPTBot（OpenAI）、Applebot-Extended（Apple）、ClaudeBot（Anthropic）
+# anthropic-ai（舊版代號）、CCBot（Common Crawl）、Bytespider、meta-externalagent（Meta）
+User-agent: GPTBot
 User-agent: Applebot-Extended
 User-agent: ClaudeBot
 User-agent: anthropic-ai

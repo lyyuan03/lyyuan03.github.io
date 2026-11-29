@@ -65,7 +65,11 @@ const robotsCases = {
   "wildcard disallow": [/User-agent: \*\nAllow: \//, "User-agent: *\nDisallow: /admin.html", /不得 Disallow/],
   "training bot not blocked": [/User-agent: GPTBot\n/, "", /gptbot/],
   "search bot blocked": [/User-agent: Meta-WebIndexer\nAllow: \//, "User-agent: Meta-WebIndexer\nDisallow: /", /OAI-SearchBot|oai-searchbot|搜尋/i],
-  "missing sitemap line": [/Sitemap: .*/, "", /Sitemap/]
+  "missing sitemap line": [/Sitemap: .*/, "", /Sitemap/],
+  "Google-Extended broad allow": [/Allow: \/books\.html\$/, "Allow: /", /Google-Extended/],
+  "Google-Extended missing brand page": [/Allow: \/books\.html\$\n/, "", /Google-Extended/],
+  "Google-Extended exposing article": [/Allow: \/books\.html\$/, "Allow: /articles.html$", /Google-Extended/],
+  "Google-Extended no default deny": [/User-agent: Google-Extended\nDisallow: \/\n/, "User-agent: Google-Extended\n", /Google-Extended/]
 };
 for (const [name, [from, to, expect]] of Object.entries(robotsCases)) {
   test(`robots rejects ${name}`, () => {

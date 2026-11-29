@@ -9,7 +9,7 @@
 //
 // 每個列入 sitemap 的網址必須：在白名單內、對應的 HTML 存在於發布內容、沒有 noindex、
 // canonical 指向自己、不是 meta refresh / location.replace 轉址、不是預覽／測試／後台／會員頁、
-// 不含付費文章標記。robots.txt 不得對已設 noindex 的頁面下 Disallow（否則爬蟲讀不到 noindex）。
+// 不含付費文章標記。搜尋爬蟲不得對設有 noindex 的頁面下 Disallow（Google-Extended 使用政策獨立處理）。
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -65,7 +65,31 @@ function buildXml() {
 // ---- robots.txt policy -------------------------------------------------
 // 依各平台官方文件（2026-11 查核）：搜尋、AI 檢索與引用用的爬蟲允許；模型訓練用的封鎖。
 const SEARCH_AGENTS = ["googlebot", "bingbot", "applebot", "oai-searchbot", "chatgpt-user", "claude-searchbot", "claude-user", "perplexitybot", "perplexity-user", "meta-webindexer"];
-const TRAINING_AGENTS = ["gptbot", "google-extended", "applebot-extended", "claudebot", "anthropic-ai", "ccbot", "bytespider", "meta-externalagent", "__usage_ai-training"];
+const TRAINING_AGENTS = ["gptbot", "applebot-extended", "claudebot", "anthropic-ai", "ccbot", "bytespider", "meta-externalagent", "__usage_ai-training"];
+// Google-Extended 依使用者授權僅開放指定的公開品牌、服務與活動介紹頁；新增頁面須人工審查。
+const GOOGLE_EXTENDED_ALLOWED_PATHS = [
+  "/$",
+  "/index.html$",
+  "/books.html$",
+  "/talks/$",
+  "/membership.html$",
+  "/courses/$",
+  "/courses/lingji-practice.html$",
+  "/courses/spiritual-awakening.html$",
+  "/courses/spiritual-awakening-advanced.html$",
+  "/courses/male-yoga-energy.html$",
+  "/courses/male-yoga-energy-advanced.html$",
+  "/courses/refined-dialogue.html$",
+  "/courses/lecture-series.html$",
+  "/services/$",
+  "/services/naming.html$",
+  "/niandian.html$",
+  "/dizhi.html$",
+  "/lixing.html$",
+  "/fahui.html$",
+  "/wuji-chanyi-2026/$",
+  "/spiritual-aesthetics.html$"
+];
 
 function parseRobots(text) {
   const groups = []; let cur = null; let lastWasAgent = false; const sitemaps = [];
@@ -106,6 +130,21 @@ function checkRobots() {
   for (const a of TRAINING_AGENTS) {
     const g = groups.find((x) => x.agents.includes(a));
     if (!g || !blocksAll(g)) fail(`訓練用爬蟲 ${a} 必須有明確的 Disallow: / 群組`);
+  }
+  // Google-Extended 使用獨立群組，預設全擋、僅准許精確的品牌頁白名單。
+  const extendedGroups = groups.filter((g) => g.agents.includes("google-extended"));
+  if (extendedGroups.length !== 1 || extendedGroups[0].agents.length !== 1) {
+    fail("Google-Extended 必須有且僅有一個獨立群組");
+  } else {
+    const g = extendedGroups[0];
+    const disallow = g.rules.filter((r) => r.key === "disallow").map((r) => r.val);
+    const allowed = g.rules.filter((r) => r.key === "allow").map((r) => r.val);
+    const expected = GOOGLE_EXTENDED_ALLOWED_PATHS;
+    if (disallow.length !== 1 || disallow[0] !== "/") fail("Google-Extended 必須預設 Disallow: /");
+    if (allowed.length !== expected.length || new Set(allowed).size !== expected.length || expected.some((p) => !allowed.includes(p))) {
+      fail("Google-Extended 允許路徑必須與公開品牌頁白名單完全一致，不得開放文章、後台或未核准路徑");
+    }
+    if (g.rules.some((r) => !["allow", "disallow"].includes(r.key))) fail("Google-Extended 含未知規則");
   }
 }
 
