@@ -91,10 +91,35 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Exclude internal docs and tests from the published site
-        # docs/ 放內部查證與稽核文件，scripts/tests/ 放測試資料；兩者都不是官網內容，不隨網站發佈。
-        # 只影響本 job 的檢出副本，不改動 repo。網站頁面沒有任何連結指向這兩個資料夾。
-        run: rm -rf docs scripts/tests
+      - name: Exclude internal docs, tests and backend sources from the published site
+        # 下列內容都不是官網內容，不隨網站發佈：內部文件（*.md）、Firebase 設定與安全規則、
+        # Cloud Functions 原始碼、排程與發布腳本、測試、AI agent 工具設定。
+        # 只影響本 job 的檢出副本，不改動 repo，也不影響 Firebase 規則的部署（由其他 workflow 讀 repo）。
+        # 已逐一確認網站頁面、會員系統、Firebase 登入與後台在執行時都不會讀取這些路徑。
+        # secure-imports/ 由後台匯入頁在執行時讀取，必須保留。
+        run: |
+          set -euo pipefail
+          rm -rf docs scripts tests functions ai-agent-hub
+          rm -f AGENTS.md CLAUDE.md ARTICLE_IMAGE_COUNT_POLICY.md ARTICLE_STYLE_GUIDE.md \
+            PAID_ARTICLE_ACCESS_POLICY.md PRODUCTION_STABILITY_LOCK.md README.md VERSIONING.md \
+            .firebaserc .gitignore firebase.json firebase.expiry-tests.json \
+            firebase.member-questions-tests.json firestore.rules firestore.indexes.json storage.rules
+          find . -type f -name '*.md' -not -path './.git/*' -not -path './.github/*' -delete
+      - name: Verify published site contents
+        run: |
+          set -euo pipefail
+          for path in docs scripts tests functions ai-agent-hub AGENTS.md CLAUDE.md README.md \
+            .firebaserc firebase.json firestore.rules firestore.indexes.json storage.rules; do
+            if [ -e "$path" ]; then echo "::error title=內部檔案仍在發佈內容中::$path"; exit 1; fi
+          done
+          if find . -type f -name '*.md' -not -path './.git/*' -not -path './.github/*' | grep -q .; then
+            echo "::error title=發佈內容仍含 Markdown 文件::"; exit 1
+          fi
+          for path in CNAME .nojekyll index.html articles.html admin.html firebase-config.js \
+            membership-auth.js site-auth-nav.js analytics-config.js analytics.js \
+            article courses assets secure-imports partials; do
+            if [ ! -e "$path" ]; then echo "::error title=網站必要檔案遺失::$path"; exit 1; fi
+          done
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
