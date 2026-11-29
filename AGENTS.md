@@ -65,3 +65,8 @@ These rules are mandatory for all AI/Codex changes in this repository.
 所有回覆均使用台灣繁體中文及台灣慣用語。
 
 不得將未執行的檢查描述為已通過，也不得在尚未確認結果時宣稱工作全部完成。
+
+## 文章上架
+
+- 新增或更新文章一律使用永久上架系統，不再建立一次性程式；做法見 `scripts/article-publisher/README.md`。
+- 付費正文只能經由該系統寫入受保護的 `paidArticleBodies`，不得出現在公開儲存庫的明文檔。

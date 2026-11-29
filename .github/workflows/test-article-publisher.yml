@@ -1,0 +1,24 @@
+name: Test article publisher
+
+on:
+  pull_request:
+    paths:
+      - "scripts/article-publisher/**"
+      - "secure-imports/articles/**"
+      - ".github/workflows/publish-article.yml"
+      - ".github/workflows/test-article-publisher.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --check scripts/article-publisher/lib.mjs && node --check scripts/article-publisher/publish-article.mjs && node --check scripts/article-publisher/encrypt-article.mjs
+      - run: node --test scripts/article-publisher/lib.test.mjs

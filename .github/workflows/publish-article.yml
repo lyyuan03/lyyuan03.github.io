@@ -1,0 +1,73 @@
+name: Publish article (secure)
+
+# 永久文章上架系統：把 secure-imports/articles/<文章ID>.enc.json 解密後寫入 Firestore。
+# 公開試讀寫入 articles，會員正文寫入受保護的 paidArticleBodies。說明見 scripts/article-publisher/README.md。
+on:
+  push:
+    branches: [main]
+    paths:
+      - "secure-imports/articles/*.enc.json"
+  workflow_dispatch:
+    inputs:
+      article_id:
+        description: "要重新執行的文章 ID（對應 secure-imports/articles/<ID>.enc.json）"
+        required: true
+        type: string
+
+concurrency:
+  group: publish-article
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - run: npm --prefix functions ci
+      - name: Run publisher tests
+        run: node --test scripts/article-publisher/lib.test.mjs
+      - name: Select envelopes to publish
+        id: select
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_ID: ${{ inputs.article_id }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if ! printf '%s' "$INPUT_ID" | grep -Eq '^[a-z0-9][a-z0-9-]{2,80}$'; then
+              echo "::error title=文章 ID 格式不正確::$INPUT_ID"; exit 1
+            fi
+            files="secure-imports/articles/${INPUT_ID}.enc.json"
+            test -f "$files" || { echo "::error title=找不到加密檔::$files"; exit 1; }
+          else
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then BEFORE="${SHA}~1"; fi
+            files="$(git diff --name-only --diff-filter=AM "$BEFORE" "$SHA" -- 'secure-imports/articles/*.enc.json')"
+          fi
+          if [ -z "$files" ]; then echo "沒有需要上架的加密檔。"; fi
+          {
+            echo "files<<EOF_FILES"
+            echo "$files"
+            echo "EOF_FILES"
+          } >> "$GITHUB_OUTPUT"
+      - name: Publish and verify from Firestore
+        if: steps.select.outputs.files != ''
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FILES: ${{ steps.select.outputs.files }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          node scripts/article-publisher/publish-article.mjs $FILES
