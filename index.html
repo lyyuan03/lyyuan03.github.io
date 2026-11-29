@@ -424,6 +424,22 @@ body{background:#080d07}
 .home-photos h2,.home-build h2,.featured-reading h2,.section-heading h2{text-shadow:0 2px 18px rgba(0,0,0,.7)}
 .home-build-note{color:rgba(245,240,232,.82)}
 @media(max-width:768px){.ly-forest{background-position:60% center}}
+.home-video-feature{position:relative;z-index:1;padding:76px 24px 82px;background:rgba(8,14,8,.76);border-top:1px solid rgba(197,162,111,.24);border-bottom:1px solid rgba(197,162,111,.24)}
+.home-video-inner{width:min(1100px,100%);margin:auto}
+.home-video-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:30px}
+.home-video-eyebrow{display:block;color:#c8a66f;font:14px var(--en);letter-spacing:.24em;margin-bottom:10px}
+.home-video-head h2{font-size:clamp(28px,3.5vw,40px);color:#e4c99a;letter-spacing:.1em}
+.home-video-head p{max-width:650px;color:rgba(245,240,232,.78);font-size:16px;line-height:1.9;margin-top:14px}
+.home-video-link{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:10px 22px;border:1px solid rgba(197,162,111,.65);color:#e4c99a;font-size:15px;white-space:nowrap;transition:background .2s}
+.home-video-link:hover,.home-video-link:focus-visible{background:rgba(165,130,84,.16)}
+.home-video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.home-video-card{display:block;border:1px solid rgba(197,162,111,.3);background:rgba(16,25,15,.86);overflow:hidden;transition:transform .2s,border-color .2s}
+.home-video-card:hover,.home-video-card:focus-visible{transform:translateY(-3px);border-color:#c8a66f}
+.home-video-card img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center;display:block}
+.home-video-card-copy{display:block;padding:20px 22px 24px}
+.home-video-card small{font-size:13px;letter-spacing:.1em;color:#c8a66f}
+.home-video-card strong{display:block;margin-top:8px;font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.6;color:#f5f0e8}
+@media(max-width:760px){.home-video-feature{padding:58px 18px}.home-video-head{display:block}.home-video-link{margin-top:18px}.home-video-grid{grid-template-columns:1fr}.home-video-card strong{font-size:18px}}
 </style>
 </head>
 <body>
@@ -498,6 +514,18 @@ body{background:#080d07}
 </nav>
 <header class="hero"><div class="hero-bg"></div><div class="hero-overlay"></div><svg class="seal-decor top-right" viewBox="0 0 100 100" fill="none"><rect x="8" y="8" width="84" height="84" rx="4" stroke="#A58254" stroke-width="2"/><rect x="14" y="14" width="72" height="72" rx="2" stroke="#A58254" stroke-width="1"/><text x="50" y="58" text-anchor="middle" font-family="serif" font-size="28" fill="#A58254" letter-spacing="2">虛空</text></svg><div class="hero-content"><h1 class="hero-eyebrow">LING · YUAN · YUAN</h1><div class="hero-rule"></div><div class="hero-poem-wrap"><img src="assets/logo-mountain.png" alt="" aria-hidden="true" class="hero-mountain"><div class="hero-poem">穿過五欲六塵的層層煙迷<br>俯首越過靜謐陰翳<br>靜聽內在神性靈喚<br>照鑑明台真理</div></div><div class="brand-block"><div class="brand-row"><span class="brand-char">靈</span><span class="brand-divider"></span><span class="brand-def">元靈本源</span><span class="brand-en">Spirituality we inherit from the Source</span></div><div class="brand-row"><span class="brand-char">元</span><span class="brand-divider"></span><span class="brand-def">自性本始</span><span class="brand-en">Oneness, who we are from the Beginning</span></div><div class="brand-row"><span class="brand-char">院</span><span class="brand-divider"></span><span class="brand-def">謐靜空間</span><span class="brand-en">Temple where we enjoy the Silence</span></div></div><div class="closing-block"><p class="closing-zh">空無、幽玄、靜穆，<br>一隅大隱隱於市，人神相會之靈山秘境。</p><p class="closing-en">With spacious emptiness, delicate subtleness and silent respectfulness,<br>it is a spiritual mountain, a secret space where man and divinity meet,<br>quietly hidden in a busy city.</p></div><div class="hero-actions"><a class="hero-primary" href="articles.html">進入文選</a></div></div><div class="scroll-hint"><span>SCROLL</span><div class="scroll-hint-line"></div></div></header>
 <section class="about-section"><div class="about-grid"><div class="about-item"><figure class="about-photo"><img src="assets/photos/07-blessing.webp" alt="法師於法儀中為信眾加持衣物" width="800" height="1200" loading="lazy" decoding="async" style="object-position:50% 38%"></figure><h3>靈元院緣起與法脈</h3><p>奉靈山派創始神無極瑤池金母慈示，於台中設立專屬靈修之會靈聖地。</p><p>以喚醒元神靈性為靈修根本，提供自修者一個心靈棲居靜修之所。</p><p>靈元院規制與儀軌，依循靈山派無極法精神與無極瑤池金母降示之教導，向世人分享靈山派獨樹一幟的元神修煉奧秘、信仰神學與空間美學。</p></div><div class="about-item"><figure class="about-photo"><img src="assets/photos/03-hall-banners.webp" alt="靈元院道場內的垂幔與靜修空間" width="1200" height="863" loading="lazy" decoding="async"></figure><h3>靜心修持的靈性空間美學</h3><p>本院舉凡道場題名、布置擺設、靈性美學以及空間規劃，均依無極瑤池金母親降指示，及空間氣場流動而設計。</p><p>形成一處隱匿於都市叢林中，寧靜且適於靈修人親近無極瑤池金母、靈山法靜修的環境。</p><div class="about-quote"><p>空無、幽玄、靜穆，<br>一隅大隱隱於市，人神相會之靈山秘境。</p></div></div><div class="about-item"><figure class="about-photo"><img src="assets/photos/05-buddha-class.webp" alt="木雕佛首與後方靜坐的學員" width="800" height="600" loading="lazy" decoding="async"></figure><h3>元神修煉之道</h3><p>靈元院的修法儀軌，以喚醒每一位靈修人的元神為目的，讓靈修者在心靈棲居之處，感受到無極瑤池金母的恩典。</p><p>在眾仙佛菩薩的指導之下，每一位龍鳳兒都能暫時遠離塵囂紛擾，找回內在的寧靜，喚醒沈睡的元神，回歸靈性本源。</p></div></div></section>
+<section class="home-video-feature" aria-labelledby="home-video-title">
+  <div class="home-video-inner">
+    <div class="home-video-head">
+      <div><span class="home-video-eyebrow">LING YUAN YUAN · VIDEO & MEDIA</span><h2 id="home-video-title">宇色影音與媒體專訪</h2><p>從元神覺醒、靈修辨識到臺灣宗教文化，透過公開影片認識宇色老師的修行觀察、著作與受訪內容。</p></div>
+      <a class="home-video-link" href="/talks/">觀看全部精選影音</a>
+    </div>
+    <div class="home-video-grid">
+      <a class="home-video-card" href="/talks/#v-vqLk6wf0sro"><img src="https://i.ytimg.com/vi/vqLk6wf0sro/hqdefault.jpg" alt="宇色老師談元神、啟靈與陰陽眼的媒體專訪縮圖" width="480" height="360" loading="lazy" decoding="async"><span class="home-video-card-copy"><small>媒體專訪 · T爆大事件</small><strong>元神與啟靈：從靈動經驗談「卡神」與陰陽眼</strong></span></a>
+      <a class="home-video-card" href="/talks/#v-LDaGoXS-IFY"><img src="https://i.ytimg.com/vi/LDaGoXS-IFY/hqdefault.jpg" alt="宇色老師談喪禮、通靈與生死觀的媒體專訪縮圖" width="480" height="360" loading="lazy" decoding="async"><span class="home-video-card-copy"><small>媒體專訪 · T爆大事件</small><strong>從外婆的告別式談起：喪禮、通靈與生死觀</strong></span></a>
+    </div>
+  </div>
+</section>
 <section class="home-photos" aria-labelledby="home-photos-title">
   <div class="home-photos-inner">
     
