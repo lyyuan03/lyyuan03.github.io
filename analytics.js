@@ -3,13 +3,46 @@
 
   window.dataLayer = window.dataLayer || [];
 
+  // 送進分析工具前，移除網址中的存取憑證與個資（活動 token、email 等），mailto／tel 不帶出地址或號碼。
+  const SENSITIVE_QUERY_KEYS = /^(token|access_token|id_token|auth|key|code|email|e|mail|phone|tel|password|pwd|session|sig|signature)$/i;
+  const sanitizeUrl = (value) => {
+    const raw = String(value || "");
+    if (/^mailto:/i.test(raw)) return "mailto:";
+    if (/^tel:/i.test(raw)) return "tel:";
+    try {
+      const url = new URL(raw, location.href);
+      [...url.searchParams.keys()].forEach((key) => { if (SENSITIVE_QUERY_KEYS.test(key)) url.searchParams.set(key, "redacted"); });
+      return url.href;
+    } catch {
+      return "";
+    }
+  };
+  const sanitizePath = () => {
+    const url = new URL(sanitizeUrl(location.href));
+    return url.pathname + url.search;
+  };
+
+  // GA4 直接安裝（gtag.js、未使用 GTM）時，dataLayer.push({ event }) 不會送到 GA4，必須另外呼叫 gtag("event")。
+  // 使用 GTM 時維持只推 dataLayer，由 GTM 觸發條件處理，避免重複計算。
+  let directGa4 = false;
+  const ga4Value = (value) => (typeof value === "string" ? value.slice(0, 100) : value);
+
   const push = (event, parameters = {}) => {
-    window.dataLayer.push({
-      event,
-      page_path: location.pathname + location.search,
+    const payload = {
+      page_path: sanitizePath(),
       page_title: document.title,
       ...parameters
-    });
+    };
+    if (typeof payload.link_url === "string") payload.link_url = sanitizeUrl(payload.link_url);
+    window.dataLayer.push({ event, ...payload });
+    if (directGa4 && typeof window.gtag === "function") {
+      const ga4Parameters = {};
+      Object.entries(payload).forEach(([key, value]) => {
+        if (value === undefined || value === null || value === "") return;
+        ga4Parameters[key] = ga4Value(value);
+      });
+      window.gtag("event", event, ga4Parameters);
+    }
   };
 
   window.lyyuanTrack = push;
@@ -38,12 +71,26 @@
     if (/^G-[A-Z0-9]+$/i.test(measurementId)) {
       window.gtag = function gtag() { window.dataLayer.push(arguments); };
       window.gtag("js", new Date());
-      window.gtag("config", measurementId, { send_page_view: true, transport_type: "beacon" });
+      window.gtag("config", measurementId, { send_page_view: true, transport_type: "beacon", page_location: sanitizeUrl(location.href) });
+      directGa4 = true;
       loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`, "lyyuan-gtag");
     }
   };
 
   const normalizeText = (value) => String(value || "").replace(/\s+/g, " ").trim().slice(0, 120);
+
+  const SOCIAL_PLATFORMS = [
+    [/(^|\.)facebook\.com$|(^|\.)fb\.com$/, "facebook"],
+    [/(^|\.)instagram\.com$/, "instagram"],
+    [/(^|\.)youtube\.com$|^youtu\.be$/, "youtube"],
+    [/^t\.me$|^telegram\.me$/, "telegram"],
+    [/^open\.spotify\.com$/, "spotify"],
+    [/^podcasts\.apple\.com$/, "apple_podcasts"],
+    [/(^|\.)line\.me$/, "line"],
+    [/(^|\.)threads\.net$|(^|\.)threads\.com$/, "threads"],
+    [/^x\.com$|(^|\.)twitter\.com$/, "x"]
+  ];
+  const socialPlatform = (host) => SOCIAL_PLATFORMS.find(([pattern]) => pattern.test(host))?.[1] || "";
 
   const classifyLink = (anchor) => {
     const rawHref = anchor.getAttribute("href") || "";
@@ -57,6 +104,24 @@
     const host = url.hostname.replace(/^www\./, "");
     const path = url.pathname.toLowerCase();
     const isExternal = url.origin !== location.origin;
+    const protocol = url.protocol;
+
+    // 第二層：合作洽詢意圖（實際送出洽詢前的點擊）。
+    // 觸發條件：元素標示 data-analytics-intent="collaboration"、連到 /collaboration/ 頁面，或主旨含「合作」的 email 連結。
+    // data-collab-category 對應合作頁的類別代碼（見 docs/analytics-events.md），未標示時為 general。
+    const intentHost = anchor.closest("[data-analytics-intent]");
+    const isCollaborationPath = !isExternal && /^\/collaboration(\/|\.html|$)/.test(path);
+    const mailSubject = protocol === "mailto:" ? decodeURIComponent(url.searchParams.get("subject") || "") : "";
+    if (intentHost?.dataset.analyticsIntent === "collaboration" || isCollaborationPath || /合作/.test(mailSubject)) {
+      const category = (anchor.closest("[data-collab-category]")?.dataset.collabCategory || "general").slice(0, 40);
+      const method = protocol === "mailto:" ? "email" : isCollaborationPath ? "collaboration_page" : isExternal ? "external" : "internal";
+      return { event: "collaboration_inquiry_intent", parameters: { collab_category: category, contact_method: method, link_text: text, link_url: url.href, button_location: location.pathname } };
+    }
+
+    // 一般聯絡（email／電話）：不帶出地址或號碼。
+    if (protocol === "mailto:" || protocol === "tel:") {
+      return { event: "contact_click", parameters: { contact_method: protocol === "mailto:" ? "email" : "phone", link_text: text, button_location: location.pathname } };
+    }
 
     if (host === "books.com.tw" || host.endsWith(".books.com.tw")) {
       return { event: "click_books_com_tw", parameters: { book_name: context, link_text: text, link_url: url.href, destination_platform: "books.com.tw", button_location: location.pathname } };
@@ -73,6 +138,9 @@
     if (/課程/.test(text)) return { event: "click_course", parameters: { link_text: text, link_url: url.href } };
     if (/會員|登入/.test(text)) return { event: "click_membership", parameters: { link_text: text, link_url: url.href } };
     if (/報名|法會|活動/.test(text) || host === "beclass.com") return { event: "click_event_registration", parameters: { link_text: text, link_url: url.href, destination_platform: host } };
+    // 第一層：一般社群與影音平台點擊。
+    const social = socialPlatform(host);
+    if (social) return { event: "social_click", parameters: { social_platform: social, link_text: text, link_url: url.href, button_location: location.pathname } };
     if (isExternal) return { event: "click_external_link", parameters: { link_text: text, link_url: url.href, destination_domain: host } };
     return null;
   };
