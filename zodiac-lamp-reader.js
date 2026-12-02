@@ -192,7 +192,6 @@ async function eligibility(email) {
     return "none"; // 無法查得時只顯示中性說明，不臆測原因
   }
 }
-}
 
 let serial = 0;
 async function load(user) {
