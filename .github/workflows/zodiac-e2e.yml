@@ -1,0 +1,53 @@
+name: Zodiac pages browser test (emulator only)
+
+# 2027 生肖系列：點燈區三種閱讀身分、鍵盤操作與 GA4 事件的瀏覽器測試。
+# Firebase 只使用本機模擬器（demo-zodiac 專案），不使用任何憑證、不連正式資料、不部署。
+# GA4 collect 請求在瀏覽器內攔截記錄後一律中止，不送進正式 GA 資源。
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 2027-zodiac*.html
+      - zodiac-*.js
+      - zodiac-*.css
+      - firebase-config.js
+      - firestore.rules
+      - analytics.js
+      - scripts/tests/zodiac-e2e/**
+      - .github/workflows/zodiac-e2e.yml
+
+permissions:
+  contents: read
+
+jobs:
+  zodiac-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install test tools (temporary, not committed)
+        run: |
+          mkdir -p /tmp/e2e && cd /tmp/e2e
+          npm init -y >/dev/null
+          npm i --legacy-peer-deps firebase-tools@13 puppeteer-core@23
+          cp "$GITHUB_WORKSPACE"/scripts/tests/zodiac-e2e/*.mjs "$GITHUB_WORKSPACE"/firestore.rules .
+          echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"auth":{"host":"127.0.0.1","port":9099},"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.json
+      - name: Serve site locally
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          sleep 1
+          curl -sf http://127.0.0.1:8000/2027-zodiac.html >/dev/null
+      - name: Lamp reader states (Auth + Firestore emulator)
+        run: |
+          cd /tmp/e2e
+          npx firebase emulators:exec --only auth,firestore --project demo-zodiac "node lamp-states.mjs http://127.0.0.1:8000 $(which google-chrome)"
+      - name: Keyboard navigation and GA4 events (collect requests intercepted and aborted)
+        run: |
+          cd /tmp/e2e
+          node keyboard-ga.mjs http://127.0.0.1:8000 "$(which google-chrome)" --network
