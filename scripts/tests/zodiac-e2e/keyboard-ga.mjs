@@ -163,7 +163,14 @@ const counts = commands.reduce((m, c) => (m[c.name] = (m[c.name] || 0) + 1, m), 
 ok("事件指令總數（預期 overview_select 2、switch 2、back_to_overview 2）", counts.zodiac_overview_select === 2 && counts.zodiac_switch === 2 && counts.zodiac_back_to_overview === 2, JSON.stringify(counts));
 
 if (network) {
+  // 探測（只記錄，不判定成敗）：既有 window.lyyuanTrack 推入 dataLayer 的一般物件，gtag.js 是否會送出
+  await page.evaluate(() => window.lyyuanTrack && window.lyyuanTrack("zodiac_probe_lyyuantrack", { probe: "1" }));
+  await page.evaluate(() => window.gtag && window.gtag("event", "zodiac_probe_gtag", { probe: "1" }));
+  await page.goto(`${base}/2027-zodiac-dog.html`, { waitUntil: "load" });
   await wait(3000);
+  const probe = (n) => hits.filter((h) => h.name === n).length;
+  console.log(`INFO  探測 lyyuanTrack（dataLayer 一般物件）產生的 collect 事件數：${probe("zodiac_probe_lyyuantrack")}；同時以 gtag 送出的對照事件數：${probe("zodiac_probe_gtag")}`);
+  for (let i = hits.length - 1; i >= 0; i--) if (hits[i].name.startsWith("zodiac_probe_")) hits.splice(i, 1);
   const hc = hits.reduce((m, h) => (m[h.name] = (m[h.name] || 0) + 1, m), {});
   ok("網路請求：GA4 collect 收到的 zodiac 事件數與指令一致（各 2 筆）", hc.zodiac_overview_select === 2 && hc.zodiac_switch === 2 && hc.zodiac_back_to_overview === 2, JSON.stringify(hc));
   ok("網路請求：參數完整", hits.every((h) => h.params.link_location && (h.params.zodiac_to || h.params.zodiac_from)), JSON.stringify(hits));
