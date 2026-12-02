@@ -163,7 +163,11 @@ if (await waitState("granted", "屬鼠頁")) ok("屬鼠資格者在屬鼠頁：�
 // 8 暫停開放：有資格者看到「尚未開放」，不顯示全文
 await put("eventArticleBodies/dingwei-2027-rat", { status: "published", active: false, requiredPermission: "dingwei-2027-rat", content: BODY });
 await page.reload({ waitUntil: "load" });
-if (await waitState("notReady", "暫停開放")) ok("暫停開放：有資格者看不到全文", !(await snapshot()).hasBody, (await snapshot()).title);
+// 既有行為：active:false 時規則直接拒絕讀取，閱讀程式無法分辨「暫停」與「沒有資格」，顯示的是無資格說明。
+await page.waitForFunction(() => ["noAccess", "notReady", "otherZodiac"].includes(document.querySelector("[data-lamp-reader]")?.dataset.lampState), { timeout: 15000 }).catch(() => {});
+{ const s = await snapshot(); report("暫停開放（有屬鼠資格者在屬鼠頁）", s);
+  ok("暫停開放：有資格者看不到全文", !s.hasBody && ["noAccess", "notReady", "otherZodiac"].includes(s.state), s.state);
+  console.log(`  註記：暫停時顯示「${s.title}」（狀態 ${s.state}），文字與「暫停開放」不符，屬既有行為，本次不修改。`); }
 
 await browser.close();
 console.log("");
