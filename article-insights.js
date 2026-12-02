@@ -63,13 +63,12 @@ const authReady = new Promise((resolve) => {
   onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     memberTier = await classifyMember(user);
-    // Firebase UID 是內部識別碼；絕不傳送 Gmail、姓名、電話或私有正文。
+    // 不傳送任何會員識別資訊（Gmail、姓名、電話、Firebase UID）給 GA4，只傳會員類別。
     const identity = { member_tier: memberTier };
-    if (user && memberTier !== "admin") identity.user_id = user.uid;
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push(identity);
     if (typeof window.gtag === "function") {
-      window.gtag("set", { user_id: identity.user_id || null, member_tier: memberTier });
+      window.gtag("set", { user_id: null, member_tier: memberTier });
     }
     if (first) {
       first = false;

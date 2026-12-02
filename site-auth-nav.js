@@ -438,6 +438,9 @@ googleButton.addEventListener("click", async () => {
 });
 
 onAuthStateChanged(auth, async (user) => {
+  if (user && sessionStorage.getItem("site-auth-flow") === "member" && !isAdminEmail(user.email)) {
+    (window.lyyuanTrack || ((name, params) => (window.lyyuanPending = window.lyyuanPending || []).push([name, params])))("login", { method: "google" });
+  }
   closeAccountMenu();
   updateZodiacStatusLinks();
   if (user) releaseLoginUi();

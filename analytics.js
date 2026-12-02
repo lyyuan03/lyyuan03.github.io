@@ -3,12 +3,47 @@
 
   window.dataLayer = window.dataLayer || [];
 
+  // 個資防線：GA4 不得收到 Email、電話、姓名、會員識別碼或私人內容。
+  const PII_KEYS = /^(email|gmail|mail|phone|tel|mobile|name|full_name|uid|user_id|member_id|address)$/i;
+  const EMAIL = /[^\s@<>()"']+@[^\s@<>()"']+\.[a-z]{2,}/gi;
+  // 手機（09xx…，可含 +886 與分隔符號）與「有分隔符號」的市話；不比對無分隔的長數字，避免誤遮商品或文章編號。
+  const PHONE = /(?:\+?886[-\s]?|\b0)9\d{2}[-\s]?\d{3}[-\s]?\d{3}\b|\(?\b0\d{1,2}\)?[-\s]\d{3,4}[-\s]?\d{4}\b/g;
+  const URL_KEY = /(_url|^url|^page_path|^page_location|^page_referrer)$/i;
+  const KEEP_QUERY = ["id", "category", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+  const cleanUrl = (value) => {
+    try {
+      const url = new URL(value, location.href);
+      if (url.protocol === "mailto:") return "mailto";
+      if (url.protocol === "tel:") return "tel";
+      const kept = new URLSearchParams();
+      for (const key of KEEP_QUERY) if (url.searchParams.has(key)) kept.set(key, url.searchParams.get(key));
+      const query = kept.toString();
+      return url.origin + url.pathname + (query ? `?${query}` : "");
+    } catch { return ""; }
+  };
+  const cleanValue = (key, value) => {
+    if (typeof value !== "string") return value;
+    if (URL_KEY.test(key)) return cleanUrl(value).replace(EMAIL, "[redacted]").slice(0, 100);
+    return value.replace(EMAIL, "[redacted]").replace(PHONE, "[redacted]").slice(0, 100);
+  };
+  const sanitize = (parameters) => Object.fromEntries(Object.entries(parameters || {})
+    .filter(([key, value]) => !PII_KEYS.test(key) && value !== undefined && value !== null && value !== "")
+    .map(([key, value]) => [key, cleanValue(key, value)]));
+  const usesGtm = () => /^GTM-[A-Z0-9]+$/i.test(String((window.LYY_ANALYTICS_CONFIG || {}).gtmId || "").trim());
+
+  // 直接安裝 GA4（gtag.js）時，gtag.js 只處理 gtag() 指令，不會送出推入 dataLayer 的一般物件，
+  // 因此必須改用 gtag("event")。只有使用 GTM 容器時才推入 dataLayer，由 GTM 觸發條件轉送。
   const push = (event, parameters = {}) => {
+    const params = sanitize(parameters);
+    if (!usesGtm() && typeof window.gtag === "function") {
+      window.gtag("event", event, params);
+      return;
+    }
     window.dataLayer.push({
       event,
-      page_path: location.pathname + location.search,
+      page_path: cleanUrl(location.href).replace(location.origin, ""),
       page_title: document.title,
-      ...parameters
+      ...params
     });
   };
 
@@ -22,6 +57,20 @@
     if (type) script.type = type;
     if (id) script.id = id;
     document.head.appendChild(script);
+  };
+
+  // article/*.html 轉址頁會先記下原始來源再跳到 articles.html；在這裡還原，避免搜尋與社群來源被記成站內轉址。
+  const restoredEntryReferrer = () => {
+    try {
+      const raw = sessionStorage.getItem("lyyuan-entry-ref");
+      if (!raw) return null;
+      sessionStorage.removeItem("lyyuan-entry-ref");
+      const entry = JSON.parse(raw);
+      if (!entry || Date.now() - Number(entry.t) > 15000) return null;
+      const referrer = new URL(document.referrer || "about:blank", location.href);
+      if (referrer.origin !== location.origin || referrer.pathname !== entry.from) return null;
+      return typeof entry.ref === "string" ? entry.ref : null;
+    } catch { return null; }
   };
 
   const loadGoogleAnalytics = () => {
@@ -38,7 +87,11 @@
     if (/^G-[A-Z0-9]+$/i.test(measurementId)) {
       window.gtag = function gtag() { window.dataLayer.push(arguments); };
       window.gtag("js", new Date());
-      window.gtag("config", measurementId, { send_page_view: true, transport_type: "beacon" });
+      const pageConfig = { send_page_view: true, transport_type: "beacon" };
+      const entry = restoredEntryReferrer();
+      if (entry !== null) pageConfig.page_referrer = entry;
+      if (/admin/i.test(location.pathname)) pageConfig.traffic_type = "internal";
+      window.gtag("config", measurementId, pageConfig);
       loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`, "lyyuan-gtag");
     }
   };
@@ -66,16 +119,54 @@
       return { event: "click_books_buy", parameters: { book_name: context, link_text: text, link_url: url.href, destination_platform: host, button_location: location.pathname } };
     }
 
-    if (path.endsWith("/books.html")) {
-      return { event: "view_books_page", parameters: { link_text: text, link_url: url.href, button_location: location.pathname } };
+    if (path.endsWith("/books.html") && !location.pathname.endsWith("/books.html")) {
+      return { event: "books_page_click", parameters: { link_text: text, link_url: url.href, button_location: location.pathname } };
+    }
+
+    // 十二生肖頁之間的導覽由 zodiac-picker.js 送出 zodiac_* 事件，這裡不重複
+    const zodiacPage = /\/2027-zodiac(-[a-z]+)?\.html$/;
+    if (!isExternal && zodiacPage.test(path) && zodiacPage.test(location.pathname)) return null;
+
+    const pageType = pageTypeOf(location.pathname);
+    const zodiac = (location.pathname.match(/\/2027-zodiac-([a-z]+)\.html$/) || [])[1] || "";
+
+    if (!isExternal && /^\/(preview-vokdayja\/|niandian\.html|lamp-116\/)/.test(path)) {
+      return { event: "lamp_cta_click", parameters: { link_text: text, link_url: url.href, link_location: anchor.closest("nav") ? "nav" : pageType, zodiac } };
+    }
+
+    const memberVideo = anchor.closest("#member-video-grid");
+    if (memberVideo && /youtube\.com|youtu\.be/.test(host)) {
+      const videoId = url.searchParams.get("v") || (host === "youtu.be" ? url.pathname.slice(1) : "");
+      return { event: "member_video_open", parameters: { video_id: videoId.slice(0, 20), content_type: "member_video" } };
+    }
+
+    const articleId = !isExternal && (path.endsWith("/articles.html") ? url.searchParams.get("id") : (path.match(/^\/article\/([\w-]+)\.html$/) || [])[1]);
+    const currentArticle = new URLSearchParams(location.search).get("id");
+    if (articleId && articleId !== currentArticle) {
+      return { event: "article_select", parameters: { article_id: articleId.slice(0, 100), link_location: pageType } };
     }
 
     if (/課程/.test(text)) return { event: "click_course", parameters: { link_text: text, link_url: url.href } };
     if (/會員|登入/.test(text)) return { event: "click_membership", parameters: { link_text: text, link_url: url.href } };
     if (/報名|法會|活動/.test(text) || host === "beclass.com") return { event: "click_event_registration", parameters: { link_text: text, link_url: url.href, destination_platform: host } };
     if (isExternal) return { event: "click_external_link", parameters: { link_text: text, link_url: url.href, destination_domain: host } };
+    if (pageType === "home") {
+      const section = normalizeText(anchor.closest("section,header,nav,footer")?.querySelector("h1,h2,h3")?.textContent || anchor.closest("section,header,nav,footer")?.id || "").slice(0, 40);
+      return { event: "home_click", parameters: { link_text: text, link_url: url.href, link_location: anchor.closest(".global-site-nav") ? "nav" : (section || "main") } };
+    }
     return null;
   };
+
+  function pageTypeOf(pathname) {
+    if (pathname === "/" || pathname.endsWith("/index.html")) return "home";
+    if (pathname.endsWith("/articles.html")) return new URLSearchParams(location.search).get("id") ? "article" : "articles_list";
+    if (/\/2027-zodiac\.html$/.test(pathname)) return "zodiac_overview";
+    if (/\/2027-zodiac-[a-z]+\.html$/.test(pathname)) return "zodiac";
+    if (pathname.endsWith("/niandian.html") || pathname.startsWith("/preview-vokdayja/")) return "lamp";
+    if (pathname.startsWith("/courses/")) return "course";
+    if (pathname.endsWith("/books.html")) return "books";
+    return "other";
+  }
 
   const installLatestBookFeature = () => {
     if (!location.pathname.endsWith("/books.html")) return;
@@ -217,28 +308,10 @@
     observer.observe(document.body, { childList: true, subtree: true });
   };
 
-  const trackPageType = () => {
-    const path = location.pathname;
-    if (path.endsWith("/books.html")) push("view_books_page", { page_category: "books" });
-    if (path.endsWith("/articles.html") && new URLSearchParams(location.search).has("id")) {
-      push("view_article_detail", { article_id: new URLSearchParams(location.search).get("id") });
-    }
-  };
-
-  const trackReading = () => {
-    if (!location.pathname.endsWith("/articles.html")) return;
-    let sent = false;
-    const onScroll = () => {
-      if (sent) return;
-      const max = document.documentElement.scrollHeight - innerHeight;
-      if (max <= 0 || scrollY / max < 0.9) return;
-      sent = true;
-      push("article_read_complete", { article_id: new URLSearchParams(location.search).get("id") || "", read_threshold: 90 });
-      removeEventListener("scroll", onScroll);
-    };
-    addEventListener("scroll", onScroll, { passive: true });
-  };
-
+  // 已停用：books 頁的 page_view 已涵蓋 view_books_page；文章頁改由 article-insights.js 送出
+  // article_view 與 article_read_progress（含 90%），避免修好送出方式後與既有事件重複計算。
+  const trackPageType = () => {};
+  const trackReading = () => {};
   const loadSponsorCheckout = () => {
     if (!location.pathname.endsWith("/articles.html")) return;
     if (!new URLSearchParams(location.search).has("id")) return;
@@ -256,6 +329,11 @@
 
   loadGoogleAnalytics();
 
+  // 其他程式在本檔載入前送出的事件（例如登入成功）
+  const pending = Array.isArray(window.lyyuanPending) ? window.lyyuanPending.splice(0) : [];
+  for (const [event, parameters] of pending) push(event, parameters);
+  window.lyyuanPending = { push: ([event, parameters]) => push(event, parameters) };
+
   const init = () => {
     installLatestBookFeature();
     upgradeLatestBookTimeline();
@@ -263,6 +341,7 @@
     trackPageType();
     trackReading();
     loadSponsorCheckout();
+    loadScript("/analytics-events.js?v=20261202-1", "lyyuan-analytics-events");
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
