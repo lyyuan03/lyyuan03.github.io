@@ -152,6 +152,12 @@ await clickNoNav("#qa-misc");
 const homeEv = commands.slice(mark).filter((c) => c.cmd === "event").map((c) => c.name);
 ok("首頁點擊：會員連結 click_membership、其他站內連結 home_click", JSON.stringify(homeEv) === '["click_membership","click_event_registration"]' || JSON.stringify(homeEv) === '["click_membership","home_click"]', homeEv);
 
+mark = commands.length;
+await inject('<section id="qa-sec"><h2>測試區塊</h2><a id="qa-plain" href="/spiritual-aesthetics.html">靈性美學館</a></section>');
+await clickNoNav("#qa-plain");
+const hc = commands.slice(mark).filter((c) => c.cmd === "event");
+ok("首頁點擊：一般站內連結送 home_click 一次（含區塊標題）", hc.length === 1 && hc[0].name === "home_click" && hc[0].params.link_location === "測試區塊", hc);
+
 // 5 書籍連結
 await goto("/books.html");
 mark = commands.length;
@@ -237,9 +243,21 @@ if (authEmu) {
   });
   await wait(1500);
   const lg = events("login", mark);
+  await page.reload({ waitUntil: "load" }); await wait(1200);
+  const mlMark = commands.length;
+  const clicked = await page.evaluate(async () => {
+    await import("/firebase-config.js").then(({ auth }) => auth.signOut());
+    await new Promise((r) => setTimeout(r, 800));
+    const btn = document.querySelector("#member-login-button");
+    if (!btn) return false;
+    // 在按鈕本身擋下實際登入（document 擷取階段的追蹤已先執行）
+    btn.addEventListener("click", (e) => e.stopImmediatePropagation(), { capture: false, once: true });
+    btn.click();
+    return true;
+  });
+  const ml = events("member_login", mlMark);
+  ok("會員登入按鈕：member_login 一次（不帶帳號資訊）", clicked && ml.length === 1 && !/@/.test(JSON.stringify(ml[0].params)), ml);
   ok("登入成功：login 一次（method=google，不帶帳號資訊）", lg.length === 1 && lg[0].params.method === "google" && Object.keys(lg[0].params).length === 1, lg);
-  await page.reload({ waitUntil: "load" });
-  await wait(1500);
   ok("登入成功：重新整理（已登入）不重複送 login", events("login", mark).length === 1, "");
 }
 
@@ -259,7 +277,8 @@ if (network) {
   }
   const pv = hits.filter((h) => h.name === "page_view" && h.dl.includes("jitong-leader-discernment"));
   ok("網路請求：轉址後 page_view 的來源為 facebook，網址含 utm_source", pv.length >= 1 && pv[0].dr === "http://www.facebook.com/" && pv[0].dl.includes("utm_source=facebook"), pv.map((h) => ({ dl: h.dl, dr: h.dr })));
-  if (authEmu) ok("網路請求：login 送出 1 筆", count("login") === 1, count("login"));
+  if (authEmu) { ok("網路請求：login 送出 1 筆", count("login") === 1, count("login")); ok("網路請求：member_login 送出 1 筆", count("member_login") === 1, count("member_login")); }
+  ok("網路請求：home_click 送出 1 筆", count("home_click") === 1, count("home_click"));
 }
 
 await browser.close();
