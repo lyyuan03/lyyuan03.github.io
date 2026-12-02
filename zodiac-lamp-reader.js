@@ -39,6 +39,10 @@ const COPY = {
     title: "此生肖內容尚未開放閱讀",
     lines: ["您的帳號目前尚未開通本生肖的閱讀。", "若您已完成登記並經核帳確認，請與靈元院行政團隊聯繫。"]
   },
+  paused: {
+    title: "本生肖全文目前暫停開放",
+    lines: ["您的帳號已具備本生肖的閱讀資格。", "本生肖全文目前暫停開放或仍在整理中，開放後即可在此頁閱讀，不需要重新登記。"]
+  },
   notReady: {
     title: "本生肖專屬全文尚未開放",
     lines: ["本生肖的專屬全文目前尚未開放閱讀，開放後即可在此頁登入閱讀。"]
@@ -157,7 +161,7 @@ function render(state, { content = "", email = "", meta = "" } = {}) {
       ${copy.lines.map((line) => `<p>${escapeHtml(line)}</p>`).join("")}
       ${meta ? `<p class="zp-lamp-account">${escapeHtml(meta)}</p>` : ""}
       ${(state === "adminPreview" || state === "adminEmpty") ? `<p><a class="zp-lamp-editor-link" href="/admin-zodiac-lamp.html">管理與編輯十二生肖限定全文</a></p>` : ""}
-      ${email && (state === "noAccess" || state === "otherZodiac") ? `<p class="zp-lamp-account">目前登入：${escapeHtml(email)}</p>` : ""}
+      ${email && (state === "noAccess" || state === "otherZodiac" || state === "paused") ? `<p class="zp-lamp-account">目前登入：${escapeHtml(email)}</p>` : ""}
       ${copy.button ? `<button class="zp-lamp-login" type="button">${escapeHtml(copy.button)}</button>` : ""}
       ${copy.retry ? `<button class="zp-lamp-login zp-lamp-retry" type="button">${escapeHtml(copy.retry)}</button>` : ""}
     </div>
@@ -169,14 +173,25 @@ function render(state, { content = "", email = "", meta = "" } = {}) {
   document.dispatchEvent(new CustomEvent("zodiac:content", { detail: { state } }));
 }
 
-async function hasOtherZodiacPermission(email) {
+// 讀不到正文時，用自己的權限文件判斷原因。判斷條件與 firestore.rules 的 hasEventPermission 一致：
+// 權限清單含本生肖、帳號未停用、未暫停。只讀取自己的文件，不讀其他人的資料。
+//   "eligible"：已具備本生肖資格（讀不到正文代表全文暫停或尚未開放）
+//   "other"：只有其他生肖的資格　"none"：沒有任何生肖資格或無法查得
+async function eligibility(email) {
   try {
     const snapshot = await getDoc(doc(db, "memberEntitlements", email.toLowerCase()));
-    const permissions = snapshot.exists() && Array.isArray(snapshot.data().permissions) ? snapshot.data().permissions : [];
-    return permissions.some((p) => typeof p === "string" && p.startsWith(PERMISSION_PREFIX) && p !== PERMISSION_PREFIX + zodiac);
+    if (!snapshot.exists()) return "none";
+    const data = snapshot.data();
+    const permissions = Array.isArray(data.permissions) ? data.permissions : [];
+    const active = data.disabled !== true && data.suspended !== true && data.status !== "disabled"
+      && String(data.email || "").toLowerCase() === email.toLowerCase();
+    if (!active) return "none";
+    if (permissions.includes(PERMISSION_PREFIX + zodiac)) return "eligible";
+    return permissions.some((p) => typeof p === "string" && p.startsWith(PERMISSION_PREFIX)) ? "other" : "none";
   } catch {
-    return false; // 無法查得時只顯示中性說明，不臆測原因
+    return "none"; // 無法查得時只顯示中性說明，不臆測原因
   }
+}
 }
 
 let serial = 0;
@@ -213,9 +228,10 @@ async function load(user) {
     }
     // 對非管理員而言，「文件不存在」與「沒有權限」在規則層同樣回傳 permission-denied，
     // 刻意不區分，避免透露哪些生肖已建立正文。
-    const other = await hasOtherZodiacPermission(email);
+    const status = await eligibility(email);
     if (run !== serial) return;
-    return render(other ? "otherZodiac" : "noAccess", { email });
+    if (status === "eligible") return render("paused", { email });
+    return render(status === "other" ? "otherZodiac" : "noAccess", { email });
   }
 }
 

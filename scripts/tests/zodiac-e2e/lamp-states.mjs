@@ -28,6 +28,7 @@ for (const z of ["dog", "rat"]) {
 }
 await put("memberEntitlements/granted@gmail.com", { email: "granted@gmail.com", permissions: ["dingwei-2027-dog"], status: "active" });
 await put("memberEntitlements/other@gmail.com", { email: "other@gmail.com", permissions: ["dingwei-2027-rat"], status: "active" });
+await put("memberEntitlements/disabled@gmail.com", { email: "disabled@gmail.com", permissions: ["dingwei-2027-dog"], status: "active", disabled: true });
 // none@gmail.com：沒有權限文件
 
 // ---------- 瀏覽器 ----------
@@ -163,11 +164,25 @@ if (await waitState("granted", "屬鼠頁")) ok("屬鼠資格者在屬鼠頁：�
 // 8 暫停開放：有資格者看到「尚未開放」，不顯示全文
 await put("eventArticleBodies/dingwei-2027-rat", { status: "published", active: false, requiredPermission: "dingwei-2027-rat", content: BODY });
 await page.reload({ waitUntil: "load" });
-// 既有行為：active:false 時規則直接拒絕讀取，閱讀程式無法分辨「暫停」與「沒有資格」，顯示的是無資格說明。
-await page.waitForFunction(() => ["noAccess", "notReady", "otherZodiac"].includes(document.querySelector("[data-lamp-reader]")?.dataset.lampState), { timeout: 15000 }).catch(() => {});
-{ const s = await snapshot(); report("暫停開放（有屬鼠資格者在屬鼠頁）", s);
-  ok("暫停開放：有資格者看不到全文", !s.hasBody && ["noAccess", "notReady", "otherZodiac"].includes(s.state), s.state);
-  console.log(`  註記：暫停時顯示「${s.title}」（狀態 ${s.state}），文字與「暫停開放」不符，屬既有行為，本次不修改。`); }
+if (await waitState("paused", "暫停開放")) {
+  const s = await snapshot(); report("已具備資格，但內容暫停開放（屬鼠資格者在屬鼠頁）", s);
+  ok("暫停開放：有資格者看到「暫停開放」，不顯示全文", !s.hasBody && s.title.includes("暫停開放"), s.title);
+  ok("暫停開放：說明已具備資格、不需重新登記", s.text.includes("已具備本生肖的閱讀資格") && s.text.includes("不需要重新登記"), s.text);
+}
+// 恢復開放後再重新整理：回到可閱讀
+await put("eventArticleBodies/dingwei-2027-rat", { status: "published", active: true, requiredPermission: "dingwei-2027-rat", content: `${BODY}\n\n生肖：rat` });
+await page.reload({ waitUntil: "load" });
+if (await waitState("granted", "恢復開放")) ok("恢復開放：同一位信眾重新整理後可閱讀", (await snapshot()).hasBody, "");
+
+// 9 帳號被停用但權限清單仍有本生肖：不得判成「暫停開放」
+await signOut();
+await waitState("signedOut", "登出");
+await page.goto(`${base}/2027-zodiac-dog.html`, { waitUntil: "load" });
+await signIn("disabled@gmail.com");
+if (await waitState("noAccess", "停用帳號")) {
+  const s = await snapshot(); report("帳號停用（權限清單有屬狗）", s);
+  ok("停用帳號：顯示尚未取得閱讀資格，不顯示暫停開放或全文", !s.hasBody && !s.title.includes("暫停"), s.title);
+}
 
 await browser.close();
 console.log("");

@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p /tmp/e2e && cd /tmp/e2e
           npm init -y >/dev/null
-          npm i --legacy-peer-deps firebase-tools@13 puppeteer-core@23
+          npm i --legacy-peer-deps firebase-tools@13 puppeteer-core@23 axe-core@4
           cp "$GITHUB_WORKSPACE"/scripts/tests/zodiac-e2e/*.mjs "$GITHUB_WORKSPACE"/firestore.rules .
           echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"auth":{"host":"127.0.0.1","port":9099},"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.json
       - name: Serve site locally
@@ -51,3 +51,7 @@ jobs:
         run: |
           cd /tmp/e2e
           node keyboard-ga.mjs http://127.0.0.1:8000 "$(which google-chrome)" --network
+      - name: Accessibility (axe-core, WCAG 2.1 A/AA)
+        run: |
+          cd /tmp/e2e
+          node a11y.mjs http://127.0.0.1:8000 "$(which google-chrome)" /tmp/e2e/node_modules/axe-core/axe.min.js
