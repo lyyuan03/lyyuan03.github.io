@@ -1,12 +1,15 @@
-name: One article read-only editorial audit
+name: One article guarded editorial update
 on:
   push:
     branches: [audit/tarot-copy-review-20261203]
     paths: [.github/workflows/tarot-copy-review-once.yml]
 permissions:
   contents: read
+concurrency:
+  group: tarot-copy-review-20261203
+  cancel-in-progress: false
 jobs:
-  audit:
+  update:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -15,46 +18,53 @@ jobs:
         with:
           node-version: '22'
       - run: npm --prefix functions ci --ignore-scripts --no-audit --no-fund
-      - name: Read exactly one article and encrypt snapshot
+      - name: Apply and verify only reviewed editorial changes
         working-directory: functions
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           node --input-type=module <<'NODE'
           import { initializeApp, cert } from 'firebase-admin/app';
-          import { getFirestore } from 'firebase-admin/firestore';
-          import { randomBytes, createCipheriv, publicEncrypt, constants, createHash } from 'node:crypto';
-          import { writeFileSync } from 'node:fs';
-          const id = 'tarot-collective-consciousness-three-cities';
-          const keyPem = `-----BEGIN PUBLIC KEY-----
-          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5rzdgkydboE/2rrzyCDs
-          /DoKTNqpKZcSSHtq6/+gT2CAPBa9u3SvoaF7ngR/g0k5I/gzLxQWNBAVpsAEzfYE
-          bCivESgTLbi8y/I6FJQ134NpgoSmx+mP1z0fMp3srgKskl2cBZDBF6AR5RxE3QUC
-          lNVqoGn3fRKC3xbddEEG7asGwUMaqpLOobgRgVASMP5j1d/CpOKjzFkA+YpVmO+C
-          YjCqilmLNpNI7WCo0Xuv/KHobliVFV14PQDp8qMmVE5r9uuB/yHqqvpBwaQO9GRH
-          V7hgQPvMWJpwHx8EYT6W+0llS4utF/L4dG/zjL+hCzQ7tniPXFZj8fB9Q/KI7Uc6
-          LwIDAQAB
-          -----END PUBLIC KEY-----`;
+          import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+          import { createHash } from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const id='tarot-collective-consciousness-three-cities';
+          const ops={"publicContent":{"before":"a0932abd6d03e5af878fa84c76fc0178166facf152790269bc59217c8db6a0e3","after":"43ac92788ccb9414c2a96cfd52440041ea61b3ff8f7b6aa47e9990ed515b64be","edits":[[3782,3909,"而台中這組牌，之所以成為此次占卜中我最容易理解的一組，也與它的牌面結構有關：一張大祕儀，一張小祕儀。"],[3417,3479,""],[3226,3265,"如今結果已經揭曉，台中市民最後把選票交給了何欣純；"],[2651,2779,""],[2034,2119,"在偉特塔羅牌中，權杖 ACE 逆位所呈現的，正是這股力量在延續及轉換的過程中遭遇阻力的現象。"],[1865,1987,"權杖代表一個人推動事情、開創局面，以及將自身意志付諸行動的力量。權杖 ACE 更是這股力量的起始。江啟臣所對應的，卻是逆位。"]]},"paidContent":{"before":"4f0162551cbbe3518428efc2f5babdaaa6fb3da0df5b38cffef3e8fa69d07a46","after":"6de5636471b0bbfa4a5ad9d1fcf4cd3685f971268a7dc5d417d67b48e75e39eb","edits":[[4303,4346,""],[4051,4128,""],[3726,3783,""],[3155,3216,""],[2789,2859,""],[2577,2663,""],[1703,1852,""]]}};
+          const sha=s=>createHash('sha256').update(s,'utf8').digest('hex');
+          const structure=s=>JSON.stringify([s.match(/^#+ .*$/gm)||[],s.match(/!\[[^\]]*\]\([^)]*\)/g)||[],s.match(/<!-- paid-only -->/g)||[]]);
+          const han=s=>(s.replace(/!\[[^\]]*\]\([^)]*\)|<!--.*?-->|https?:\/\/\S+/g,'').match(/[\u3400-\u9fff]/g)||[]).length;
+          function apply(s,o){
+            if(typeof s!=='string'||sha(s)!==o.before)throw Error('Source changed; refuse to write');
+            let n=s;
+            for(const [i,j,r] of o.edits)n=n.slice(0,i)+r+n.slice(j);
+            if(sha(n)!==o.after||structure(s)!==structure(n))throw Error('Edit or structure mismatch');
+            return n;
+          }
+          const without=(obj,keys)=>Object.fromEntries(Object.entries(obj).filter(([k])=>!keys.includes(k)));
+          let phase='initialize';
           try {
-            const creds = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '{}');
-            if (!creds.private_key || creds.project_id !== 'lyyuan03-membership') throw Error('Credential unavailable or project mismatch');
+            const creds=JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON||'{}');
+            if(!creds.private_key||creds.project_id!=='lyyuan03-membership')throw Error('Credential/project mismatch');
             initializeApp({credential:cert(creds),projectId:creds.project_id});
-            const db = getFirestore();
-            const [a,b] = await db.getAll(db.doc('articles/'+id),db.doc('paidArticleBodies/'+id));
-            if (!a.exists || !b.exists) throw Error('Target missing');
-            const p=a.data(), q=b.data();
-            if (typeof p.content!=='string'||typeof q.content!=='string'||!q.content) throw Error('Missing content');
-            const snapshot={id,title:p.title,publicContent:p.content,paidContent:q.content,status:p.status,accessType:p.accessType,version:q.contentVersion};
-            const raw=Buffer.from(JSON.stringify(snapshot),'utf8');
-            const k=randomBytes(32), iv=randomBytes(12), cipher=createCipheriv('aes-256-gcm',k,iv);
-            const enc=Buffer.concat([cipher.update(raw),cipher.final()]);
-            const envelope={key:publicEncrypt({key:keyPem,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},k).toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),data:enc.toString('base64')};
-            writeFileSync('../tarot-editorial-audit.enc.json',JSON.stringify(envelope));
-            console.log('Read-only audit: target confirmed, encrypted snapshot created; no writes.');
-          } catch(e) { console.error('Read-only audit failed; no data written.'); process.exitCode=1; }
+            const db=getFirestore(), a=db.doc('articles/'+id), b=db.doc('paidArticleBodies/'+id);
+            let oldP,oldQ,newP,newQ,version;
+            phase='transaction';
+            await db.runTransaction(async tx=>{
+              const [as,bs]=await tx.getAll(a,b);
+              if(!as.exists||!bs.exists)throw Error('Article missing');
+              const p=as.data(),q=bs.data();
+              if(p.status!=='published'||p.accessType!=='paid'||Number(q.contentVersion)!==6)throw Error('Unexpected status, access or version');
+              const np=apply(p.content,ops.publicContent),nq=apply(q.content,ops.paidContent);
+              const v=Number(q.contentVersion)+1, hash=sha(nq), now=FieldValue.serverTimestamp();
+              oldP=p;oldQ=q;newP=np;newQ=nq;version=v;
+              tx.update(b,{content:nq,contentHash:hash,contentVersion:v,previousContentBackup:q.content,previousContentHashBackup:sha(q.content),previousContentVersionBackup:q.contentVersion,previousBackupAt:now,updatedAt:now});
+              tx.update(a,{content:np,paidContentHash:hash,paidContentVersion:v,previousContentBackup:p.content,previousContentBackupAt:now,updatedAt:now});
+            });
+            phase='post-write verification';
+            const [as,bs]=await db.getAll(a,b),p=as.data(),q=bs.data();
+            if(sha(p.content)!==ops.publicContent.after||sha(q.content)!==ops.paidContent.after||q.contentHash!==sha(newQ)||p.paidContentHash!==q.contentHash||Number(q.contentVersion)!==version||Number(p.paidContentVersion)!==version||p.previousContentBackup!==oldP.content||q.previousContentBackup!==oldQ.content)throw Error('Stored hash/version/backup mismatch');
+            assert.deepEqual(without(p,['content','paidContentHash','paidContentVersion','previousContentBackup','previousContentBackupAt','updatedAt']),without(oldP,['content','paidContentHash','paidContentVersion','previousContentBackup','previousContentBackupAt','updatedAt']));
+            assert.deepEqual(without(q,['content','contentHash','contentVersion','previousContentBackup','previousContentHashBackup','previousContentVersionBackup','previousBackupAt','updatedAt']),without(oldQ,['content','contentHash','contentVersion','previousContentBackup','previousContentHashBackup','previousContentVersionBackup','previousBackupAt','updatedAt']));
+            console.log('EDITORIAL_UPDATE_VERIFIED '+JSON.stringify({articleId:id,status:p.status,accessType:p.accessType,version,edits:13,beforeHan:han(oldP.content)+han(oldQ.content),afterHan:han(p.content)+han(q.content),imagesPreserved:6,headingsPreserved:true,backupVerified:true,otherFieldsUnchanged:true}));
+          } catch(e){console.error('Editorial update stopped at '+phase+'; no manuscript or credentials logged.');process.exitCode=1;}
           NODE
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tarot-editorial-audit-encrypted
-          path: tarot-editorial-audit.enc.json
-          retention-days: 1
