@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>文章圖片快取更新工具</title>
+  <style>body{font-family:system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 18px;line-height:1.6;background:#faf8f2;color:#241f18}button{padding:10px 16px;font-size:15px;cursor:pointer}</style>
+</head>
+<body>
+  <h1>文章圖片快取更新</h1>
+  <p id="status">正在確認管理員登入狀態…</p>
+  <button id="update" type="button" disabled>更新三張圖片網址</button>
+  <script type="module">
+    import { auth, db, isAdminEmail } from './firebase-config.js';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { doc, getDoc, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    const id='tarot-collective-consciousness-three-cities';
+    const status=document.getElementById('status');
+    const button=document.getElementById('update');
+    let article=null;
+    const paths=[
+      '04-taichung-energy.webp',
+      '05-kaohsiung-energy.webp',
+      '06-taipei-energy.webp'
+    ];
+    async function load(){
+      const snap=await getDoc(doc(db,'articles',id));
+      if(!snap.exists()) throw new Error('找不到文章文件。');
+      article=snap.data()||{};
+      status.textContent='已讀取文章；尚未寫入。';
+      button.disabled=false;
+    }
+    button.addEventListener('click',async()=>{
+      if(!article) return;
+      button.disabled=true;
+      try{
+        let content=String(article.content||'');
+        let count=0;
+        for(const name of paths){
+          const plain='/assets/articles/tarot-collective-consciousness-three-cities/'+name;
+          const escaped=plain.replace(/[.?]/g,'\\$&');
+          const re=new RegExp(escaped+'(?:\\?[^"\\s)<>]*)?','g');
+          const next=plain+'?v=20261203-3';
+          const replaced=content.replace(re,()=>next);
+          if(replaced!==content){count++;content=replaced;}
+        }
+        if(count===0) throw new Error('找不到需要更新的圖片網址。');
+        await setDoc(doc(db,'articles',id),{content,updatedAt:serverTimestamp()},{merge:true});
+        status.textContent='已更新 '+count+' 個圖片網址，文章文字與排版未變更。';
+      }catch(error){ status.textContent='更新失敗：'+(error.message||error); button.disabled=false; }
+    });
+    onAuthStateChanged(auth,async user=>{
+      if(!user||!isAdminEmail(user.email)){status.textContent='目前沒有管理員登入狀態。';return;}
+      try{await load();}catch(error){status.textContent='讀取失敗：'+(error.message||error);}
+    });
+  </script>
+</body>
+</html>
