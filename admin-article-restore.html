@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>文章備份還原工具</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 18px;line-height:1.6;background:#faf8f2;color:#241f18}
+    textarea{width:100%;min-height:180px;box-sizing:border-box;font:14px/1.5 monospace;margin:8px 0 18px}
+    button{padding:10px 16px;font-size:15px;cursor:pointer}pre{white-space:pre-wrap;background:#eee9dd;padding:12px}
+  </style>
+</head>
+<body>
+  <h1>文章格式備份還原</h1>
+  <p id="status">正在確認管理員登入狀態…</p>
+  <pre id="meta"></pre>
+  <button id="restore" type="button" disabled>恢復切換前排版並保留台中補充</button>
+  <h2>公開段落備份（只讀）</h2>
+  <textarea id="public" readonly></textarea>
+  <h2>會員正文備份（只讀）</h2>
+  <textarea id="private" readonly></textarea>
+  <script type="module">
+    import { auth, db, isAdminEmail } from './firebase-config.js';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { doc, getDoc, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const id = 'tarot-collective-consciousness-three-cities';
+    const marker = '<!-- paid-only -->';
+    const insertAfter = '台中是這次占卜中，我最沒有懸念的一組。';
+    const addition = `在這次塔羅占卜之前，我曾在投票前於 Facebook 公開分享對江啟臣與何欣純的氣場觀察。當時我沒有判斷誰會當選，只是從兩人的說話方式、神情、氣質與氣場，描述他們各自的力量方向。
+
+江啟臣給我的感受，是具備貴氣、資源與宏觀格局，卻與一般民眾的生活存在一段距離；何欣純則沒有強烈的政治明星光環，卻有願意承擔、親力親為、理解人民辛苦的內在力量。
+
+後來回頭看這次牌面，我發現兩種觀察並非完全相同，卻呈現出相近的結構：江啟臣的權杖 ACE 逆位，對應的是原有條件難以順利轉化為新的開創力量；何欣純的星星正位，則把她身上那種不張揚、持續付出與帶給人希望的特質，延伸到城市對未來的集體期待。`;
+    let article = null;
+    let body = null;
+    const status = document.getElementById('status');
+    const meta = document.getElementById('meta');
+    const publicBox = document.getElementById('public');
+    const privateBox = document.getElementById('private');
+    const restoreButton = document.getElementById('restore');
+
+    function addOnce(value) {
+      const text = String(value || '').trim();
+      if (text.includes(addition)) return text;
+      const at = text.indexOf(insertAfter);
+      if (at < 0) throw new Error('找不到台中段落插入點，已停止，未寫入任何資料。');
+      const end = at + insertAfter.length;
+      return `${text.slice(0, end)}\n\n${addition}\n\n${text.slice(end).replace(/^\n+/, '')}`.trim();
+    }
+
+    async function sha256(value) {
+      const bytes = new TextEncoder().encode(String(value || ''));
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function showData() {
+      const publicBackup = String(article?.previousContentBackup || '').trim();
+      const privateBackup = String(body?.previousContentBackup || '').trim();
+      publicBox.value = publicBackup;
+      privateBox.value = privateBackup;
+      meta.textContent = JSON.stringify({
+        articleCurrentLength: String(article?.content || '').length,
+        articleBackupLength: publicBackup.length,
+        bodyCurrentLength: String(body?.content || '').length,
+        bodyBackupLength: privateBackup.length,
+        articleBackupAt: String(article?.previousContentBackupAt || ''),
+        bodyBackupAt: String(body?.previousBackupAt || ''),
+        bodyBackupVersion: body?.previousContentVersionBackup || 0,
+        bodyCurrentVersion: body?.contentVersion || 0
+      }, null, 2);
+      restoreButton.disabled = !(publicBackup && privateBackup);
+    }
+
+    async function load() {
+      const [a, b] = await Promise.all([
+        getDoc(doc(db, 'articles', id)),
+        getDoc(doc(db, 'paidArticleBodies', id))
+      ]);
+      if (!a.exists() || !b.exists()) throw new Error('找不到文章或會員正文文件。');
+      article = a.data() || {};
+      body = b.data() || {};
+      showData();
+      status.textContent = '已取得切換前備份；尚未寫入。';
+    }
+
+    restoreButton.addEventListener('click', async () => {
+      if (!article || !body) return;
+      restoreButton.disabled = true;
+      status.textContent = '還原中…';
+      try {
+        const restoredPublic = addOnce(article.previousContentBackup);
+        const restoredPrivate = String(body.previousContentBackup || '').trim();
+        const restoredSafe = `${restoredPublic}\n\n${marker}`.trim();
+        const nextHash = await sha256(restoredPrivate);
+        const nextVersion = Math.max(Number(body.contentVersion || 0), Number(body.previousContentVersionBackup || 0)) + 1;
+        await setDoc(doc(db, 'paidArticleBodies', id), {
+          content: restoredPrivate,
+          contentHash: nextHash,
+          contentVersion: nextVersion,
+          previousContentBackup: String(body.content || ''),
+          previousContentHashBackup: String(body.contentHash || ''),
+          previousContentVersionBackup: Number(body.contentVersion || 0),
+          previousBackupAt: serverTimestamp(),
+          source: 'admin-article-restore',
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        await setDoc(doc(db, 'articles', id), {
+          content: restoredSafe,
+          privatePaidContent: true,
+          paidContentHash: nextHash,
+          paidContentVersion: nextVersion,
+          previousContentBackup: String(article.content || ''),
+          previousContentBackupAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        status.textContent = '已還原切換前排版，並保留台中補充。請回前台重新整理驗證。';
+        article.content = restoredSafe;
+        body.content = restoredPrivate;
+        body.contentVersion = nextVersion;
+        body.contentHash = nextHash;
+        showData();
+      } catch (error) {
+        console.error(error);
+        status.textContent = `還原失敗：${error.message || error}`;
+        restoreButton.disabled = false;
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user || !isAdminEmail(user.email)) {
+        status.textContent = '目前沒有管理員登入狀態。';
+        return;
+      }
+      try { await load(); } catch (error) { console.error(error); status.textContent = `讀取失敗：${error.message || error}`; }
+    });
+  </script>
+</body>
+</html>
