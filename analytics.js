@@ -98,6 +98,23 @@
 
   const normalizeText = (value) => String(value || "").replace(/\s+/g, " ").trim().slice(0, 120);
 
+  const SOCIAL_PLATFORMS = [
+    [/(^|\.)facebook\.com$|(^|\.)fb\.com$/, "facebook"],
+    [/(^|\.)instagram\.com$/, "instagram"],
+    [/(^|\.)youtube\.com$|^youtu\.be$/, "youtube"],
+    [/^t\.me$|^telegram\.me$/, "telegram"],
+    [/^open\.spotify\.com$/, "spotify"],
+    [/^podcasts\.apple\.com$/, "apple_podcasts"],
+    [/(^|\.)line\.me$/, "line"],
+    [/(^|\.)threads\.net$|(^|\.)threads\.com$/, "threads"],
+    [/^x\.com$|(^|\.)twitter\.com$/, "x"]
+  ];
+  const socialPlatform = (host) => SOCIAL_PLATFORMS.find(([pattern]) => pattern.test(host))?.[1] || "";
+  const COLLAB_CATEGORIES = new Set([
+    "media_interview", "podcast_video", "publishing", "brand_collab",
+    "aesthetics_goods", "wellness_brand", "lecture_education", "culture_arts", "general"
+  ]);
+
   const classifyLink = (anchor) => {
     const rawHref = anchor.getAttribute("href") || "";
     if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("javascript:")) return null;
@@ -110,6 +127,28 @@
     const host = url.hostname.replace(/^www\./, "");
     const path = url.pathname.toLowerCase();
     const isExternal = url.origin !== location.origin;
+    const protocol = url.protocol;
+
+    // 合作洽詢意圖（實際送出洽詢前的點擊）。每次點擊只送這一個事件。
+    // 觸發：data-analytics-intent="collaboration"、連到 /collaboration/，或主旨含「合作」的 email。
+    // data-collab-category 須為八個審核類別之一，未標示或不明值為 general。
+    const intentHost = anchor.closest("[data-analytics-intent]");
+    const isCollaborationPath = !isExternal && /^\/collaboration(\/|\.html|$)/.test(path);
+    let mailSubject = "";
+    if (protocol === "mailto:") {
+      try { mailSubject = decodeURIComponent(url.searchParams.get("subject") || ""); }
+      catch { mailSubject = String(url.searchParams.get("subject") || ""); }
+    }
+    if (intentHost?.dataset.analyticsIntent === "collaboration" || isCollaborationPath || /合作/.test(mailSubject)) {
+      const rawCategory = String(anchor.closest("[data-collab-category]")?.dataset.collabCategory || "general");
+      const category = COLLAB_CATEGORIES.has(rawCategory) ? rawCategory : "general";
+      const method = protocol === "mailto:" ? "email" : isCollaborationPath ? "collaboration_page" : isExternal ? "external" : "internal";
+      return { event: "collaboration_inquiry_intent", parameters: { collab_category: category, contact_method: method, link_text: text, link_url: url.href, button_location: location.pathname } };
+    }
+
+    if (protocol === "mailto:" || protocol === "tel:") {
+      return { event: "contact_click", parameters: { contact_method: protocol === "mailto:" ? "email" : "phone", link_text: text, button_location: location.pathname } };
+    }
 
     if (host === "books.com.tw" || host.endsWith(".books.com.tw")) {
       return { event: "click_books_com_tw", parameters: { book_name: context, link_text: text, link_url: url.href, destination_platform: "books.com.tw", button_location: location.pathname } };
@@ -149,6 +188,8 @@
     if (/課程/.test(text)) return { event: "click_course", parameters: { link_text: text, link_url: url.href } };
     if (/會員|登入/.test(text)) return { event: "click_membership", parameters: { link_text: text, link_url: url.href } };
     if (/報名|法會|活動/.test(text) || host === "beclass.com") return { event: "click_event_registration", parameters: { link_text: text, link_url: url.href, destination_platform: host } };
+    const social = socialPlatform(host);
+    if (social) return { event: "social_click", parameters: { social_platform: social, link_text: text, link_url: url.href, button_location: location.pathname } };
     if (isExternal) return { event: "click_external_link", parameters: { link_text: text, link_url: url.href, destination_domain: host } };
     if (pageType === "home") {
       const section = normalizeText(anchor.closest("section,header,nav,footer")?.querySelector("h1,h2,h3")?.textContent || anchor.closest("section,header,nav,footer")?.id || "").slice(0, 40);
