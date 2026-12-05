@@ -38,6 +38,10 @@ jobs:
         run: node scripts/audit-production-stability.mjs
       - name: Verify course admin access and permission preservation
         run: node --experimental-vm-modules --test scripts/tests/male-yoga-admin.test.mjs
+      - name: Verify robots.txt and whitelist sitemap.xml
+        run: |
+          node scripts/seo/sitemap.mjs --check
+          node --test scripts/tests/seo-sitemap.test.mjs
 
   candidate-smoke:
     needs: validate
@@ -91,6 +95,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Keep sitemap verifier outside the published tree
+        # scripts/ 會在下一步被排除，先把驗證工具與白名單複製到 runner 暫存區，供最終發布內容驗證使用。
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/seo"
+          cp scripts/seo/sitemap.mjs scripts/seo/sitemap-pages.json "$RUNNER_TEMP/seo/"
       - name: Exclude internal docs, tests and backend sources from the published site
         # 下列內容都不是官網內容，不隨網站發佈：內部文件（*.md）、Firebase 設定與安全規則、
         # Cloud Functions 原始碼、排程與發布腳本、測試、AI agent 工具設定。
@@ -117,9 +127,13 @@ jobs:
           fi
           for path in CNAME .nojekyll index.html articles.html admin.html firebase-config.js \
             membership-auth.js site-auth-nav.js analytics-config.js analytics.js \
-            article courses assets secure-imports partials; do
+            article courses assets secure-imports partials robots.txt sitemap.xml; do
             if [ ! -e "$path" ]; then echo "::error title=網站必要檔案遺失::$path"; exit 1; fi
           done
+      - name: Verify sitemap.xml against the final published files
+        # 以排除內部檔案後的最終發布內容驗證：sitemap 每個網址都對應存在的公開頁、無 noindex、
+        # canonical 指向自己、非轉址、非預覽／後台／會員頁；robots.txt 符合 AI 爬蟲政策。
+        run: node "$RUNNER_TEMP/seo/sitemap.mjs" --check --root . --pages "$RUNNER_TEMP/seo/sitemap-pages.json"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
