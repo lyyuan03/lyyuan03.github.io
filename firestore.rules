@@ -313,6 +313,9 @@ service cloud.firestore {
     }
 
     match /paidArticleBodies/{articleId} {
+      // 新增付費文章前，管理員須能確認私有正文文件尚未建立。
+      allow get: if isAdmin()
+        && !exists(/databases/$(database)/documents/paidArticleBodies/$(articleId));
       allow read: if canReadPaidArticles(articleId)
         && (isAdmin() || resource.data.status == "published")
         && resource.data.active != false;
