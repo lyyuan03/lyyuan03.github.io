@@ -261,6 +261,84 @@ if (authEmu) {
   ok("登入成功：重新整理（已登入）不重複送 login", events("login", mark).length === 1, "");
 }
 
+
+// 9b 合作洽詢、社群與聯絡點擊（移植自 #588，沿用 #593 的送出與個資規則）
+await goto("/dizhi.html");
+const collabCats = ["media_interview", "podcast_video", "publishing", "brand_collab", "aesthetics_goods", "wellness_brand", "lecture_education", "culture_arts"];
+await inject([
+  ...collabCats.map((c) => `<a id="qa-collab-${c}" href="/contact.html" data-analytics-intent="collaboration" data-collab-category="${c}">洽詢${c}</a>`),
+  '<a id="qa-collab-path" href="/collaboration/">前往合作頁</a>',
+  '<a id="qa-collab-html" href="/collaboration.html">合作頁html</a>',
+  `<a id="qa-collab-mail" href="mailto:qa.tester.pii@gmail.com?subject=${encodeURIComponent("合作洽詢")}">來信合作</a>`,
+  '<a id="qa-collab-unknown" href="/services/" data-analytics-intent="collaboration" data-collab-category="not-a-real-category">未知類別</a>',
+  '<a id="qa-collab-token" href="https://example-partners.example/apply?token=SECRET123&email=qa.tester.pii@gmail.com" data-analytics-intent="collaboration" data-collab-category="brand_collab">外部合作</a>',
+  '<a id="qa-mail" href="mailto:qa.tester.pii@gmail.com">寫信給我們</a>',
+  '<a id="qa-tel" href="tel:+886-912-345-678">打電話</a>',
+  '<a id="qa-yt" href="https://www.youtube.com/watch?v=abc123&token=SECRET123">YouTube</a>',
+  '<a id="qa-ig" href="https://www.instagram.com/lyyuan/">Instagram</a>',
+  '<a id="qa-fb" href="https://www.facebook.com/lyyuan">Facebook</a>',
+  '<a id="qa-x" href="https://x.com/lyyuan">X</a>',
+  '<a id="qa-line" href="https://line.me/ti/p/abc">LINE</a>',
+  '<a id="qa-tg" href="https://t.me/lyyuan">Telegram</a>',
+  '<a id="qa-spotify" href="https://open.spotify.com/show/abc">Spotify</a>',
+  '<a id="qa-apple" href="https://podcasts.apple.com/tw/podcast/abc">Apple Podcasts</a>',
+  '<a id="qa-threads" href="https://www.threads.net/@lyyuan">Threads</a>',
+  '<a id="qa-ext" href="https://example.com/page?token=SECRET123">外部網站</a>',
+  '<div id="member-video-grid"><a id="qa-member-yt" href="https://www.youtube.com/watch?v=membvid123">會員影片</a></div>'
+].join(""));
+
+const oneEvent = async (selector, name) => {
+  const mark0 = commands.length;
+  const clicked = await clickNoNav(selector);
+  if (network) await wait(250);
+  const ev = commands.slice(mark0).filter((c) => c.cmd === "event");
+  return { clicked, ev, name: ev[0]?.name, params: ev[0]?.params || {}, count: ev.length };
+};
+
+const collabResults = [];
+for (const c of collabCats) {
+  const r = await oneEvent(`#qa-collab-${c}`, "collaboration_inquiry_intent");
+  collabResults.push(r);
+}
+ok("合作洽詢：八個審核類別各送 collaboration_inquiry_intent 一次", collabResults.every((r) => r.clicked && r.count === 1 && r.name === "collaboration_inquiry_intent" && r.params.contact_method === "internal") && JSON.stringify(collabResults.map((r) => r.params.collab_category)) === JSON.stringify(collabCats), collabResults.map((r) => r.params.collab_category));
+
+const pathEv = await oneEvent("#qa-collab-path", "collaboration_inquiry_intent");
+ok("合作洽詢：/collaboration/ 送出，類別 general、方式 collaboration_page", pathEv.clicked && pathEv.count === 1 && pathEv.name === "collaboration_inquiry_intent" && pathEv.params.collab_category === "general" && pathEv.params.contact_method === "collaboration_page", pathEv);
+
+const htmlEv = await oneEvent("#qa-collab-html", "collaboration_inquiry_intent");
+ok("合作洽詢：/collaboration.html 同樣視為合作頁", htmlEv.clicked && htmlEv.count === 1 && htmlEv.name === "collaboration_inquiry_intent" && htmlEv.params.contact_method === "collaboration_page", htmlEv);
+
+const mailCollab = await oneEvent("#qa-collab-mail", "collaboration_inquiry_intent");
+ok("合作洽詢：主旨含「合作」的 email 送 collaboration_inquiry_intent（不帶地址）", mailCollab.clicked && mailCollab.count === 1 && mailCollab.name === "collaboration_inquiry_intent" && mailCollab.params.contact_method === "email" && mailCollab.params.collab_category === "general" && (!mailCollab.params.link_url || mailCollab.params.link_url === "mailto") && !/@/.test(JSON.stringify(mailCollab.params)), mailCollab);
+
+const unknownEv = await oneEvent("#qa-collab-unknown", "collaboration_inquiry_intent");
+ok("合作洽詢：不明類別代碼改為 general", unknownEv.clicked && unknownEv.count === 1 && unknownEv.params.collab_category === "general", unknownEv);
+
+const tokenEv = await oneEvent("#qa-collab-token", "collaboration_inquiry_intent");
+ok("合作洽詢：站外連結方式為 external，網址去掉 token 與 email", tokenEv.clicked && tokenEv.count === 1 && tokenEv.name === "collaboration_inquiry_intent" && tokenEv.params.contact_method === "external" && tokenEv.params.collab_category === "brand_collab" && tokenEv.params.link_url === "https://example-partners.example/apply" && !/SECRET123|qa\\.tester\\.pii/i.test(JSON.stringify(tokenEv.params)), tokenEv);
+
+const mailEv = await oneEvent("#qa-mail", "contact_click");
+ok("聯絡點擊：一般 mailto 送 contact_click（email，不帶地址）", mailEv.clicked && mailEv.count === 1 && mailEv.name === "contact_click" && mailEv.params.contact_method === "email" && !("link_url" in mailEv.params) && !/@/.test(JSON.stringify(mailEv.params)), mailEv);
+
+const telEv = await oneEvent("#qa-tel", "contact_click");
+ok("聯絡點擊：tel 送 contact_click（phone，不帶號碼）", telEv.clicked && telEv.count === 1 && telEv.name === "contact_click" && telEv.params.contact_method === "phone" && !("link_url" in telEv.params) && !/0912|886/.test(JSON.stringify(telEv.params)), telEv);
+
+const socialIds = [["#qa-yt", "youtube"], ["#qa-ig", "instagram"], ["#qa-fb", "facebook"], ["#qa-x", "x"], ["#qa-line", "line"], ["#qa-tg", "telegram"], ["#qa-spotify", "spotify"], ["#qa-apple", "apple_podcasts"], ["#qa-threads", "threads"]];
+const socialResults = [];
+for (const [sel, platform] of socialIds) socialResults.push({ ...(await oneEvent(sel, "social_click")), platform });
+ok("社群點擊：九個平台各送 social_click 一次，且每次只有一個事件", socialResults.every((r) => r.clicked && r.count === 1 && r.name === "social_click" && r.params.social_platform === r.platform), socialResults.map((r) => [r.name, r.params.social_platform, r.count]));
+ok("社群點擊：YouTube 網址的 token 已去除（沿用 #593 白名單，只保留 id／utm，不含 v）", socialResults[0].params.link_url === "https://www.youtube.com/watch" && !/SECRET123/.test(socialResults[0].params.link_url || ""), socialResults[0].params.link_url);
+
+const extEv = await oneEvent("#qa-ext", "click_external_link");
+ok("一般外連：非社群網域仍送 click_external_link，token 已去除", extEv.clicked && extEv.count === 1 && extEv.name === "click_external_link" && extEv.params.link_url === "https://example.com/page" && !/SECRET123/.test(JSON.stringify(extEv.params)), extEv);
+
+const memberYt = await oneEvent("#qa-member-yt", "member_video_open");
+ok("會員影片：#member-video-grid 的 YouTube 仍送 member_video_open，不改送 social_click", memberYt.clicked && memberYt.count === 1 && memberYt.name === "member_video_open" && memberYt.params.video_id === "membvid123", memberYt);
+
+const newEvLeak = JSON.stringify(commands.filter((c) => ["collaboration_inquiry_intent", "contact_click", "social_click"].includes(c.name))).match(/SECRET123|qa\.tester\.pii|0912345678|\+886/g);
+ok("合作／社群／聯絡：事件參數沒有 token、Email 或電話", !newEvLeak, newEvLeak || "");
+await wait(network ? 3000 : 300);
+
 // 10 網路層
 if (network) {
   await page.goto("about:blank");
@@ -270,9 +348,9 @@ if (network) {
   const p = netHits("qa_probe_pii")[0]?.params || {};
   ok("網路請求：個資欄位未出現在 collect", !("email" in p) && !("user_id" in p) && !("phone" in p) && !("name" in p), p);
   const allRaw = decodeURIComponent(rawCollect.join("\n"));
-  const rawLeak = allRaw.match(/測試王小明|qa\.tester\.pii|0912345678|QA-TEST-0001|qa\.login@gmail/g);
-  ok("網路請求：所有 collect 內容都沒有測試用的姓名、Email、電話、報名編號", !rawLeak, rawLeak || "");
-  for (const [n, expected] of [["lamp_cta_click", 2], ["member_content_view", 1], ["zodiac_read_progress", 4], ["article_select", 2], ["click_course", 1], ["click_books_com_tw", 1], ["video_start", 1], ["video_complete", 1], ["lamp_signup_start", 1], ["lamp_signup_submit", 1], ["lamp_signup_success", 1]]) {
+  const rawLeak = allRaw.match(/測試王小明|qa\.tester\.pii|0912345678|QA-TEST-0001|qa\.login@gmail|SECRET123/g);
+  ok("網路請求：所有 collect 內容都沒有測試用的姓名、Email、電話、報名編號或 token", !rawLeak, rawLeak || "");
+  for (const [n, expected] of [["lamp_cta_click", 2], ["member_content_view", 1], ["zodiac_read_progress", 4], ["article_select", 2], ["click_course", 1], ["click_books_com_tw", 1], ["video_start", 1], ["video_complete", 1], ["lamp_signup_start", 1], ["lamp_signup_submit", 1], ["lamp_signup_success", 1], ["collaboration_inquiry_intent", 13], ["contact_click", 2], ["social_click", 9], ["click_external_link", 1], ["member_video_open", 1]]) {
     ok(`網路請求：${n} 送出 ${expected} 筆（沒有漏送或重複）`, count(n) === expected, count(n));
   }
   const pv = hits.filter((h) => h.name === "page_view" && h.dl.includes("jitong-leader-discernment"));
