@@ -62,6 +62,22 @@
       }
     }
 
+    // 媒體與異業合作資訊：接在影音總覽之後，便於品牌企劃與節目製作人尋找公開資訊。
+    if (mediaMenu && !mediaMenu.querySelector("[data-media-info-link]")) {
+      const mediaItem = document.createElement("li");
+      mediaItem.innerHTML = '<a href="/media/" data-media-info-link>媒體採訪與精選影音</a>';
+      const collaborationItem = document.createElement("li");
+      collaborationItem.innerHTML = '<a href="/collaboration/" data-collaboration-link>異業合作洽詢</a>';
+      const talksItem = mediaMenu.querySelector("[data-talks-link]")?.closest("li");
+      if (talksItem) talksItem.after(mediaItem, collaborationItem);
+      else mediaMenu.prepend(mediaItem, collaborationItem);
+      if (currentPath === "/media/" || currentPath === "/collaboration/") {
+        const active = currentPath === "/media/" ? mediaItem : collaborationItem;
+        active.querySelector("a")?.setAttribute("aria-current", "page");
+        mediaMenu.closest(".global-nav-item")?.querySelector(":scope > .global-nav-trigger")?.classList.add("is-active");
+      }
+    }
+
     const activityMenu = nav.querySelector("#global-nav-activity");
     const annualLink = Array.from(activityMenu?.querySelectorAll("a") || [])
       .find((link) => normalizedPath(new URL(link.href, window.location.origin).pathname) === "/niandian.html");
