@@ -15,7 +15,7 @@
   fig.append(btn);
   const label = (playing) => {
     btn.textContent = playing ? "暫停動態" : "播放動態";
-    btn.setAttribute("aria-label", playing ? "暫停首圖動態" : "播放首圖動態");
+    // 可見文字即為無障礙名稱，不另設 aria-label（避免名稱與可見文字不一致）
   };
   let userPaused = false;
   const tryPlay = () => {
