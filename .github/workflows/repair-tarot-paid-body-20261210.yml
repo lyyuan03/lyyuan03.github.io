@@ -1,0 +1,82 @@
+name: Verify and repair tarot paid body (2026-12-10)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/repair-tarot-paid-body-20261210.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-article
+  cancel-in-progress: false
+jobs:
+  verify-and-repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - run: npm --prefix functions ci
+      - name: Verify and restore only missing protected body
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { createRequire } from 'node:module';
+          import { PROJECT, MARKER, decryptEnvelope, validatePayload, sha256 } from './scripts/article-publisher/lib.mjs';
+          const require = createRequire(process.cwd() + '/functions/package.json');
+          const { initializeApp, cert } = require('firebase-admin/app');
+          const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+          if (process.env.GITHUB_REF !== 'refs/heads/main') throw new Error('Main branch required');
+          const credentials = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '{}');
+          if (credentials.project_id !== PROJECT) throw new Error('Unexpected Firebase project');
+          const id = 'tarot-collective-consciousness-three-cities';
+          const envelope = JSON.parse(readFileSync('secure-imports/articles/' + id + '.enc.json', 'utf8'));
+          const doc = validatePayload(decryptEnvelope(envelope, credentials.private_key), envelope);
+          if (doc.id !== id || doc.visibility !== 'paid' || doc.publishState !== 'published' || doc.privateContent.length < 500) throw new Error('Invalid recovery source');
+          const db = getFirestore(initializeApp({credential: cert(credentials), projectId: PROJECT}));
+          const ar = db.doc('articles/' + id);
+          const br = db.doc('paidArticleBodies/' + id);
+          const clean = x => String(x || '').replace(/<!--\s*paid-only\s*-->/g, '').trim();
+          const hash = x => sha256(Buffer.from(x, 'utf8'));
+          const checkArticle = a => {
+            if (!a || a.status !== 'published' || a.accessType !== 'paid' || a.privatePaidContent !== true || a.requiredPermission) throw new Error('Unexpected article metadata; no overwrite');
+            const p = String(a.content || '');
+            if ((p.split(MARKER).length - 1) !== 1 || !p.trimEnd().endsWith(MARKER)) throw new Error('Unexpected public/private boundary; no overwrite');
+          };
+          const result = await db.runTransaction(async tx => {
+            const [as, bs] = await Promise.all([tx.get(ar), tx.get(br)]);
+            const a = as.data(), b = bs.data() || {};
+            checkArticle(a);
+            const existing = clean(b.content);
+            if (existing) {
+              if (existing.length < 500 || b.active !== true || b.status !== 'published' || b.contentHash !== hash(String(b.content)) || a.paidContentHash !== b.contentHash) throw new Error('Existing nonempty body needs manual review; no overwrite');
+              return {action: 'preserved-existing', chars: existing.length, version: b.contentVersion};
+            }
+            const backup = String(b.previousContentBackup || '');
+            const backupValid = backup.length >= 500 && clean(backup) === backup && b.previousContentHashBackup === hash(backup);
+            const content = backupValid ? backup : doc.privateContent;
+            const contentHash = hash(content);
+            const version = Math.max(Number(b.contentVersion || 0), Number(a.paidContentVersion || 0), Number(b.previousContentVersionBackup || 0)) + 1;
+            const updatedAt = FieldValue.serverTimestamp();
+            tx.set(br, {articleId: id, title: a.title, status: 'published', active: true, content, contentHash, contentVersion: version, updatedAt, source: backupValid ? 'verified-previous-backup' : 'verified-encrypted-revision:' + envelope.revision, ...(!bs.exists ? {createdAt: updatedAt} : {})}, {merge: true});
+            tx.update(ar, {paidContentHash: contentHash, paidContentVersion: version, updatedAt});
+            return {action: backupValid ? 'restored-backup' : 'restored-encrypted-revision', chars: content.length, version};
+          });
+          const [as, bs] = await Promise.all([ar.get(), br.get()]);
+          const a = as.data(), b = bs.data();
+          checkArticle(a);
+          if (!b || b.status !== 'published' || b.active !== true || clean(b.content).length < 500 || hash(String(b.content)) !== b.contentHash || a.paidContentHash !== b.contentHash || a.paidContentVersion !== b.contentVersion) throw new Error('Read-back verification failed');
+          const base = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/';
+          const [guestPublic, guestPrivate] = await Promise.all([fetch(base + 'articles/' + id), fetch(base + 'paidArticleBodies/' + id)]);
+          if (guestPublic.status !== 200 || guestPrivate.status !== 403) throw new Error('Guest permission check failed');
+          console.log('TAROT_BODY_VERIFIED', JSON.stringify({...result, guestPublic: guestPublic.status, guestPrivate: guestPrivate.status}));
+          NODE
