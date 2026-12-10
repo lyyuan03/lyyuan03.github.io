@@ -101,8 +101,8 @@ function applyArticleDisplayOverrides() {
 
 async function loadArticleCore() {
   const coreModuleUrls = [
-    "./articles-core-20260810-v6.js?v=20261122-abundance-quotes-2",
-    "./articles-core-20260810-v6.js?v=20261122-abundance-quotes-2&retry=1"
+    "./articles-core-20260810-v6.js?v=20261210-paid-marker-1",
+    "./articles-core-20260810-v6.js?v=20261210-paid-marker-1&retry=1"
   ];
   let lastError = null;
   for (const [index, moduleUrl] of coreModuleUrls.entries()) {
@@ -125,8 +125,8 @@ async function loadArticleAddons() {
   const addons = [
     ["文章圖片修正", "./article-love-beyond-filial-piety-display-fix.js?v=20260812-static-first-fix-6"],
     ["文章重點引言", "./article-key-quote-display.js?v=20261116-reader-1"],
-    ["非會員贊助方案", "./article-paid-gate-restore.js?v=20261122-abundance-quotes-2"],
-    ["付費正文安全載入", "./paid-article-secure-loader.js?v=20261122-abundance-quotes-2"],
+    ["非會員贊助方案", "./article-paid-gate-restore.js?v=20261210-paid-marker-1"],
+    ["付費正文安全載入", "./paid-article-secure-loader.js?v=20261210-paid-marker-1"],
     ["會員專屬提問", "./article-member-questions.js?v=20261122-grace-1"]
   ];
   const importWithRetry = async (path) => {

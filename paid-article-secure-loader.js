@@ -26,6 +26,7 @@ function escapeHtml(value = "") {
 
 function sanitizeUnsafePaidContent(value = "") {
   return String(value || "")
+    .replace(/<!--\s*paid-only\s*-->/g, "")
     .replace(/!\[[^\]]*\]\(\s*data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=\r\n\t ]+\s*\)/gi, "")
     .replace(/\(\s*data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=\r\n\t ]+\s*\)/gi, "")
     .replace(/data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=\r\n\t ]+/gi, "")
@@ -138,7 +139,7 @@ function insertPrivateBody(view, content, version, contentHash = "") {
   // 管理員草稿預覽已經由 article-admin-draft-preview.js 組合完整試閱與會員正文。
   // 此處若再附加 private body，會把整篇會員段落、圖片與圖說重複顯示一次。
   if (view?.dataset?.adminDraftPreviewDetail === "true") return false;
-  const normalizedContent = String(content || "").trim();
+  const normalizedContent = String(content || "").replace(/<!--\s*paid-only\s*-->/g, "").trim();
   if (!normalizedContent) return false;
 
   const existing = view.querySelector("[data-paid-private-body]");
@@ -290,7 +291,7 @@ async function hydratePaidBody() {
     if (serial !== requestSerial || !view.isConnected) return;
     if (!snapshot.exists()) throw new Error("PAID_BODY_NOT_FOUND");
     const body = snapshot.data() || {};
-    const content = String(body.content || "").trim();
+    const content = sanitizeUnsafePaidContent(body.content);
     if (!content) throw new Error("EMPTY_PAID_BODY");
     insertPrivateBody(
       view,
@@ -314,6 +315,10 @@ async function hydratePaidBody() {
     }
     console.error("付費文章安全正文載入失敗。", error);
     view.dataset.paidBodyState = "error";
+    if (error?.message === "EMPTY_PAID_BODY") {
+      setSecureStatus(view, "這篇文章的會員正文暫時無法顯示，您的閱讀資格不受影響。請聯繫行政團隊協助處理。");
+      return;
+    }
     setSecureStatus(view, "閱讀資格暫時無法確認，請重新整理頁面；若權限已開通仍無法閱讀，再聯繫行政團隊。");
   }
 }

@@ -23,7 +23,7 @@ if (isAdminPage) {
   import("./activity-admin-bulk.js?v=20260802-bulk-selection-1");
   import("./member-admin-bulk.js?v=20260802-all-member-bulk-1");
   import("./article-inline-image-admin.js?v=20260813-manual-image-markdown-3");
-  import("./article-admin-paid-security.js?v=20260823-private-paid-save-1").catch((error) => {
+  import("./article-admin-paid-security.js?v=20261210-paid-marker-1").catch((error) => {
     console.error("付費文章私有正文保護模組載入失敗：", error);
   });
   import("./jinmu-permission-admin.js?v=20260901-manual-only-1").catch((error) => {
