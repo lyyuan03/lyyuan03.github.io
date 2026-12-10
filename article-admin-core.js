@@ -379,6 +379,11 @@ function splitPaidContentForSave(value = "") {
   };
 }
 
+// 分隔記號不屬於會員正文；只剩記號的正文視為空白。
+function stripPaidMarkers(value = "") {
+  return String(value || "").split(PAID_MARKER).join("").trim();
+}
+
 function safePaidPublicContent(publicContent = "") {
   return (String(publicContent || "").trim() + "\n\n" + PAID_MARKER).trim();
 }
@@ -394,7 +399,7 @@ async function preparePaidArticleSave(articleId, data, existingData = null) {
   const privateRef = doc(db, PAID_BODY_COLLECTION, articleId);
   const privateSnapshot = await getDoc(privateRef);
   const previousPrivate = privateSnapshot.exists() ? privateSnapshot.data() || {} : {};
-  const existingPrivateContent = String(previousPrivate.content || "").trim();
+  const existingPrivateContent = stripPaidMarkers(previousPrivate.content);
 
   const split = splitPaidContentForSave(data.content);
   let publicContent = "";
@@ -402,7 +407,7 @@ async function preparePaidArticleSave(articleId, data, existingData = null) {
 
   if (split) {
     publicContent = split.publicContent;
-    privateContent = split.privateContent || existingPrivateContent;
+    privateContent = stripPaidMarkers(split.privateContent) || existingPrivateContent;
   } else {
     // 若編輯器因私有正文載入失敗而只顯示公開試閱，仍允許安全儲存公開文字；
     // 私有正文沿用 Firestore 既有版本，避免後台修改被卡住或誤刪全文。
@@ -429,10 +434,13 @@ async function preparePaidArticleSave(articleId, data, existingData = null) {
       articleId,
       title: data.title,
       status: data.status === "draft" ? "draft" : "published",
-      previousContentBackup: existingPrivateContent || "",
-      previousContentHashBackup: String(previousPrivate.contentHash || ""),
-      previousContentVersionBackup: Number(previousPrivate.contentVersion || 0),
-      previousBackupAt: existingPrivateContent ? serverTimestamp() : null,
+      // 現有正文是空的或只剩記號時不寫備份欄位，保留上一份可用的備份。
+      ...(existingPrivateContent ? {
+        previousContentBackup: existingPrivateContent,
+        previousContentHashBackup: String(previousPrivate.contentHash || ""),
+        previousContentVersionBackup: Number(previousPrivate.contentVersion || 0),
+        previousBackupAt: serverTimestamp()
+      } : {}),
       content: privateContent,
       contentHash,
       contentVersion,
@@ -1108,7 +1116,9 @@ async function saveArticle(event) {
   } catch (error) {
     console.error(error);
     setSaveStatus("儲存失敗｜內容尚未更新", "error");
-    showAdminToast("文章儲存失敗，請確認網路或管理員權限後再試。", "error");
+    showAdminToast(error?.message === "PAID_PRIVATE_CONTENT_EMPTY"
+      ? "文章儲存失敗：會員正文是空的，請在分隔記號下方貼上全文。"
+      : "文章儲存失敗，請確認網路或管理員權限後再試。", "error");
   } finally {
     isSaving = false;
     saveButton.disabled = false;

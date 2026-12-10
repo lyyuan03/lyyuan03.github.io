@@ -150,7 +150,7 @@ async function hydrateEditorPaidBody() {
   const contentField = form.elements?.content;
   if (accessType !== "paid" || !articleId || !contentField) return;
   const split = splitPaidContent(contentField.value);
-  if (split?.privateContent) return;
+  if (split?.privateContent.split(PAID_MARKER).join("").trim()) return;
   const publicContent = split
     ? split.publicContent
     : String(contentField.value || "").trim();
@@ -158,8 +158,12 @@ async function hydrateEditorPaidBody() {
   try {
     const snapshot = await getDoc(doc(db, PRIVATE_COLLECTION, articleId));
     if (serial !== hydrationSerial || !snapshot.exists()) return;
-    const privateContent = String(snapshot.data()?.content || "").trim();
-    if (!privateContent) return;
+    const privateContent = String(snapshot.data()?.content || "").split(PAID_MARKER).join("").trim();
+    if (!privateContent) {
+      contentField.value = `${publicContent}\n\n${PAID_MARKER}`;
+      showToast("這篇文章的會員正文是空的，請在分隔記號下方貼回全文後再儲存。", "error");
+      return;
+    }
     contentField.value = `${publicContent}\n\n${PAID_MARKER}\n\n${privateContent}`;
     // 這是從 Firestore 載入既有正文，不是使用者修改。
     // 不派送 input 事件，避免重新整理後被誤標成「內容已修改，尚未儲存」。
