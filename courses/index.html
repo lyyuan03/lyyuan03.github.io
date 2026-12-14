@@ -290,6 +290,19 @@
     @media(max-width:720px){.awakening-course-preview{grid-template-columns:1fr}.awakening-course-preview figure{min-height:0;height:215px}.awakening-course-copy{padding:26px 22px}.awakening-course-copy .deck-actions{padding-inline:0}.awakening-course-copy .deck-actions a{flex-basis:100%}}
   </style>
 <link rel="stylesheet" href="/site-footer.css?v=6152ecf0">
+<style id="course-square-thumbnails-cis">
+    .cis-course-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,230px));gap:16px;margin:16px 0 0;justify-content:start}
+    .cis-course-card{display:block;position:relative;min-width:0;container-type:inline-size;aspect-ratio:1;overflow:hidden;background:#102018 url('/assets/course-thumbnails/cis-background-20261214.webp') center/100% 100% no-repeat;color:#f5efdc;text-decoration:none}
+    .cis-course-card:focus-visible{outline:2px solid #e5bd73;outline-offset:4px}
+    .cis-course-card:hover{box-shadow:0 0 0 2px #d8b870}
+    .cis-course-title,.cis-course-subtitle{position:absolute;left:3%;right:3%;text-align:center;white-space:nowrap;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:700;line-height:1.15;letter-spacing:0}
+    .cis-course-title{top:31.5%;font-size:30px;font-size:13.24cqw;color:#f5efdc}
+    .cis-course-subtitle{top:49%;font-size:16px;font-size:7.18cqw;color:#e1b86d}
+    .cis-course-logo{position:absolute;top:59.5%;left:43.06%;width:13.88%;height:8%;background:#dcb16a;-webkit-mask:url('/assets/logo-mountain.png') center/contain no-repeat;mask:url('/assets/logo-mountain.png') center/contain no-repeat}
+    .cis-course-card:before,.cis-course-card:after{content:"";position:absolute;top:63.5%;height:1px;background:#dcb16a;width:13.5%}
+    .cis-course-card:before{left:28%}.cis-course-card:after{right:28%}
+    @media(max-width:720px){.cis-course-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cis-course-card:only-child{width:min(100%,230px);grid-column:1/-1}}
+  </style>
 </head>
 <body>
   <div class="page-progress" aria-hidden="true"></div>
@@ -406,6 +419,9 @@
       <img src="/assets/course-slides/03-featured-desktop.png?v=20260828-pngdeck-1" alt="精選課程：跟靈乩前輩學靈修的兩堂必修課" width="1280" height="720" loading="lazy">
     </picture>
       <h2 class="sr-only" id="featured-title">跟靈乩前輩學靈修的兩堂必修課</h2>
+      <div class="cis-course-cards" aria-label="課程縮圖">
+          <a class="cis-course-card" href="/courses/lingji-practice.html" aria-label="跟靈乩前輩學靈修的兩堂必修課"><span class="cis-course-title" aria-hidden="true">跟靈乩前輩</span><span class="cis-course-subtitle" aria-hidden="true">學靈修</span><span class="cis-course-logo" aria-hidden="true"></span></a>
+        </div>
       <div class="deck-actions" aria-label="兩堂必修課連結">
         <span class="deck-tag">線上課程｜購買後線上觀看</span>
         <a class="primary" href="/courses/lingji-practice.html">查看完整課程</a>
@@ -419,6 +435,10 @@
       <img src="/assets/course-slides/04-spiritual-desktop.png?v=20260828-pngdeck-1" alt="靈修課程：宇色的靈修思路與靈動的奧祕" width="1280" height="720" loading="lazy">
     </picture>
       <h2 class="sr-only" id="spiritual-title">先把靈修弄懂</h2>
+      <div class="cis-course-cards" aria-label="課程縮圖">
+          <a class="cis-course-card" href="https://page.cashier.ecpay.com.tw/forms/bsVA" target="_blank" rel="noopener noreferrer" aria-label="宇色的靈修思路"><span class="cis-course-title" aria-hidden="true">宇色的靈修思路</span><span class="cis-course-subtitle" aria-hidden="true">12堂課</span><span class="cis-course-logo" aria-hidden="true"></span></a>
+          <a class="cis-course-card" href="https://page.cashier.ecpay.com.tw/forms/bsVA" target="_blank" rel="noopener noreferrer" aria-label="靈動的奧祕"><span class="cis-course-title" aria-hidden="true">靈動的奧秘</span><span class="cis-course-logo" aria-hidden="true"></span></a>
+        </div>
       <div class="deck-actions" aria-label="靈修課程連結">
         <span class="deck-tag">線上課程｜購買後線上觀看</span>
         <a href="https://page.cashier.ecpay.com.tw/forms/bsVA" target="_blank" rel="noopener noreferrer">宇色的靈修思路 ↗</a>
@@ -432,6 +452,11 @@
       <img src="/assets/course-slides/05-inner-desktop.png?v=20260828-pngdeck-1" alt="覺醒與生活課程：靈魂覺醒、財富豐盛與愛的關係" width="1280" height="720" loading="lazy">
     </picture>
       <h2 class="sr-only" id="consciousness-title">把覺醒帶回生活</h2>
+      <div class="cis-course-cards" aria-label="課程縮圖">
+          <a class="cis-course-card" href="https://maplebook.kaik.io/learning/soulawakening" target="_blank" rel="noopener noreferrer" aria-label="請問覺醒"><span class="cis-course-title" aria-hidden="true">請問覺醒</span><span class="cis-course-subtitle" aria-hidden="true">3小時9分鐘</span><span class="cis-course-logo" aria-hidden="true"></span></a>
+          <a class="cis-course-card" href="https://page.cashier.ecpay.com.tw/forms/bsVA" target="_blank" rel="noopener noreferrer" aria-label="請問財富"><span class="cis-course-title" aria-hidden="true">請問財富</span><span class="cis-course-subtitle" aria-hidden="true">富足的奧秘</span><span class="cis-course-logo" aria-hidden="true"></span></a>
+          <a class="cis-course-card" href="https://page.cashier.ecpay.com.tw/forms/bsVA" target="_blank" rel="noopener noreferrer" aria-label="請問愛"><span class="cis-course-title" aria-hidden="true">請問愛</span><span class="cis-course-subtitle" aria-hidden="true">靈魂蛻變與合一</span><span class="cis-course-logo" aria-hidden="true"></span></a>
+        </div>
       <div class="deck-actions" aria-label="覺醒與生活課程連結">
         <span class="deck-tag">線上課程｜購買後線上觀看</span>
         <a href="https://maplebook.kaik.io/learning/soulawakening" target="_blank" rel="noopener noreferrer">靈魂覺醒 ↗</a>
@@ -446,6 +471,10 @@
       <img src="/assets/course-slides/06-wellness-desktop.png?v=20260828-pngdeck-1" alt="身心照顧課程：身心療遇養護與靜心排毒身心修煉" width="1280" height="720" loading="lazy">
     </picture>
       <h2 class="sr-only" id="wellness-title">先照顧好身體與心</h2>
+      <div class="cis-course-cards" aria-label="課程縮圖">
+          <a class="cis-course-card" href="https://page.cashier.ecpay.com.tw/forms/bsVA" target="_blank" rel="noopener noreferrer" aria-label="身心療遇養護4堂必修課"><span class="cis-course-title" aria-hidden="true">身心療遇養護</span><span class="cis-course-subtitle" aria-hidden="true">4堂必修課</span><span class="cis-course-logo" aria-hidden="true"></span></a>
+          <a class="cis-course-card" href="https://page.cashier.ecpay.com.tw/forms/bsVA" target="_blank" rel="noopener noreferrer" aria-label="靜心排毒與身心修煉"><span class="cis-course-title" aria-hidden="true">靜心排毒</span><span class="cis-course-subtitle" aria-hidden="true">與身心修煉</span><span class="cis-course-logo" aria-hidden="true"></span></a>
+        </div>
       <div class="deck-actions" aria-label="身心照顧課程連結">
         <span class="deck-tag">線上課程｜購買後線上觀看</span>
         <a href="https://page.cashier.ecpay.com.tw/forms/bsVA" target="_blank" rel="noopener noreferrer">身心療遇養護 4 堂必修課 ↗</a>
