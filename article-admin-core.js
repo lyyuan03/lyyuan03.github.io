@@ -757,6 +757,10 @@ function bindArticleListButtons() {
     const button = event.target?.closest?.(".article-item[data-id]");
     if (!button || !listEl.contains(button)) return;
     event.preventDefault();
+    if (articleListPreviewActive && !articles.length) {
+      showAdminToast("文章資料更新中，請稍候再點選。", "info");
+      return;
+    }
     try {
       selectArticle(button.dataset.id);
     } catch (error) {
@@ -865,11 +869,177 @@ function showFirestoreError(error) {
   saveStatus.textContent = "載入失敗";
 }
 
-async function loadArticles() {
-  listEl.innerHTML = '<div class="empty">載入中…</div>';
+// 文章列表快取：只保存列表顯示需要的 metadata（id、標題、分類、狀態、來源），
+// 不保存內文、摘要或任何付費／活動正文。重新開啟後台時先顯示上次的列表，背景再向 Firestore 更新。
+const ARTICLE_LIST_CACHE_KEY = "lyyuan-admin-article-list-cache-v1";
+const ARTICLE_LIST_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+const ARTICLE_LIST_TIMEOUT_MS = 20000;
+let articleListPreviewActive = false;
+let articleListWatchdog = null;
+
+function readArticleListCache() {
   try {
-    await staticArticlesReady;
-    let snapshot = await getDocs(collection(db, "articles"));
+    const cached = JSON.parse(localStorage.getItem(ARTICLE_LIST_CACHE_KEY) || "null");
+    if (!cached || !Array.isArray(cached.items) || !cached.items.length) return [];
+    if (Date.now() - Number(cached.savedAt || 0) > ARTICLE_LIST_CACHE_MAX_AGE_MS) return [];
+    return cached.items
+      .filter((item) => item && typeof item.id === "string" && item.id)
+      .map((item) => ({
+        id: item.id,
+        title: String(item.title || ""),
+        category: String(item.category || ""),
+        status: item.status === "published" ? "published" : "draft",
+        source: item.source === "github-static" ? "github-static" : "firestore"
+      }));
+  } catch (_) {
+    return [];
+  }
+}
+
+function writeArticleListCache(items) {
+  try {
+    const metadata = items.map((article) => ({
+      id: String(article.id || ""),
+      title: String(article.title || ""),
+      category: String(article.category || ""),
+      status: article.status === "published" ? "published" : "draft",
+      source: article.source === "github-static" ? "github-static" : "firestore"
+    })).filter((item) => item.id);
+    localStorage.setItem(ARTICLE_LIST_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items: metadata }));
+  } catch (_) { /* 儲存空間不可用時略過快取 */ }
+}
+
+function renderArticleListPreview() {
+  if (articles.length || !listEl) return false;
+  const cached = readArticleListCache();
+  if (!cached.length) return false;
+  const drafts = cached.filter((article) => article.status !== "published");
+  const published = cached.filter((article) => article.status === "published");
+  listEl.innerHTML = `
+    <div class="article-list-cache-note empty" style="font-size:12px">顯示上次載入的列表，正在更新…</div>
+    <div class="article-list-group">
+      <div class="article-list-group-head"><strong>草稿區</strong><span>${drafts.length} 篇</span></div>
+      ${drafts.length ? renderArticleRows(drafts) : '<div class="article-list-empty">目前沒有草稿</div>'}
+    </div>
+    <div class="article-list-group">
+      <div class="article-list-group-head"><strong>已發布</strong><span>${published.length} 篇</span></div>
+      ${published.length ? renderArticleRows(published) : '<div class="article-list-empty">目前沒有已發布文章</div>'}
+    </div>
+  `;
+  bindArticleListButtons();
+  articleListPreviewActive = true;
+  return true;
+}
+
+function showArticleListLoadFailure(message) {
+  if (!listEl) return;
+  const hasPreview = articleListPreviewActive && listEl.querySelector(".article-item");
+  const note = document.createElement("div");
+  note.className = "empty article-list-load-error";
+  note.setAttribute("role", "alert");
+  const text = document.createElement("div");
+  text.textContent = hasPreview ? `${message}（目前顯示上次載入的列表）` : message;
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "btn";
+  retry.textContent = "重新載入";
+  retry.style.marginTop = "10px";
+  retry.addEventListener("click", () => { loadArticles().catch((error) => console.error(error)); });
+  note.append(text, retry);
+  if (hasPreview) {
+    listEl.querySelector(".article-list-cache-note")?.remove();
+    listEl.prepend(note);
+  } else {
+    listEl.replaceChildren(note);
+  }
+}
+
+function clearArticleListWatchdog() {
+  if (articleListWatchdog) window.clearTimeout(articleListWatchdog);
+  articleListWatchdog = null;
+}
+
+function withArticleListTimeout(promise, label) {
+  let timer = null;
+  const timeout = new Promise((_, reject) => {
+    timer = window.setTimeout(() => {
+      const error = new Error(`${label}逾時`);
+      error.code = "admin-timeout";
+      reject(error);
+    }, ARTICLE_LIST_TIMEOUT_MS);
+  });
+  return Promise.race([promise, timeout]).finally(() => window.clearTimeout(timer));
+}
+
+async function loadArticles() {
+  // 先顯示上次的列表（僅 metadata），沒有快取時才顯示「載入中…」。
+  if (!articles.length && !renderArticleListPreview() && !articleListPreviewActive) {
+    listEl.innerHTML = '<div class="empty">載入中…</div>';
+  }
+  clearArticleListWatchdog();
+  articleListWatchdog = window.setTimeout(() => {
+    articleListWatchdog = null;
+    if (!articles.length) showArticleListLoadFailure("文章列表載入時間較久，請檢查網路後重新載入。");
+  }, ARTICLE_LIST_TIMEOUT_MS);
+
+  try {
+    // 靜態文章模組與 Firestore 文章同時載入，不再先等靜態模組。
+    const [, snapshot] = await Promise.all([
+      staticArticlesReady,
+      withArticleListTimeout(getDocs(collection(db, "articles")), "文章資料讀取")
+    ]);
+
+    const mergeAndRender = (snap) => {
+      const firestoreArticles = snap.docs
+        .filter((item) => !SYSTEM_ARTICLE_IDS.has(item.id) && item.data().systemType !== "article-thumbnail-settings")
+        .map((item) => ({ id: item.id, ...item.data(), source: "firestore" }));
+      const mergedArticles = new Map(
+        staticArticles.map((article) => [article.id, { ...article, source: "github-static" }])
+      );
+      firestoreArticles.forEach((article) => {
+        const articleSlug = String(article.slug || "");
+        const staticArticle = staticArticles.find((item) =>
+          item.id === article.id
+          || item.slug === article.id
+          || (articleSlug && item.id === articleSlug)
+          || (articleSlug && item.slug === articleSlug)
+        );
+
+        if (staticArticle && staticArticle.id !== article.id) {
+          mergedArticles.delete(staticArticle.id);
+        }
+
+        mergedArticles.set(article.id, article);
+      });
+      articles = [...mergedArticles.values()].sort(sortAdminArticles);
+      articleListPreviewActive = false;
+      clearArticleListWatchdog();
+      renderList();
+      writeArticleListCache(articles);
+    };
+
+    // 文章資料一到就先顯示列表；自動匯入、同步、統計與活動文章解密都在列表顯示後進行。
+    mergeAndRender(snapshot);
+    void finishArticleListLoading(snapshot, mergeAndRender);
+  } catch (error) {
+    clearArticleListWatchdog();
+    if (error?.code === "admin-timeout") {
+      console.error(error);
+      showArticleListLoadFailure("文章列表載入時間較久，請檢查網路後重新載入。");
+      return;
+    }
+    showFirestoreError(error);
+    if (!articles.length) {
+      const message = listEl.querySelector(".empty")?.textContent || "文章資料暫時無法載入，請稍後再試。";
+      showArticleListLoadFailure(message);
+    }
+  }
+}
+
+async function finishArticleListLoading(initialSnapshot, mergeAndRender) {
+  let snapshot = initialSnapshot;
+  // 原本在列表顯示前執行的自動維護，改為背景執行；有變更時再重新讀取並更新列表。
+  try {
     const didDraftImport = await importMissingStaticDrafts(snapshot);
     if (didDraftImport) {
       snapshot = await getDocs(collection(db, "articles"));
@@ -881,61 +1051,59 @@ async function loadArticles() {
       showAdminToast("《靈性善終》後台圖片已與前台同步。", "success");
     }
     await syncPublicationStatusIndex(snapshot);
-    try {
-      const metricsSnapshot = await getDocs(collection(db, "articleMetrics"));
-      metricsByArticle = new Map(metricsSnapshot.docs
-        .filter((item) => item.id !== ARTICLE_STATUS_INDEX_ID)
-        .map((item) => [item.id, item.data()]));
-    } catch (metricsError) {
-      console.warn("文章統計暫時無法載入。", metricsError);
-      metricsByArticle = new Map();
-    }
+    if (snapshot !== initialSnapshot) mergeAndRender(snapshot);
+  } catch (error) {
+    console.warn("文章列表背景同步未完成。", error);
+  }
+
+  // 文章互動統計不阻塞列表。
+  try {
+    const metricsSnapshot = await getDocs(collection(db, "articleMetrics"));
+    metricsByArticle = new Map(metricsSnapshot.docs
+      .filter((item) => item.id !== ARTICLE_STATUS_INDEX_ID)
+      .map((item) => [item.id, item.data()]));
+  } catch (metricsError) {
+    console.warn("文章統計暫時無法載入。", metricsError);
+    metricsByArticle = new Map();
+  }
+  renderMetricsDashboard();
+
+  // 活動文章正文：列表顯示後才讀取／解密，完成後更新記憶體中的文章資料。
+  try {
+    const eventItems = snapshot.docs.filter((item) => !SYSTEM_ARTICLE_IDS.has(item.id) && item.data().systemType !== "article-thumbnail-settings"
+      && (item.data().requiredPermission || (item.data().accessType === "event" && item.data().encryptedContent && item.data().eventIv)));
+    if (!eventItems.length) return;
     const adminKeys = await loadAdminEventKeys();
-    const firestoreArticles = await Promise.all(snapshot.docs
-      .filter((item) => !SYSTEM_ARTICLE_IDS.has(item.id) && item.data().systemType !== "article-thumbnail-settings")
-      .map(async (item) => {
-      const article = { id: item.id, ...item.data(), source: "firestore" };
-      if (article.requiredPermission) {
+    await Promise.all(eventItems.map(async (item) => {
+      const data = item.data();
+      let content = null;
+      if (data.requiredPermission) {
         try {
           const body = await getDoc(doc(db, EVENT_BODY_COLLECTION, item.id));
-          article.content = body.exists() ? body.data().content || "" : "";
+          content = body.exists() ? body.data().content || "" : "";
         } catch (error) {
-          article.content = "";
+          content = "";
           console.error("活動私有正文載入失敗：", item.id, error);
         }
-      } else if (article.accessType === "event" && article.encryptedContent && article.eventIv && adminKeys[item.id]) {
+      } else if (adminKeys[item.id]) {
         try {
-          article.content = await decryptEventContent(article.encryptedContent, article.eventIv, adminKeys[item.id]);
+          content = await decryptEventContent(data.encryptedContent, data.eventIv, adminKeys[item.id]);
         } catch (error) {
           console.error("活動文章解密失敗：", item.id, error);
-          article.content = "";
+          content = "";
         }
+      } else {
+        content = "";
       }
-      return article;
+      const target = articles.find((article) => article.id === item.id && article.source === "firestore");
+      if (target && content !== null) target.content = content;
+      if (currentId === item.id && content && formFields.content && !formFields.content.value) {
+        formFields.content.value = content;
+        preview.innerHTML = renderContent(content);
+      }
     }));
-    const mergedArticles = new Map(
-      staticArticles.map((article) => [article.id, { ...article, source: "github-static" }])
-    );
-    firestoreArticles.forEach((article) => {
-      const articleSlug = String(article.slug || "");
-      const staticArticle = staticArticles.find((item) =>
-        item.id === article.id
-        || item.slug === article.id
-        || (articleSlug && item.id === articleSlug)
-        || (articleSlug && item.slug === articleSlug)
-      );
-
-      if (staticArticle && staticArticle.id !== article.id) {
-        mergedArticles.delete(staticArticle.id);
-      }
-
-      mergedArticles.set(article.id, article);
-    });
-    articles = [...mergedArticles.values()].sort(sortAdminArticles);
-    renderList();
-    renderMetricsDashboard();
   } catch (error) {
-    showFirestoreError(error);
+    console.warn("活動文章正文暫時無法載入。", error);
   }
 }
 
