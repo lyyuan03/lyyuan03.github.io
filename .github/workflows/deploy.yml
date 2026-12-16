@@ -70,6 +70,8 @@ jobs:
         env:
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node scripts/smoke-article-candidate.mjs
+      - name: Verify article notification preview and Gmail link (synthetic data)
+        run: node scripts/smoke-article-notification.mjs
       - name: Verify admin login gate initializes
         env:
           SMOKE_BASE_URL: http://127.0.0.1:4173
