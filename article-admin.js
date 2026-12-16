@@ -113,6 +113,116 @@ function officialGmailComposeUrl(recipients, subject, body) {
   return `https://mail.google.com/mail/u/${address}/?authuser=${address}&view=cm&fs=1&tf=cm&to=${address}&bcc=${encodeURIComponent(bcc)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+// iOS／iPadOS：Gmail 網頁版（mail.google.com）的撰寫參數在行動版常被忽略，只會停在收件匣；
+// 改用 Gmail App 的撰寫連結 googlegmail:///co。iPadOS 的 Safari／Chrome 可能回報 Macintosh，需搭配觸控點數判斷。
+function isIosOrIpados(nav = navigator) {
+  const ua = String(nav?.userAgent || "");
+  if (/iPad|iPhone|iPod/.test(ua)) return true;
+  const macLike = nav?.platform === "MacIntel" || /Macintosh/.test(ua);
+  return macLike && Number(nav?.maxTouchPoints || 0) > 1;
+}
+
+// 只用 encodeURIComponent：空格是 %20（不會變成 +），換行是 %0A。會員一律放 BCC，to 留空。
+function gmailAppComposeUrl(recipients, subject, body) {
+  const bcc = recipients.join(",");
+  return `googlegmail:///co?to=&bcc=${encodeURIComponent(bcc)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+// iOS 點擊時不能等待非同步讀取（會失去使用者手勢而被擋下），因此事先載好會員名單。
+let iosRecipientsCache = null;
+let iosRecipientsLoading = null;
+let iosRecipientsLoadedAt = 0;
+const IOS_RECIPIENTS_MAX_AGE_MS = 5 * 60 * 1000;
+let iosCopyPanel = null;
+let iosCopyData = null;
+
+function preloadIosNotificationRecipients(force = false) {
+  if (!isIosOrIpados()) return;
+  if (iosRecipientsLoading) return;
+  if (!force && iosRecipientsCache && Date.now() - iosRecipientsLoadedAt < IOS_RECIPIENTS_MAX_AGE_MS) return;
+  iosRecipientsLoading = collectArticleNotificationRecipients()
+    .then((recipients) => {
+      iosRecipientsCache = recipients;
+      iosRecipientsLoadedAt = Date.now();
+    })
+    .catch(() => {
+      // 不輸出錯誤內容，避免任何 Email 出現在 console。
+    })
+    .finally(() => {
+      iosRecipientsLoading = null;
+    });
+}
+
+function ensureIosCopyPanel() {
+  if (iosCopyPanel || !saveActions) return iosCopyPanel;
+  iosCopyPanel = document.createElement("div");
+  iosCopyPanel.id = "ios-gmail-copy-panel";
+  iosCopyPanel.hidden = true;
+  iosCopyPanel.style.cssText = "flex-basis:100%;width:100%;margin-top:8px;padding:10px 12px;border:1px solid rgba(165,130,84,.45);border-radius:4px;font-size:14px;line-height:1.7";
+  const buttonStyle = "margin:4px 8px 4px 0;padding:7px 11px;border:1px solid #a58254;border-radius:4px;background:transparent;color:inherit;font:inherit;cursor:pointer";
+  iosCopyPanel.innerHTML = `<p id="ios-gmail-copy-hint" style="margin:0 0 6px">若 Gmail App 沒有開啟或沒有帶入內容，請用下方按鈕複製後，貼到 lyyuan03@gmail.com 的 Gmail 新郵件。會員請貼在「密件副本 BCC」。</p><button type="button" class="btn" data-ios-copy="bcc" style="${buttonStyle}">複製 BCC</button><button type="button" class="btn" data-ios-copy="subject" style="${buttonStyle}">複製主旨</button><button type="button" class="btn" data-ios-copy="body" style="${buttonStyle}">複製內文</button><span id="ios-gmail-copy-status" role="status" style="margin-left:4px"></span><textarea id="ios-gmail-copy-fallback" readonly aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></textarea>`;
+  saveActions.appendChild(iosCopyPanel);
+  iosCopyPanel.querySelectorAll("button[data-ios-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      if (!iosCopyData) return;
+      const text = iosCopyData[button.dataset.iosCopy] || "";
+      const status = iosCopyPanel.querySelector("#ios-gmail-copy-status");
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "已複製。";
+      } catch {
+        const fallback = iosCopyPanel.querySelector("#ios-gmail-copy-fallback");
+        fallback.value = text;
+        fallback.focus();
+        fallback.select();
+        let copied = false;
+        try { copied = document.execCommand("copy"); } catch {}
+        status.textContent = copied ? "已複製。" : "無法自動複製，請長按選取後手動複製。";
+      }
+    });
+  });
+  return iosCopyPanel;
+}
+
+function showIosCopyPanel(recipients, subject, body, hint) {
+  const panel = ensureIosCopyPanel();
+  if (!panel) return;
+  iosCopyData = { bcc: recipients.join(","), subject, body };
+  panel.querySelector("#ios-gmail-copy-hint").textContent = hint;
+  panel.querySelector("#ios-gmail-copy-status").textContent = "";
+  panel.hidden = false;
+}
+
+// 全程同步：不開新視窗、不 await，直接以使用者點擊手勢開啟 Gmail App。
+function handleIosNotify() {
+  const articleId = currentArticleId();
+  if (!articleId || !isPublished()) return;
+  if (!iosRecipientsCache) {
+    preloadIosNotificationRecipients(true);
+    setNotificationStatus("會員通知名單尚未載入完成，請稍候一兩秒再按一次。", "saving");
+    showToast("會員通知名單尚未載入完成，請稍候再按一次。", "error");
+    return;
+  }
+  const recipients = iosRecipientsCache;
+  if (!recipients.length) {
+    setNotificationStatus("目前沒有符合贊助文章閱讀資格的會員。", "error");
+    showToast("目前沒有符合閱讀資格的會員，因此未建立通知信。", "error");
+    return;
+  }
+  // 與「預覽通知信」共用 notificationEmailContent()。
+  const mail = notificationEmailContent();
+  const url = gmailAppComposeUrl(recipients, mail.subject, mail.body);
+  showIosCopyPanel(
+    recipients,
+    mail.subject,
+    mail.body,
+    `已嘗試開啟 Gmail App（BCC ${recipients.length.toLocaleString("zh-TW")} 位）。若 Gmail App 沒有開啟或沒有帶入內容，請用下方按鈕複製後，貼到 ${OFFICIAL_SENDER_EMAIL} 的 Gmail 新郵件；會員請貼在「密件副本 BCC」。請確認寄件帳號為 ${OFFICIAL_SENDER_EMAIL}，確認內容後再手動按「傳送」。`
+  );
+  setNotificationStatus(`已開啟 Gmail App 通知信｜${OFFICIAL_SENDER_EMAIL}｜BCC ${recipients.length.toLocaleString("zh-TW")} 位｜若沒有帶入內容，請用下方複製按鈕`, "success");
+  preloadIosNotificationRecipients(true);
+  window.location.href = url;
+}
+
 function escapeHtml(value) {
   return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -180,6 +290,7 @@ function updateButtonState() {
     button.disabled = !enabled;
     button.title = enabled ? "" : "文章發布後才能建立通知信";
   });
+  if (enabled) preloadIosNotificationRecipients();
   if (!enabled) setNotificationStatus("文章發布後，即可預覽並以靈元院 Gmail 建立上架通知信。", "");
   else if (notifyStatus?.textContent?.includes("文章發布後")) setNotificationStatus("");
 }
@@ -269,7 +380,13 @@ function installNotificationControls() {
   notifyButton.className = "btn primary";
   notifyButton.type = "button";
   notifyButton.textContent = "開啟靈元院 Gmail 通知信";
-  notifyButton.addEventListener("click", handleNotify);
+  notifyButton.addEventListener("click", (event) => {
+    if (isIosOrIpados()) {
+      handleIosNotify();
+      return;
+    }
+    handleNotify(event);
+  });
 
   notifyStatus = document.createElement("span");
   notifyStatus.id = "article-notification-status";
@@ -285,8 +402,12 @@ function installNotificationControls() {
 }
 
 installNotificationControls();
+preloadIosNotificationRecipients(true);
 form?.elements?.status?.addEventListener("change", updateButtonState);
-listEl?.addEventListener("click", () => queueMicrotask(updateButtonState));
+listEl?.addEventListener("click", () => queueMicrotask(() => {
+  updateButtonState();
+  preloadIosNotificationRecipients();
+}));
 newButton?.addEventListener("click", () => queueMicrotask(updateButtonState));
 form?.addEventListener("submit", () => window.setTimeout(updateButtonState, 700));
 
