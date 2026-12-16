@@ -106,8 +106,51 @@ function notificationEmailContent() {
 }
 
 function officialGmailComposeUrl(recipients, subject, body) {
+  const address = encodeURIComponent(OFFICIAL_SENDER_EMAIL);
   const bcc = recipients.join(",");
-  return `https://mail.google.com/mail/u/?authuser=${encodeURIComponent(OFFICIAL_SENDER_EMAIL)}&view=cm&fs=1&to=${encodeURIComponent(OFFICIAL_SENDER_EMAIL)}&bcc=${encodeURIComponent(bcc)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  // 以官方信箱指定帳號（/u/<email>/ 與 authuser=<email>），避免開到瀏覽器中其他已登入的 Google 帳號。
+  // 同時帶 view=cm 與 tf=cm，沿用 Gmail 目前的撰寫視窗參數。
+  return `https://mail.google.com/mail/u/${address}/?authuser=${address}&view=cm&fs=1&tf=cm&to=${address}&bcc=${encodeURIComponent(bcc)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// iPad／iPhone 的行動版 Gmail 網頁不一定會帶入撰寫參數，因此新視窗先顯示與「預覽通知信」
+// 相同的內容、BCC 名單與逐欄複製按鈕，再由使用者點擊連結開啟 Gmail（保留使用者手勢）。
+function renderGmailHandoff(targetWindow, recipients, subject, body) {
+  const url = officialGmailComposeUrl(recipients, subject, body);
+  const bcc = recipients.join(",");
+  const doc = targetWindow.document;
+  const buttonStyle = "display:inline-block;box-sizing:border-box;margin:6px 8px 4px 0;padding:9px 13px;border:1px solid #606330;border-radius:4px;font:inherit;font-size:14px;color:#606330;background:white;cursor:pointer";
+  doc.open();
+  doc.write(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>靈元院文章通知信</title></head><body style="margin:0;background:#f3eee5;color:#2c261f;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans TC','Microsoft JhengHei',sans-serif"><div style="max-width:760px;margin:24px auto;padding:0 18px"><div style="background:#17130d;color:#f5f0e8;padding:18px 20px;line-height:1.8"><strong>文章通知信預覽</strong><br><span style="font-size:13px;color:#d8c7a7">寄件帳號：${OFFICIAL_SENDER_EMAIL}<br>收件方式：密件副本 BCC<br>預計通知：${recipients.length.toLocaleString("zh-TW")} 位</span></div><div style="background:white;padding:22px 24px;border:1px solid #d8c7a7"><p style="margin:0 0 14px"><a id="open-gmail-compose" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="${buttonStyle};background:#606330;color:white;text-decoration:none;font-size:16px">在靈元院 Gmail 開啟撰寫視窗</a></p><p style="font-size:14px;line-height:1.7;color:#594f47;margin:0 0 14px">開啟後請確認寄件者為 ${OFFICIAL_SENDER_EMAIL}，且主旨、內文與密件副本都與下方相同，再手動按「傳送」。此頁不會寄出任何信件。<br>若 Gmail 沒有帶入內容（例如 iPad 行動版 Gmail 只顯示收件匣或空白新郵件），請保留本頁，用下方按鈕逐欄複製後貼到 ${OFFICIAL_SENDER_EMAIL} 的新郵件。若 Safari 登入了多個 Google 帳號而開到其他帳號，請先在 Gmail 切換到 ${OFFICIAL_SENDER_EMAIL}。</p><div style="font-size:13px;color:#8a7354;margin-bottom:6px">主旨：<span id="handoff-subject">${escapeHtml(subject)}</span></div><button type="button" data-copy="handoff-subject" style="${buttonStyle}">複製主旨</button><pre id="handoff-body" style="white-space:pre-wrap;font:16px/1.9 -apple-system,BlinkMacSystemFont,'Noto Sans TC','Microsoft JhengHei',sans-serif">${escapeHtml(body)}</pre><button type="button" data-copy="handoff-body" style="${buttonStyle}">複製內文</button><details style="margin-top:14px"><summary style="cursor:pointer;font-size:14px;color:#594f47">密件副本名單（${recipients.length.toLocaleString("zh-TW")} 位，僅供行政使用）</summary><textarea id="handoff-bcc" readonly rows="4" style="box-sizing:border-box;width:100%;margin-top:8px;padding:8px;font:14px/1.6 inherit">${escapeHtml(bcc)}</textarea><br><button type="button" data-copy="handoff-bcc" style="${buttonStyle}">複製密件副本</button></details><p id="handoff-copy-status" role="status" style="font-size:14px;color:#606330"></p></div></div></body></html>`);
+  doc.close();
+  const status = doc.getElementById("handoff-copy-status");
+  doc.querySelectorAll("button[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const field = doc.getElementById(button.dataset.copy);
+      const text = field.value ?? field.textContent;
+      try {
+        await targetWindow.navigator.clipboard.writeText(text);
+        status.textContent = "已複製。請貼到官方 Gmail 的對應欄位。";
+      } catch {
+        if (typeof field.select === "function") {
+          field.focus();
+          field.select();
+        } else {
+          const range = doc.createRange();
+          range.selectNodeContents(field);
+          const selection = targetWindow.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        status.textContent = "已選取文字。請使用裝置的複製功能。";
+      }
+    });
+  });
+  return url;
 }
 
 function prepareGmailWindow() {
@@ -125,7 +168,7 @@ function openOfficialGmailDraft(recipients, subject, body, emailWindow = null) {
     alert("瀏覽器阻擋了 Gmail 新視窗。請允許 lyyuan.tw 開啟彈出式視窗後再試一次；目前後台頁面會保留不變。");
     return false;
   }
-  draftWindow.location.href = url;
+  renderGmailHandoff(draftWindow, recipients, subject, body);
   try { draftWindow.opener = null; } catch {}
   return true;
 }
@@ -197,8 +240,8 @@ async function handleNotify() {
     const opened = openOfficialGmailDraft(recipients, mail.subject, mail.body, emailWindow);
     if (!opened) return;
 
-    setNotificationStatus(`已開啟 ${OFFICIAL_SENDER_EMAIL}｜BCC ${recipients.length.toLocaleString("zh-TW")} 位｜請在 Gmail 確認內容後按「寄送」`, "success");
-    showToast("已開啟靈元院官方 Gmail 草稿，請確認內容與收件名單後再按寄送。", "success");
+    setNotificationStatus(`已整理通知信｜${OFFICIAL_SENDER_EMAIL}｜BCC ${recipients.length.toLocaleString("zh-TW")} 位｜請在新視窗按「在靈元院 Gmail 開啟撰寫視窗」`, "success");
+    showToast("已整理通知信內容，請在新視窗開啟靈元院 Gmail，確認內容與收件名單後再按傳送。", "success");
   } catch (error) {
     console.error(error);
     if (!emailWindow.closed) {
