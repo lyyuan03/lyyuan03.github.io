@@ -1,4 +1,4 @@
-import "./article-admin-core.js?v=20261210-paid-marker-1";
+import "./article-admin-core.js?v=20261216-admin-list-fast-1";
 import "./article-admin-paid-security.js?v=20261210-paid-marker-1";
 import "./article-admin-secure-import.js?v=20260918-need-teacher-refresh-1";
 import { db } from "./firebase-config.js?v=20260901-manual-only-1";
