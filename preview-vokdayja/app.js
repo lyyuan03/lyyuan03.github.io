@@ -266,17 +266,20 @@ formNode.onsubmit=e=>{
  if(originalPreviewSubmit(e)!==true)return;
  const data=captureRegistration(),savingEdit=!!editToken;
  submitting=true;
+ const lyyT=(n,p)=>{try{(window.lyyuanTrack||((a,b)=>(window.lyyuanPending=window.lyyuanPending||[]).push([a,b])))(n,p)}catch(_){}};lyyT('lamp_signup_submit',{form_id:'lamp-116-dingwei',signup_mode:savingEdit?'edit':'new'});
  (function sendSignupToSheet(regData){
    const endpoint=String(window.LYYUAN_SIGNUP_WEBAPP_URL||'').trim();
    const eyebrow=$('#result .eyebrow');
    const foot=$('#result .result-foot');
    const showFail=msg=>{
+     lyyT('lamp_signup_error',{form_id:'lamp-116-dingwei',signup_mode:savingEdit?'edit':'new'});
      if(eyebrow)eyebrow.textContent='SIGNUP FAILED';
      $('#result h2').textContent='送出失敗';
      if(foot)foot.hidden=true;
      $('#resultBody').innerHTML=`<p class="statusmsg error">${esc(msg)}</p><p class="hint">本頁仍保留本次填寫內容，請修正後再試，或聯繫行政。</p>`;
    };
    const showOk=(serverId,res)=>{
+     lyyT('lamp_signup_success',{form_id:'lamp-116-dingwei',signup_mode:savingEdit?'edit':'new'});
      const hiddenTotal=!!(res&&res.totals&&res.totals.hidden);
      if(res&&res.totals&&Number.isFinite(res.totals.computable)){currentTotal=res.totals.computable;currentPending=!!res.totals.pending}else if(hiddenTotal){currentPending=!!res.totals.pending}
      if(eyebrow)eyebrow.textContent='SIGNUP COMPLETE';
