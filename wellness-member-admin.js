@@ -1,6 +1,6 @@
 import { app, auth, db, isAdminEmail } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { runTransaction, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import { LINGJI_THRESHOLD, annualCycle } from "./member-dashboard-logic.js";
 import { earliestMonth, fallbackFirstJoinMonth, taipeiMonth } from "./wellness-first-join-client.js?v=20261017-first-join-month-1";
@@ -140,6 +140,39 @@ function articleBenefitDecision({ memberLevel, status, qualifyingSinglePurchaseA
   };
 }
 
+const articleDate = document.createElement("input");
+articleDate.type = "date";
+const articleLabel = document.createElement("label");
+articleLabel.textContent = "文章閱讀起日（留空跟隨會期）";
+articleLabel.append(articleDate);
+const saveDate = document.createElement("button");
+saveDate.type = "button";
+saveDate.className = "btn";
+saveDate.textContent = "只儲存文章閱讀起日";
+const result = document.createElement("span");
+articleBenefitDetailEl.parentElement.after(articleLabel, saveDate, result);
+articleDate.addEventListener("input", updateArticleBenefitPreview);
+saveDate.onclick = async () => {
+  const email = document.getElementById("wellness-member-original-email").value;
+  const date = articleDate.value;
+  if (!email || !date) { result.textContent = "請先編輯會員並指定日期"; return; }
+  saveDate.disabled = true;
+  try {
+    await runTransaction(db, async tx => {
+      const ref = doc(db, "memberAccess", email);
+      const access = doc(db, "sponsorMemberAccess", email);
+      const member = (await tx.get(ref)).data();
+      const benefit = (await tx.get(access)).data()?.wellnessBenefit;
+      if (!benefit?.active || !member?.articleAccess || date > toDateInput(member.expiresAt) || date < toDateInput(member.firstJoinedAt)) throw Error("請核對權限與日期");
+      const start = dateInputToIso(date);
+      tx.update(ref, { articleBenefitStartsAt: start });
+      tx.update(access, { "wellnessBenefit.startsAt": start });
+    });
+    result.textContent = "文章閱讀起日已儲存";
+    await loadMembers();
+  } catch (err) { result.textContent = err.message; }
+  finally { saveDate.disabled = false; }
+};
 function updateArticleBenefitPreview() {
   if (!articleBenefitTitleEl || !articleBenefitDetailEl) return;
   const level = levelEl.value === "lingji" ? "lingji" : "wellness";
@@ -150,7 +183,7 @@ function updateArticleBenefitPreview() {
     qualifyingSinglePurchaseAmount: qualifyingPurchaseEl.value
   });
   if (lingjiPeriodFieldsEl) lingjiPeriodFieldsEl.hidden = level !== "lingji";
-  const startsAt = document.getElementById("wellness-member-starts-at").value || "未設定";
+  const startsAt = articleDate.value || document.getElementById("wellness-member-starts-at").value || "未設定";
   const expiresAt = document.getElementById("wellness-member-expires-at").value || "未設定";
 
   if (decision.source === "lingji-member") {
@@ -191,7 +224,7 @@ async function syncWellnessArticleBenefit(member) {
       qualificationReference: member.articleBenefitReference || "",
       confirmedBy: auth.currentUser?.email || "",
       confirmedAt: serverTimestamp(),
-      startsAt: member.startsAt || member.firstJoinedAt || null,
+      startsAt: member.articleBenefitStartsAt || member.startsAt || member.firstJoinedAt || null,
       expiresAt: member.expiresAt || null
     },
     updatedAt: serverTimestamp()
@@ -218,6 +251,7 @@ async function disableWellnessArticleBenefit(email, reason = "membership-ended")
 
 function resetForm() {
   form.reset();
+  articleDate.value = "";
   document.getElementById("wellness-member-original-email").value = "";
   levelEl.value = "wellness";
   stateEl.value = "active";
@@ -261,6 +295,7 @@ function payload() {
     lingjiValidFrom: dateInputToIso(lingjiFromInput || (level === "lingji" ? currentCycleDefaults().start : "")),
     lingjiValidUntil: dateInputToIso(lingjiUntilInput || (level === "lingji" ? currentCycleDefaults().end : ""), true),
     qualifyingSinglePurchaseAmount,
+    articleBenefitStartsAt: dateInputToIso(articleDate.value),
     articleBenefitReference: articleReferenceEl.value.trim(),
     articleBenefitSource: decision.source,
     articleBenefitEligible: decision.qualified,
@@ -409,6 +444,8 @@ function editMember(email) {
   levelEl.value = normalizeStoredLevel(member);
   document.getElementById("wellness-member-state").value = member.status || "pending";
   document.getElementById("wellness-member-first-joined-at").value = toDateInput(member.firstJoinedAt || member.startsAt);
+  articleDate.value = toDateInput(member.articleBenefitStartsAt);
+  result.textContent = "";
   document.getElementById("wellness-member-starts-at").value = toDateInput(member.startsAt);
   document.getElementById("wellness-member-expires-at").value = toDateInput(member.expiresAt);
   document.getElementById("wellness-member-annual-spend").value = Math.max(0, Number(member.annualSpend) || 0);
