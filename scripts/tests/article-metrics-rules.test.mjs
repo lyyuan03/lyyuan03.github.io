@@ -8,9 +8,10 @@ const env = await initializeTestEnvironment({
   firestore: { rules: readFileSync(process.argv[2], "utf8"), host: "127.0.0.1", port: 8080 }
 });
 await env.withSecurityRulesDisabled(async (ctx) => {
-  await setDoc(doc(ctx.firestore(), "articles", "live"), { status: "published" });
-  await setDoc(doc(ctx.firestore(), "articles", "draft"), { status: "draft" });
-  await setDoc(doc(ctx.firestore(), "articleMetrics", "legacy-static"), { articleId: "legacy-static", views: 5, shares: 0, copies: 0 });
+  const db = ctx.firestore();
+  await setDoc(doc(db, "articles", "live"), { status: "published" });
+  await setDoc(doc(db, "articles", "draft"), { status: "draft" });
+  await setDoc(doc(db, "articleMetrics", "legacy-static"), { articleId: "legacy-static", views: 5, shares: 0, copies: 0 });
 });
 const guest = env.unauthenticatedContext().firestore();
 const write = (id, views) => setDoc(doc(guest, "articleMetrics", id), { articleId: id, views, shares: 0, copies: 0, updatedAt: serverTimestamp() });
