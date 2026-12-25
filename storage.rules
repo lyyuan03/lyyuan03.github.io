@@ -17,6 +17,23 @@ service firebase.storage {
         && request.resource.contentType.matches('image/.*');
     }
 
+    match /shorts/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.auth.token.email_verified == true
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType == 'image/webp';
+    }
+
+    // 短影音自有影片檔：規則只開放管理員，訪客以已發布資料內的下載網址播放；草稿網址不公開。
+    match /shortVideoFiles/{fileName} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.auth.token.email_verified == true
+        && request.resource.size < 60 * 1024 * 1024
+        && request.resource.contentType == 'video/mp4';
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

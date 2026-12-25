@@ -524,6 +524,40 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // 短影音（免費公開）：訪客只能讀已發布影片；內容僅管理員可寫。
+    match /shortVideos/{slug} {
+      allow read: if resource.data.status == "published" || isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // 各平台成效數據屬內部資料，只有管理員可讀寫。
+    match /shortVideoStats/{slug} {
+      allow read, write: if isAdmin();
+    }
+
+    match /shortVideoCategories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 官網觀看數：只能對已發布影片一次加 1，與各社群平台數據分開。
+    match /shortVideoMetrics/{slug} {
+      function isPublishedShort() {
+        return get(/databases/$(database)/documents/shortVideos/$(slug)).data.status == "published";
+      }
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(["views", "updatedAt"])
+        && request.resource.data.views == 1
+        && request.resource.data.updatedAt == request.time
+        && isPublishedShort();
+      allow update: if request.resource.data.keys().hasOnly(["views", "updatedAt"])
+        && request.resource.data.views == resource.data.views + 1
+        && request.resource.data.updatedAt == request.time
+        && isPublishedShort();
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
