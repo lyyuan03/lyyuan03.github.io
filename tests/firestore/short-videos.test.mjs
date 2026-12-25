@@ -12,8 +12,11 @@ before(async () => {
   });
 });
 after(async () => env?.cleanup());
-const guest = () => env.unauthenticatedContext().firestore();
-const user = (email, email_verified = true) => env.authenticatedContext('u', { email, email_verified }).firestore();
+// 每種身分只建立一次 Firestore 實例（舊版測試工具重複建立會報錯）。
+const cache = new Map();
+const once = (key, make) => cache.get(key) || cache.set(key, make().firestore()).get(key);
+const guest = () => once('guest', () => env.unauthenticatedContext());
+const user = (email, email_verified = true) => once(`${email}-${email_verified}`, () => env.authenticatedContext(`u-${email}-${email_verified}`, { email, email_verified }));
 
 test('訪客只讀得到已發布影片', async () => {
   await assertSucceeds(getDoc(doc(guest(), 'shortVideos/pub')));
