@@ -12,6 +12,7 @@ on:
       - 'wellness-member-admin.js'
       - '.github/workflows/test-membership-expiry.yml'
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:

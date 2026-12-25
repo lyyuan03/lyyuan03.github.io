@@ -322,7 +322,11 @@ service cloud.firestore {
     match /articleMetrics/{articleId} {
       allow read: if true;
 
-      allow create: if request.resource.data.keys().hasOnly([
+      // 訪客只能替已發布的文章建立第一筆統計，避免灌入大量假文件（文章頁會整批讀取此集合）。
+      // 同一篇文章重複累加仍無法只靠規則阻擋。
+      allow create: if (isAdmin()
+          || get(/databases/$(database)/documents/articles/$(articleId)).data.status == "published")
+        && request.resource.data.keys().hasOnly([
           "articleId", "views", "shares", "copies", "updatedAt"
         ])
         && request.resource.data.articleId == articleId
