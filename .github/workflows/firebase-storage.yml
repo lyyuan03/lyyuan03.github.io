@@ -1,0 +1,54 @@
+name: Deploy Firebase Storage rules (manual)
+
+# 只能手動執行。預設 diff：比對正式環境與儲存庫的 storage.rules，不做任何變更。
+# 第一次部署前務必先跑 diff，正式環境可能有儲存庫沒記錄到的規則。
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [diff, deploy]
+        default: diff
+      confirm:
+        description: "部署時請輸入 DEPLOY"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storage-rules-release
+  cancel-in-progress: false
+
+jobs:
+  storage-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Diff or deploy
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm }}
+          PROJECT_ID: lyyuan03-membership
+          BUCKET: lyyuan03-membership.firebasestorage.app
+        run: |
+          set -euo pipefail
+          api=https://firebaserules.googleapis.com/v1
+          auth="Authorization: Bearer $(gcloud auth print-access-token)"
+          release="projects/$PROJECT_ID/releases/firebase.storage/$BUCKET"
+          current="$(curl -fsS -H "$auth" "$api/$release" | jq -r .rulesetName)"
+          curl -fsS -H "$auth" "$api/$current" | jq -j '.source.files[0].content' > /tmp/live.rules
+          echo "正式環境規則版本：$current"
+          if diff -u /tmp/live.rules storage.rules; then echo "與儲存庫相同。"; fi
+          if [ "$MODE" != "deploy" ]; then exit 0; fi
+          if [ "$CONFIRM" != "DEPLOY" ]; then echo "::error::未輸入 DEPLOY，停止。"; exit 1; fi
+          name="$(jq -n --rawfile rules storage.rules '{source:{files:[{name:"storage.rules",content:$rules}]}}' \
+            | curl -fsS -H "$auth" -H "Content-Type: application/json" --data-binary @- "$api/projects/$PROJECT_ID/rulesets" | jq -r .name)"
+          jq -n --arg release "$release" --arg name "$name" '{release:{name:$release,rulesetName:$name},updateMask:"rulesetName"}' \
+            | curl -fsS -X PATCH -H "$auth" -H "Content-Type: application/json" --data-binary @- "$api/$release" >/dev/null
+          echo "已部署 $name。回復用的舊版本：$current"

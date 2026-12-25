@@ -18,8 +18,19 @@ on:
       - .github/workflows/firebase-firestore.yml
       - .github/workflows/member-entitlements-reconcile.yml
 
+concurrency:
+  group: firestore-rules-release
+  cancel-in-progress: false
+
 jobs:
+  rules-test:
+    uses: ./.github/workflows/firestore-rules-test.yml
+
+  expiry-regression:
+    uses: ./.github/workflows/test-membership-expiry.yml
+
   deploy-firestore:
+    needs: [rules-test, expiry-regression]
     # 丙午私有文章遷移有獨立的部署／實測流程，避免同次提交重複重建會員資料。
     if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[jinmu-secure]')
     runs-on: ubuntu-latest
