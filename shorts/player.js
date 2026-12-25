@@ -39,14 +39,26 @@ const links = (items) => items.map((x) => `<a href="${esc(x.href)}" data-event="
 const block = (title, html) => (html ? `<h2>${title}</h2><div class="sv-links">${html}</div>` : "");
 const pairs = (list) => (list || []).map((t) => String(t).split("|")).filter(([label, href]) => label && /^(\/|https:\/\/)/.test(href || "")).map(([label, href]) => ({ label: label.trim(), href: href.trim() }));
 
+// 靜態分享頁要到下次部署才移除，先清掉頁面上的舊標題、摘要與結構化資料，並要求搜尋引擎不收錄。
+function withdraw() {
+  document.title = "短影音｜靈元院";
+  document.querySelectorAll('meta[name="description"], meta[property^="og:"], script[type="application/ld+json"]').forEach((el) => el.remove());
+  const robots = document.createElement("meta"); robots.name = "robots"; robots.content = "noindex"; document.head.append(robots);
+  root.innerHTML = '<p>找不到這支短影音，或尚未發布。</p><p><a href="/shorts/">返回全部短影音</a></p>';
+}
+
 async function init() {
   if (params.has("preview")) { // 草稿預覽需要管理員登入，等登入狀態回復後再讀取。
     const { auth } = await import("/firebase-config.js");
     await auth.authStateReady();
   }
   let v = null;
-  try { v = slug ? await getVideo(slug) : null; } catch (e) { console.warn(e); }
-  if (!v) { root.innerHTML = '<p>找不到這支短影音，或尚未發布。</p><p><a href="/shorts/">返回全部短影音</a></p>'; return; }
+  try { v = slug ? await getVideo(slug) : null; } catch (e) {
+    console.warn(e);
+    // 未發布或已刪除的影片會被規則拒絕；其他錯誤視為暫時性，不移除頁面資訊。
+    if (e.code !== "permission-denied") { root.innerHTML = '<p>短影音暫時無法載入，請稍後再試。</p><p><a href="/shorts/">返回全部短影音</a></p>'; return; }
+  }
+  if (!v) { withdraw(); return; }
   const cats = await categories().catch(() => []);
   const cat = cats.find((c) => c.id === v.category)?.name || "";
   const media = embed(v);
@@ -85,7 +97,7 @@ async function init() {
     track("short_video_share", { video_slug: slug, method: share.dataset.share });
     if (share.dataset.share === "copy") { try { await navigator.clipboard.writeText(url); share.textContent = "已複製"; } catch { prompt("請複製網址", url); } }
   });
-  track("short_video_impression", { video_slug: slug });
+  track("short_video_impression", { video_slug: slug, from: "detail" });
   const related = (await publishedVideos().catch(() => [])).filter((x) => x.slug !== slug && x.category === v.category).sort(newestFirst).slice(0, 4);
   const box = document.getElementById("sv-related");
   box.hidden = !related.length; box.querySelector(".sv-grid").innerHTML = related.map((x) => cardHtml(x, cat)).join("");

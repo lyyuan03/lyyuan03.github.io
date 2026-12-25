@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, getDocs, updateDoc, collection, query, where, increment, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, getDocs, updateDoc, collection, query, where, limit, increment, serverTimestamp } from 'firebase/firestore';
 
 let env;
 before(async () => {
@@ -38,4 +39,13 @@ test('觀看數只能加 1 且限已發布影片', async () => {
   await assertSucceeds(updateDoc(ref, { views: increment(1), updatedAt: serverTimestamp() }));
   await assertFails(updateDoc(ref, { views: increment(50), updatedAt: serverTimestamp() }));
   await assertFails(setDoc(doc(guest(), 'shortVideoMetrics/draft'), { views: 1, updatedAt: serverTimestamp() }));
+});
+test('首頁查詢只取指定的已發布影片；取消發布後舊網址立即讀不到', async () => {
+  const admin = user('lyyuan03@gmail.com');
+  for (let i = 0; i < 6; i++) await setDoc(doc(admin, `shortVideos/home${i}`), { status: 'published', homeFeatured: true });
+  const home = query(collection(guest(), 'shortVideos'), where('status', '==', 'published'), where('homeFeatured', '==', true), limit(4));
+  assert.equal((await assertSucceeds(getDocs(home))).size, 4);
+  await setDoc(doc(admin, 'shortVideos/home0'), { status: 'draft' });
+  await assertFails(getDoc(doc(guest(), 'shortVideos/home0')));
+  await assertFails(getDoc(doc(guest(), 'shortVideos/never-existed')));
 });

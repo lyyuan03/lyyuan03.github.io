@@ -1,5 +1,5 @@
 import { cardHtml, newestFirst, bySort, esc } from "./util.mjs";
-import { publishedVideos, categories, viewCounts, track } from "./data.js";
+import { publishedVideos, categories, viewCounts, track, impressionObserver } from "./data.js";
 
 const $ = (id) => document.getElementById(id);
 const PAGE = 12;
@@ -25,6 +25,7 @@ function render() {
   $("sv-more").hidden = list.length <= shown;
   $("sv-empty").hidden = list.length > 0;
   $("sv-empty").textContent = videos.length ? "沒有符合條件的短影音。" : "短影音整理中。";
+  impressionObserver(document.querySelector("main"), "list");
 }
 
 async function init() {

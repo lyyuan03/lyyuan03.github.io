@@ -16,3 +16,22 @@ export function cardHtml(v, categoryName = "") {
 }
 export const newestFirst = (a, b) => String(b.originalDate || b.publishDate || "").localeCompare(String(a.originalDate || a.publishDate || ""));
 export const bySort = (a, b) => (Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999) || newestFirst(a, b);
+export const HOME_LIMIT = 4;
+export function createImpressionObserver(send, Observer = globalThis.IntersectionObserver) {
+  const sent = new Set();
+  let observer = null;
+  return (root, from) => {
+    if (!Observer) return;
+    observer ||= new Observer((entries) => {
+      for (const { isIntersecting, intersectionRatio, target } of entries) {
+        if (!isIntersecting || intersectionRatio < 0.5) continue;
+        observer.unobserve(target);
+        const slug = target.dataset.slug;
+        if (sent.has(slug)) continue;
+        sent.add(slug);
+        send("short_video_impression", { video_slug: slug, from });
+      }
+    }, { threshold: 0.5 });
+    root.querySelectorAll(".sv-card").forEach((card) => { if (!sent.has(card.dataset.slug)) observer.observe(card); });
+  };
+}

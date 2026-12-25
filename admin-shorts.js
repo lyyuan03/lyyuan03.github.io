@@ -2,11 +2,12 @@ import { auth, db, storage, provider, isAdminEmail } from "/firebase-config.js";
 import { onAuthStateChanged, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { collection, doc, getDocs, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-import { esc, SLUG_RE, bySort } from "/shorts/util.mjs";
+import { esc, SLUG_RE, bySort, HOME_LIMIT } from "/shorts/util.mjs";
 import { COLUMNS, toCsv, parseCsv } from "/shorts/csv.mjs";
 
 const $ = (id) => document.getElementById(id);
 const form = $("form"), F = form.elements;
+const WITHDRAWN = "已下架，影片與全文立即無法讀取。分享頁原始碼中的標題、摘要（150 字內）與封面網址，最晚在下次排程部署（約 3 小時，GitHub 可能延後）後移除；需要立即移除時，請到 GitHub Actions 的「Deploy to GitHub Pages」按「Run workflow」。";
 const TEXT = ["title", "category", "summary", "transcript", "youtubeUrl", "facebookUrl", "instagramUrl", "primarySource", "coverUrl", "duration", "originalDate", "publishDate", "seoTitle", "seoDescription"];
 const DEFAULT_CATEGORIES = [["yuanshen", "元神與靈動"], ["lingji", "靈乩與通靈"], ["deities", "神明與信仰"], ["karma", "因果與輪迴"], ["fortune", "財富與命運"], ["practice", "修行與生活"], ["dojo", "道場紀實"]];
 let videos = [], cats = [], articles = [], chosen = [], editing = null;
@@ -54,12 +55,15 @@ async function save(status) {
     if (!data.youtubeUrl && !data.facebookUrl && !data.instagramUrl) return say("發布前至少要有一個影片網址。");
     if (!data.publishDate) data.publishDate = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
   }
+  if (status === "published" && F.homeFeatured.checked && videos.filter((v) => v.slug !== slug && v.status === "published" && v.homeFeatured).length >= HOME_LIMIT)
+    return say(`首頁最多顯示 ${HOME_LIMIT} 支，請先取消另一支的「首頁精選」。`);
+  const withdrawn = editing?.status === "published" && status !== "published";
   Object.assign(data, { slug, status, keywords: words(F.keywords.value), courseLinks: lines(F.courseLinks.value), bookLinks: lines(F.bookLinks.value),
     sortOrder: F.sortOrder.value === "" ? null : Number(F.sortOrder.value), coverPosition: Number(F.coverPosition.value),
     homeFeatured: F.homeFeatured.checked, featured: F.featured.checked, relatedArticles: chosen, articleIds: chosen.map((a) => a.id), updatedAt: serverTimestamp() });
   await setDoc(doc(db, "shortVideos", slug), data);
   await load(); edit(videos.find((v) => v.slug === slug));
-  say(status === "published" ? "已發布。獨立網址的搜尋與分享資訊會在下次網站部署後產生。" : "已儲存為草稿。");
+  say(status === "published" ? "已發布。獨立網址的搜尋與分享資訊會在下次網站部署後產生。" : withdrawn ? WITHDRAWN : "已儲存為草稿。");
 }
 async function webp(file) {
   const bmp = await createImageBitmap(file), scale = Math.min(1, 720 / bmp.width);
@@ -83,7 +87,7 @@ $("article-chosen").onclick = (e) => { const b = e.target.closest("[data-remove]
 $("preview").onclick = () => editing ? window.open(`/shorts/video.html?preview=1&v=${editing.slug}`, "_blank") : say("請先儲存草稿再預覽。");
 $("delete").onclick = guard(async () => {
   if (!editing || !confirm(`確定刪除「${editing.title}」？`) || !confirm("刪除後無法復原，再確認一次。")) return;
-  await deleteDoc(doc(db, "shortVideos", editing.slug)); edit(null); await load(); say("已刪除。");
+  await deleteDoc(doc(db, "shortVideos", editing.slug)); const wasPublic = editing.status === "published"; edit(null); await load(); say(wasPublic ? WITHDRAWN : "已刪除。");
 });
 $("cover-file").onchange = guard(async () => {
   const file = $("cover-file").files[0], slug = F.slug.value.trim();

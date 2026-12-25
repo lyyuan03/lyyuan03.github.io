@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { youtubeId, cardHtml, httpsUrl } from "../../shorts/util.mjs";
+import { youtubeId, cardHtml, httpsUrl, createImpressionObserver } from "../../shorts/util.mjs";
 import { toCsv, parseCsv } from "../../shorts/csv.mjs";
 import { renderPage, sitemap, decode } from "../build-shorts.mjs";
 
@@ -23,3 +23,22 @@ test("CSV 往返與公式注入", () => {
   assert.equal(row.title, '引號"與,逗號'); assert.equal(row.summary, "兩\n行"); assert.equal(row.transcript, "'=1+1");
 });
 test("Firestore 值解碼", () => assert.deepEqual(decode({ mapValue: { fields: { a: { arrayValue: {} }, n: { integerValue: "3" } } } }), { a: [], n: 3 }));
+test("曝光事件：同一支只送一次，且需進入畫面一半", () => {
+  let fire; const events = [];
+  class FakeObserver { constructor(cb) { fire = cb; } observe() {} unobserve() {} }
+  const observe = createImpressionObserver((name, params) => events.push([name, params.video_slug]), FakeObserver);
+  const card = (slug) => ({ dataset: { slug } });
+  observe({ querySelectorAll: () => [card("a"), card("b")] }, "list");
+  fire([{ isIntersecting: true, intersectionRatio: 0.2, target: card("a") }]);
+  assert.equal(events.length, 0);
+  fire([{ isIntersecting: true, intersectionRatio: 1, target: card("a") }, { isIntersecting: true, intersectionRatio: 1, target: card("a") }]);
+  observe({ querySelectorAll: () => [card("a")] }, "list");
+  fire([{ isIntersecting: true, intersectionRatio: 1, target: card("a") }]);
+  assert.deepEqual(events, [["short_video_impression", "a"]]);
+});
+test("列表頁有 Open Graph；靜態頁本文不含摘要", () => {
+  const index = readFileSync("shorts/index.html", "utf8");
+  for (const p of ["og:title", "og:description", "og:url", "og:image"]) assert.ok(index.includes(`property="${p}"`));
+  const html = renderPage(readFileSync("shorts/video.html", "utf8"), { ...v, summary: "只在中繼資料" });
+  assert.ok(!html.slice(html.indexOf("<main")).split("</main>")[0].includes("只在中繼資料"));
+});

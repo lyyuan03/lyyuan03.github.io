@@ -25,7 +25,7 @@ export function renderPage(template, v) {
 <meta property="og:url" content="${url}"><meta property="og:image" content="${esc(image)}"><meta property="og:site_name" content="靈元院"><meta name="twitter:card" content="summary_large_image">
 ${json({ "@context": "https://schema.org", "@type": "VideoObject", name: v.title, description: desc, thumbnailUrl: [image], uploadDate: v.originalDate || v.publishDate, url, ...(yt ? { embedUrl: `https://www.youtube.com/embed/${yt}` } : {}) })}
 ${json({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["首頁", `${SITE}/`], ["短影音", `${SITE}/shorts/`], [v.title, url]].map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) })}`;
-  const body = `<main class="sv-section" id="sv-video" data-slug="${v.slug}"><h1>${esc(v.title)}</h1><p class="sv-pre">${esc(v.summary || "")}</p></main>`;
+  const body = `<main class="sv-section" id="sv-video" data-slug="${v.slug}"><h1>${esc(v.title)}</h1><p>載入中…</p></main>`;
   return template.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, () => head).replace(/<main class="sv-section" id="sv-video">[\s\S]*?<\/main>/, () => body);
 }
 
