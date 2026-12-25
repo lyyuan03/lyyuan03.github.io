@@ -2,7 +2,7 @@
 // 讀取失敗只發出警告，不阻擋網站部署；此時 404.html 會把影片網址導向 video.html。
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { esc, SLUG_RE, coverOf, youtubeId, pageUrl } from "../shorts/util.mjs";
+import { esc, SLUG_RE, coverOf, youtubeId, httpsUrl, pageUrl } from "../shorts/util.mjs";
 
 const SITE = "https://lyyuan.tw";
 const API = "https://firestore.googleapis.com/v1/projects/lyyuan03-membership/databases/(default)/documents:runQuery";
@@ -23,14 +23,14 @@ export function renderPage(template, v) {
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="video.other"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${esc(image)}"><meta property="og:site_name" content="靈元院"><meta name="twitter:card" content="summary_large_image">
-${json({ "@context": "https://schema.org", "@type": "VideoObject", name: v.title, description: desc, thumbnailUrl: [image], uploadDate: v.originalDate || v.publishDate, url, ...(yt ? { embedUrl: `https://www.youtube.com/embed/${yt}` } : {}) })}
+${json({ "@context": "https://schema.org", "@type": "VideoObject", name: v.title, description: desc, thumbnailUrl: [image], uploadDate: v.originalDate || v.publishDate, url, ...(yt ? { embedUrl: `https://www.youtube.com/embed/${yt}` } : httpsUrl(v.videoFile) ? { contentUrl: v.videoFile } : {}) })}
 ${json({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["首頁", `${SITE}/`], ["短影音", `${SITE}/shorts/`], [v.title, url]].map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) })}`;
   const body = `<main class="sv-section" id="sv-video" data-slug="${v.slug}"><h1>${esc(v.title)}</h1><p>載入中…</p></main>`;
   return template.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, () => head).replace(/<main class="sv-section" id="sv-video">[\s\S]*?<\/main>/, () => body);
 }
 
 export function sitemap(videos) {
-  const items = videos.map((v) => `<url><loc>${SITE}${pageUrl(v.slug)}</loc><video:video><video:thumbnail_loc>${esc(absolute(coverOf(v)))}</video:thumbnail_loc><video:title>${esc(v.title)}</video:title><video:description>${esc((v.summary || v.title).slice(0, 500))}</video:description>${youtubeId(v.youtubeUrl) ? `<video:player_loc>https://www.youtube.com/embed/${youtubeId(v.youtubeUrl)}</video:player_loc>` : ""}</video:video></url>`);
+  const items = videos.map((v) => `<url><loc>${SITE}${pageUrl(v.slug)}</loc><video:video><video:thumbnail_loc>${esc(absolute(coverOf(v)))}</video:thumbnail_loc><video:title>${esc(v.title)}</video:title><video:description>${esc((v.summary || v.title).slice(0, 500))}</video:description>${youtubeId(v.youtubeUrl) ? `<video:player_loc>https://www.youtube.com/embed/${youtubeId(v.youtubeUrl)}</video:player_loc>` : httpsUrl(v.videoFile) ? `<video:content_loc>${esc(v.videoFile)}</video:content_loc>` : ""}</video:video></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n<url><loc>${SITE}/shorts/</loc></url>\n${items.join("\n")}\n</urlset>\n`;
 }
 

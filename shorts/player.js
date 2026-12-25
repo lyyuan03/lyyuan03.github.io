@@ -1,4 +1,4 @@
-import { esc, coverOf, youtubeId, httpsUrl, cardHtml, newestFirst, pageUrl } from "./util.mjs";
+import { esc, coverOf, youtubeId, httpsUrl, cardHtml, newestFirst, pageUrl, dateOf } from "./util.mjs";
 import { publishedVideos, getVideo, categories, recordView, track } from "./data.js";
 
 const root = document.getElementById("sv-video");
@@ -10,9 +10,10 @@ function embed(v) {
   const list = {
     youtube: yt && `https://www.youtube.com/embed/${yt}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`,
     facebook: fb && `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(fb)}&show_text=false`,
-    instagram: ig && /instagram\.com\/(reel|p)\/[^/?]+/.test(ig) && `${ig.split("?")[0].replace(/\/$/, "")}/embed`
+    instagram: ig && /instagram\.com\/(reel|p)\/[^/?]+/.test(ig) && `${ig.split("?")[0].replace(/\/$/, "")}/embed`,
+    file: httpsUrl(v.videoFile)
   };
-  const kind = list[v.primarySource] ? v.primarySource : ["youtube", "facebook", "instagram"].find((k) => list[k]);
+  const kind = list[v.primarySource] ? v.primarySource : ["youtube", "facebook", "instagram", "file"].find((k) => list[k]);
   return kind ? { kind, src: list[kind] } : null;
 }
 
@@ -33,6 +34,17 @@ function watchProgress(iframe) {
   if (window.YT?.Player) return start();
   window.onYouTubeIframeAPIReady = start;
   const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.append(s);
+}
+
+// 自有影片檔可取得實際播放進度。
+function watchFile(video) {
+  const done = new Set();
+  video.addEventListener("play", () => track("short_video_start", { video_slug: slug }), { once: true });
+  video.addEventListener("ended", () => track("short_video_complete", { video_slug: slug }), { once: true });
+  video.addEventListener("timeupdate", () => {
+    const pct = video.currentTime / (video.duration || Infinity) * 100;
+    for (const mark of [25, 50, 75]) if (pct >= mark && !done.has(mark)) { done.add(mark); track(`short_video_${mark}`, { video_slug: slug }); }
+  });
 }
 
 const links = (items) => items.map((x) => `<a href="${esc(x.href)}" data-event="${x.event}">${esc(x.label)}</a>`).join("");
@@ -67,10 +79,10 @@ async function init() {
   document.title = `${v.seoTitle || v.title}｜宇色談靈修｜靈元院`;
   root.innerHTML = `
   <nav aria-label="麵包屑" class="sv-meta"><a href="/">首頁</a> › <a href="/shorts/">短影音</a> › ${esc(v.title)}</nav>
-  <h1>${esc(v.title)}</h1><p class="sv-meta">${esc([cat, v.originalDate].filter(Boolean).join("｜"))}${v.status !== "published" ? "｜草稿預覽" : ""}</p>
+  <h1>${esc(v.title)}</h1><p class="sv-meta">${esc([cat, dateOf(v)].filter(Boolean).join("｜"))}${v.status !== "published" ? "｜草稿預覽" : ""}</p>
   <div class="sv-detail"><div>
     <div class="sv-player"><img src="${esc(coverOf(v))}" alt="${esc(v.title)}" width="450" height="800">${media ? '<button type="button" aria-label="播放影片"><span class="sv-play"></span></button>' : ""}</div>
-    <p class="sv-meta">無法播放時，請到原始平台觀看：${originals.map(([k, n]) => `<a href="${esc(v[k])}" target="_blank" rel="noopener"><u>${n}</u></a>`).join("　") || "尚未提供連結"}</p>
+    <p class="sv-meta" id="sv-fallback">${originals.length || media?.kind !== "file" ? `無法播放時，請到原始平台觀看：${originals.map(([k, n]) => `<a href="${esc(v[k])}" target="_blank" rel="noopener"><u>${n}</u></a>`).join("　") || "尚未提供連結"}` : ""}</p>
   </div><div>
     ${v.summary ? `<p class="sv-pre">${esc(v.summary)}</p>` : ""}
     <div class="sv-share"><a class="sv-btn" data-share="facebook" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">分享到 Facebook</a>
@@ -85,11 +97,19 @@ async function init() {
   <div id="sv-related" hidden><h2>相關短影音</h2><div class="sv-grid"></div></div>
   <p><a class="sv-btn" href="/shorts/">返回全部短影音</a></p>`;
   root.querySelector(".sv-player button")?.addEventListener("click", () => {
+    if (v.status === "published") recordView(slug);
+    if (media.kind === "file") {
+      const box = root.querySelector(".sv-player"), before = [...box.childNodes];
+      const video = Object.assign(document.createElement("video"), { src: media.src, poster: coverOf(v), controls: true, playsInline: true, preload: "metadata" });
+      video.setAttribute("aria-label", v.title);
+      video.addEventListener("error", () => { box.replaceChildren(...before); root.querySelector("#sv-fallback").textContent = "影片暫時無法播放，請稍後再試。"; }, { once: true });
+      watchFile(video); box.replaceChildren(video); video.play().catch(() => {});
+      return;
+    }
     const frame = document.createElement("iframe");
     frame.src = media.src; frame.title = v.title; frame.allow = "autoplay; encrypted-media; picture-in-picture; web-share"; frame.allowFullscreen = true;
     root.querySelector(".sv-player").replaceChildren(frame);
     if (media.kind === "youtube") watchProgress(frame);
-    if (v.status === "published") recordView(slug);
   });
   root.addEventListener("click", async (e) => {
     const share = e.target.closest("[data-share]"), link = e.target.closest("[data-event]");

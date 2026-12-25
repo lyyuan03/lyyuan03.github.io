@@ -9,7 +9,7 @@ label{display:block;margin:10px 0}label>input:not([type=checkbox]),label>select,
 <p id="gate">確認登入狀態中…</p>
 <div id="app" hidden><div class="cols">
 <aside><button id="new">新增影片</button><button id="export">匯出 CSV</button><button id="export-json">匯出 JSON</button><button id="template">下載匯入範本</button>
-<label>批次匯入 CSV 或 JSON（先預覽，一律存為草稿）<input type="file" id="import" accept=".csv,.json,text/csv,application/json"></label>
+<label>批次匯入 CSV 或 JSON（先預覽，一律存為草稿；可同時選取對應的 MP4）<input type="file" id="import" multiple accept=".csv,.json,.mp4,text/csv,application/json,video/mp4"></label>
 <div id="preview-box" hidden><pre id="preview-text"></pre><button type="button" id="import-run">確認匯入</button><button type="button" id="import-cancel">取消</button></div>
 <input id="search" placeholder="搜尋標題" aria-label="搜尋影片"><select id="filter" aria-label="分類篩選"></select><select id="status-filter" aria-label="狀態篩選"><option value="">全部狀態</option><option value="draft">草稿</option><option value="published">已發布</option></select><select id="sort" aria-label="排序"></select>
 <p id="count"></p><button type="button" id="pick-all">全選目前清單</button><button type="button" id="pick-none">清除勾選</button><button type="button" id="batch-publish">批次發布</button><button type="button" id="batch-draft">批次取消發布</button><div id="list"></div>
@@ -20,15 +20,16 @@ label{display:block;margin:10px 0}label>input:not([type=checkbox]),label>select,
 <label>主要分類<select name="category"></select></label>
 <label>關鍵字（逗號分隔）<input name="keywords"></label>
 <label>影片摘要<textarea name="summary"></textarea></label>
-<label>原始貼文全文（逐字保存，不改寫）<textarea name="originalPost"></textarea></label>
-<label>影片逐字稿<textarea name="transcript"></textarea></label>
+<label>原始貼文全文（逐字保存，不改寫）<textarea name="originalPost" placeholder="未取得"></textarea></label>
+<label>影片逐字稿<textarea name="transcript" placeholder="未取得"></textarea></label>
 <label><input type="checkbox" name="transcriptAuto"> 逐字稿為自動辨識結果</label>
-<label>YouTube 網址<input name="youtubeUrl" type="url"></label><label>Facebook 網址<input name="facebookUrl" type="url"></label><label>Instagram 網址<input name="instagramUrl" type="url"></label>
-<label>主要播放來源<select name="primarySource"><option value="youtube">YouTube</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option></select></label>
+<label>YouTube 網址<input name="youtubeUrl" type="url" placeholder="未取得"></label><label>Facebook 網址<input name="facebookUrl" type="url" placeholder="未取得"></label><label>Instagram 網址<input name="instagramUrl" type="url" placeholder="未取得"></label>
+<label>自有影片檔（MP4，60 MB 以內）<input type="file" id="video-file" accept="video/mp4"></label><input type="hidden" name="videoFile"><p id="video-state"></p>
+<label>主要播放來源<select name="primarySource"><option value="youtube">YouTube</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="file">自有影片檔</option></select></label>
 <label>封面圖片（上傳後轉為 WebP）<input type="file" id="cover-file" accept="image/*"></label><input type="hidden" name="coverUrl"><img id="cover-preview" alt="封面預覽">
 <label>封面上下位置<input type="range" name="coverPosition" min="0" max="100" value="50"></label>
 <label>影片長度（例 0:58）<input name="duration"></label>
-<label>原始發布日期<input type="date" name="originalDate"></label><label>官網發布日期<input type="date" name="publishDate"></label>
+<label>原始發布日期<input type="date" name="originalDate"></label><label>原始發布年份（不知道日期時填寫）<input name="originalYear" inputmode="numeric" pattern="\d{4}" placeholder="未取得"></label><label>官網發布日期<input type="date" name="publishDate"></label>
 <label>排序（數字小的在前）<input type="number" name="sortOrder"></label>
 <label><input type="checkbox" name="homeFeatured"> 首頁精選</label><label><input type="checkbox" name="featured"> 專區精選</label>
 <label>關聯文選（輸入標題搜尋）<input id="article-search" list="article-list"><datalist id="article-list"></datalist></label><button type="button" id="article-add">加入</button><div id="article-chosen"></div>

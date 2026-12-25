@@ -9,11 +9,13 @@ import { planImport, hashtagsOf, rate, sortBy, SORTS, METRIC_FIELDS } from "/sho
 const $ = (id) => document.getElementById(id);
 const form = $("form"), F = form.elements;
 const WITHDRAWN = "已下架，影片與全文立即無法讀取。分享頁原始碼中的標題、摘要（150 字內）與封面網址，最晚在下次排程部署（約 3 小時，GitHub 可能延後）後移除；需要立即移除時，請到 GitHub Actions 的「Deploy to GitHub Pages」按「Run workflow」。";
-const TEXT = ["title", "category", "summary", "originalPost", "transcript", "youtubeUrl", "facebookUrl", "instagramUrl", "primarySource", "coverUrl", "duration", "originalDate", "publishDate", "seoTitle", "seoDescription"];
+const TEXT = ["title", "category", "summary", "originalPost", "transcript", "youtubeUrl", "facebookUrl", "instagramUrl", "videoFile", "primarySource", "coverUrl", "duration", "originalDate", "originalYear", "publishDate", "seoTitle", "seoDescription"];
 const DEFAULT_CATEGORIES = [["yuanshen", "元神與啟靈"], ["lingdong", "靈動與靈語"], ["lingji", "靈乩與通靈"], ["practice", "靈修觀念與實務"], ["deities", "神明與民間信仰"], ["spirits", "鬼神與無形世界"], ["karma", "因果與輪迴"], ["fortune", "財富與命運"], ["philosophy", "身心靈與生命哲學"], ["media", "宇色媒體專訪"], ["dojo", "宗教文化與道場紀實"], ["books", "著作與閱讀"]];
 let videos = [], cats = [], articles = [], chosen = [], editing = null, stats = {}, pending = null;
 const picked = new Set();
 const say = (t) => { $("msg").textContent = t; };
+const playable = (v) => v.youtubeUrl || v.facebookUrl || v.instagramUrl || v.videoFile;
+const MAX_VIDEO = 60 * 1024 * 1024;
 const lines = (v) => v.split("\n").map((x) => x.trim()).filter(Boolean);
 const words = (v) => String(v).split(/[,，、]/).map((x) => x.trim()).filter(Boolean);
 
@@ -58,7 +60,7 @@ function edit(v) {
   F.valueScore.value = v?.valueScore ?? ""; F.transcriptAuto.checked = !!v?.transcriptAuto;
   for (const k of METRIC_FIELDS) F[`stat-${k}`].value = stats[v?.slug]?.[k] ?? "";
   F.homeFeatured.checked = !!v?.homeFeatured; F.featured.checked = !!v?.featured;
-  chosen = [...(v?.relatedArticles || [])]; chips(); $("cover-preview").src = v?.coverUrl || ""; say("");
+  chosen = [...(v?.relatedArticles || [])]; chips(); $("cover-preview").src = v?.coverUrl || ""; $("video-state").textContent = v?.videoFile ? "已有影片檔。" : "未取得"; say("");
 }
 async function save(status) {
   const slug = F.slug.value.trim();
@@ -69,7 +71,7 @@ async function save(status) {
   data.originalPost = F.originalPost.value; // 原始貼文逐字保存
   data.hashtags = hashtagsOf(data.originalPost);
   if (status === "published") {
-    if (!data.youtubeUrl && !data.facebookUrl && !data.instagramUrl) return say("發布前至少要有一個影片網址。");
+    if (!playable(data)) return say("發布前至少要有一個影片網址或影片檔。");
     if (!data.publishDate) data.publishDate = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
   }
   if (status === "published" && F.homeFeatured.checked && videos.filter((v) => v.slug !== slug && v.status === "published" && v.homeFeatured).length >= HOME_LIMIT)
@@ -90,6 +92,17 @@ async function webp(file) {
   const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * scale), height: Math.round(bmp.height * scale) });
   canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
   return new Promise((ok) => canvas.toBlob(ok, "image/webp", 0.85));
+}
+async function uploadCover(slug, blob) {
+  const target = ref(storage, `shorts/covers/${slug}-${Date.now()}.webp`);
+  await uploadBytes(target, blob, { contentType: "image/webp" });
+  return getDownloadURL(target);
+}
+async function uploadVideo(slug, file) {
+  if (file.type !== "video/mp4" || file.size >= MAX_VIDEO) throw new Error(`${file.name} 須為 60 MB 以內的 MP4`);
+  const target = ref(storage, `shortVideoFiles/${slug}-${Date.now()}.mp4`);
+  await uploadBytes(target, file, { contentType: "video/mp4" });
+  return getDownloadURL(target);
 }
 function download(name, text, type = "text/csv") {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type })), download: name });
@@ -115,10 +128,16 @@ $("cover-file").onchange = guard(async () => {
   if (!file) return;
   if (!SLUG_RE.test(slug)) return say("請先填寫網址代稱再上傳封面。");
   say("封面上傳中…");
-  const target = ref(storage, `shorts/covers/${slug}-${Date.now()}.webp`);
-  await uploadBytes(target, await webp(file), { contentType: "image/webp" });
-  F.coverUrl.value = $("cover-preview").src = await getDownloadURL(target);
+  F.coverUrl.value = $("cover-preview").src = await uploadCover(slug, await webp(file));
   say("封面已上傳，請記得儲存。");
+});
+$("video-file").onchange = guard(async () => {
+  const file = $("video-file").files[0], slug = F.slug.value.trim();
+  if (!file) return;
+  if (!SLUG_RE.test(slug)) return say("請先填寫網址代稱再上傳影片。");
+  say("影片上傳中，請勿關閉頁面…");
+  F.videoFile.value = await uploadVideo(slug, file);
+  $("video-state").textContent = "已有影片檔。"; say("影片已上傳，請記得儲存。");
 });
 const exportRows = () => videos.map((v) => ({ ...v, ...stats[v.slug] }));
 $("export").onclick = () => download("short-videos.csv", toCsv(exportRows()));
@@ -126,15 +145,23 @@ $("export-json").onclick = () => download("short-videos.json", JSON.stringify(ex
 $("template").onclick = () => download("short-videos-template.csv", toCsv([]));
 function clearImport() { pending = null; $("import").value = ""; $("preview-box").hidden = true; }
 $("import").onchange = guard(async () => {
-  const file = $("import").files[0];
-  if (!file) return clearImport();
+  const files = [...$("import").files], file = files.find((f) => /\.(json|csv)$/i.test(f.name));
+  if (!files.length) return clearImport();
+  if (!file) throw new Error("請同時選取 CSV 或 JSON 資料檔");
   const text = await file.text();
   const rows = /\.json$/i.test(file.name) ? JSON.parse(text.replace(/^\ufeff/, "")) : parseCsv(text);
   if (!Array.isArray(rows)) throw new Error("JSON 最外層必須是陣列");
   pending = planImport(videos, rows);
+  // JSON 可用 videoFileName 指定同時選取的 MP4，用 coverData 附帶 WebP 封面；兩者都不寫入影片文件。
+  const byName = new Map(files.map((f) => [f.name, f])), missing = [];
+  for (const x of pending.add) {
+    const row = rows[x.line - 1];
+    if (/^data:image\/webp;base64,/.test(row.coverData || "")) x.cover = row.coverData;
+    if (row.videoFileName && !(x.video = byName.get(row.videoFileName))) missing.push(`第 ${x.line} 筆：未選取影片檔 ${row.videoFileName}，仍可匯入，之後再補傳`);
+  }
   const updates = pending.existing.filter((x) => Object.keys(x.metrics).length).length;
   $("preview-text").textContent = [`共 ${rows.length} 筆：新增 ${pending.add.length} 支草稿、已存在 ${pending.existing.length} 支（其中 ${updates} 支更新成效，內容不覆蓋）、錯誤 ${pending.errors.length} 筆。`,
-    ...pending.errors.map((e) => `第 ${e.line} 筆：${e.reason}`), ...pending.add.slice(0, 20).map((x) => `新增：${x.content.title}`),
+    ...missing, ...pending.errors.map((e) => `第 ${e.line} 筆：${e.reason}`), ...pending.add.slice(0, 20).map((x) => `新增：${x.content.title}`),
     pending.add.length > 20 ? `其餘 ${pending.add.length - 20} 支未列出` : ""].filter(Boolean).join("\n");
   $("preview-box").hidden = false;
 });
@@ -143,6 +170,11 @@ $("import-run").onclick = guard(async () => {
   if (!pending) return;
   const plan = pending; pending = null;
   const writes = [];
+  for (const [i, x] of plan.add.entries()) {
+    if (x.cover || x.video) say(`上傳檔案中（${i + 1}／${plan.add.length}），請勿關閉頁面…`);
+    if (x.cover) x.content.coverUrl = await uploadCover(x.slug, await (await fetch(x.cover)).blob());
+    if (x.video) Object.assign(x.content, { videoFile: await uploadVideo(x.slug, x.video), primarySource: "file" });
+  }
   for (const x of plan.add) writes.push(["shortVideos", x.slug, { ...x.content, slug: x.slug, status: "draft", keywords: x.content.keywords || [], articleIds: [], relatedArticles: [], updatedAt: serverTimestamp() }]);
   for (const x of [...plan.add, ...plan.existing]) if (Object.keys(x.metrics).length) writes.push(["shortVideoStats", x.slug, { ...stats[x.slug], ...x.metrics, updatedAt: serverTimestamp() }]);
   for (let i = 0; i < writes.length; i += 400) {
@@ -155,7 +187,7 @@ $("import-run").onclick = guard(async () => {
 async function setStatus(status) {
   const chosenVideos = videos.filter((v) => picked.has(v.slug) && v.status !== status);
   if (!chosenVideos.length) return say("沒有需要變更的勾選影片。");
-  const ready = status === "published" ? chosenVideos.filter((v) => v.youtubeUrl || v.facebookUrl || v.instagramUrl) : chosenVideos;
+  const ready = status === "published" ? chosenVideos.filter(playable) : chosenVideos;
   if (status === "published" && ready.filter((v) => v.homeFeatured).length + videos.filter((v) => v.status === "published" && v.homeFeatured).length > HOME_LIMIT)
     return say(`首頁最多顯示 ${HOME_LIMIT} 支，請先調整「首頁精選」。`);
   if (!confirm(`確定${status === "published" ? "發布" : "取消發布"} ${ready.length} 支影片？`)) return;
@@ -166,7 +198,7 @@ async function setStatus(status) {
     await batch.commit();
   }
   picked.clear(); edit(null); await load();
-  say(status === "published" ? `已發布 ${ready.length} 支。${chosenVideos.length - ready.length ? `另有 ${chosenVideos.length - ready.length} 支缺影片網址，未發布。` : ""}` : WITHDRAWN);
+  say(status === "published" ? `已發布 ${ready.length} 支。${chosenVideos.length - ready.length ? `另有 ${chosenVideos.length - ready.length} 支缺影片網址或影片檔，未發布。` : ""}` : WITHDRAWN);
 }
 $("batch-publish").onclick = guard(() => setStatus("published"));
 $("batch-draft").onclick = guard(() => setStatus("draft"));

@@ -2,11 +2,12 @@
 import { SLUG_RE, httpsUrl } from "./util.mjs";
 
 // 可由匯入資料帶入的公開欄位。
-export const CONTENT_FIELDS = ["title", "category", "keywords", "summary", "originalPost", "hashtags", "transcript", "youtubeUrl", "facebookUrl", "instagramUrl", "duration", "originalDate", "fbVideoId", "fbPostId", "source", "fetchedAt"];
+export const CONTENT_FIELDS = ["title", "category", "keywords", "summary", "originalPost", "hashtags", "transcript", "youtubeUrl", "facebookUrl", "instagramUrl", "videoFile", "duration", "originalDate", "originalYear", "bookLinks", "fbVideoId", "fbPostId", "source", "fetchedAt"];
 // 內部成效資料，只寫入僅管理員可讀的 shortVideoStats。
 export const METRIC_FIELDS = ["views", "shares", "saves", "comments", "reach", "avgWatchSec"];
 const VERBATIM = new Set(["originalPost", "transcript"]);
-const URL_FIELDS = ["youtubeUrl", "facebookUrl", "instagramUrl"];
+const URL_FIELDS = ["youtubeUrl", "facebookUrl", "instagramUrl", "videoFile"];
+const LIST_FIELDS = new Set(["keywords", "hashtags", "bookLinks"]);
 
 export const reelId = (url) => String(url || "").match(/facebook\.com\/(?:reel|watch\/?\?v=|[^/?]+\/videos)\/?(\d{6,})/)?.[1] || "";
 // Excel 常把長數字寫成 ="123"。
@@ -27,7 +28,7 @@ export function rate(part, whole) {
 export function normalize(row) {
   const out = {};
   for (const k of CONTENT_FIELDS) {
-    if (k === "keywords" || k === "hashtags") { const v = list(row[k]); if (v.length) out[k] = v; continue; }
+    if (LIST_FIELDS.has(k)) { const v = list(row[k]); if (v.length) out[k] = v; continue; }
     let v = String(row[k] ?? "");
     if (!VERBATIM.has(k)) v = v.trim();
     if (v.trim()) out[k] = v;

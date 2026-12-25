@@ -7,14 +7,16 @@ export function youtubeId(url) {
   return m ? m[1] : "";
 }
 export const coverOf = (v) => httpsUrl(v.coverUrl) || (youtubeId(v.youtubeUrl) ? `https://i.ytimg.com/vi/${youtubeId(v.youtubeUrl)}/hqdefault.jpg` : "/logo.png");
+// 只知道年份時顯示年份，不補造月日。
+export const dateOf = (v) => v.originalDate || (/^\d{4}$/.test(v.originalYear || "") ? `${v.originalYear} 年` : "");
 export const pageUrl = (slug) => `/shorts/${encodeURIComponent(slug)}/`;
 export function cardHtml(v, categoryName = "") {
   return `<a class="sv-card" href="${pageUrl(v.slug)}" data-slug="${esc(v.slug)}">
   <span class="sv-cover"><img src="${esc(coverOf(v))}" alt="" loading="lazy" width="450" height="800" style="object-position:50% ${Number(v.coverPosition ?? 50)}%"><span class="sv-play" aria-hidden="true"></span>${v.duration ? `<span class="sv-time">${esc(v.duration)}</span>` : ""}</span>
   <span class="sv-title">${esc(v.title)}</span>
-  <span class="sv-meta">${esc([categoryName, v.originalDate].filter(Boolean).join("｜"))}</span></a>`;
+  <span class="sv-meta">${esc([categoryName, dateOf(v)].filter(Boolean).join("｜"))}</span></a>`;
 }
-export const newestFirst = (a, b) => String(b.originalDate || b.publishDate || "").localeCompare(String(a.originalDate || a.publishDate || ""));
+export const newestFirst = (a, b) => String(b.originalDate || b.publishDate || b.originalYear || "").localeCompare(String(a.originalDate || a.publishDate || a.originalYear || ""));
 export const bySort = (a, b) => (Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999) || newestFirst(a, b);
 export const HOME_LIMIT = 4;
 export function createImpressionObserver(send, Observer = globalThis.IntersectionObserver) {

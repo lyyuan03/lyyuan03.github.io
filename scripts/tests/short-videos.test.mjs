@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { youtubeId, cardHtml, httpsUrl, createImpressionObserver } from "../../shorts/util.mjs";
+import { youtubeId, dateOf, cardHtml, httpsUrl, createImpressionObserver } from "../../shorts/util.mjs";
 import { toCsv, parseCsv } from "../../shorts/csv.mjs";
 import { planImport, rate, sortBy, normalize } from "../../shorts/import.mjs";
 import { renderPage, sitemap, decode } from "../build-shorts.mjs";
@@ -70,4 +70,17 @@ test("成效比率：缺分子或分母不計算，排序時排在最後", () =>
   assert.equal(rate("", ""), null);
   const videos = [{ slug: "a" }, { slug: "b" }, { slug: "c" }];
   assert.deepEqual(sortBy(videos, { b: { views: 100, shares: 1 }, c: { views: 10, shares: 1 } }, "shareRate").map((v) => v.slug), ["c", "b", "a"]);
+});
+test("自有影片檔：匯入、年份、結構化資料與網址檢查", () => {
+  const plan = planImport([], [
+    { slug: "own-file", title: "範例", originalYear: "2026", bookLinks: ["範例書|/books.html"], videoFileName: "a.mp4", coverData: "data:image/webp;base64,AAAA" },
+    { slug: "bad-file", title: "壞網址", videoFile: "javascript:alert(1)" }
+  ]);
+  assert.deepEqual(plan.add[0].content, { title: "範例", originalYear: "2026", bookLinks: ["範例書|/books.html"] }, "檔名與封面資料不得寫入公開文件");
+  assert.equal(plan.errors.length, 1);
+  assert.equal(dateOf({ originalYear: "2026" }), "2026 年");
+  assert.equal(dateOf({ originalDate: "2026-01-02", originalYear: "2026" }), "2026-01-02");
+  const own = { slug: "own-file", title: "範例", videoFile: "https://example.com/a.mp4?alt=media&token=x" };
+  assert.ok(renderPage(readFileSync("shorts/video.html", "utf8"), own).includes('"contentUrl":"https://example.com/a.mp4'));
+  assert.ok(sitemap([own]).includes("<video:content_loc>https://example.com/a.mp4?alt=media&amp;token=x"));
 });
