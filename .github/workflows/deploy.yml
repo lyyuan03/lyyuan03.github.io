@@ -8,6 +8,9 @@ on:
       - ".github/diagnostics/**"
   pull_request:
   workflow_dispatch:
+  schedule:
+    # 每 3 小時重新產生已發布短影音的靜態頁與 sitemap（不寫入儲存庫）。
+    - cron: "17 */3 * * *"
 
 permissions:
   contents: read
@@ -38,6 +41,8 @@ jobs:
         run: node scripts/audit-production-stability.mjs
       - name: Verify course admin access and permission preservation
         run: node --experimental-vm-modules --test scripts/tests/male-yoga-admin.test.mjs
+      - name: Verify short video pages and escaping
+        run: node --test scripts/tests/short-videos.test.mjs
 
   candidate-smoke:
     needs: validate
@@ -91,6 +96,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Generate short video pages and sitemap
+        run: node scripts/build-shorts.mjs
       - name: Exclude internal docs, tests and backend sources from the published site
         # 下列內容都不是官網內容，不隨網站發佈：內部文件（*.md）、Firebase 設定與安全規則、
         # Cloud Functions 原始碼、排程與發布腳本、測試、AI agent 工具設定。
