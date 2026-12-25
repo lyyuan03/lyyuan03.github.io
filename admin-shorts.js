@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 const form = $("form"), F = form.elements;
 const WITHDRAWN = "已下架，影片與全文立即無法讀取。分享頁原始碼中的標題、摘要（150 字內）與封面網址，最晚在下次排程部署（約 3 小時，GitHub 可能延後）後移除；需要立即移除時，請到 GitHub Actions 的「Deploy to GitHub Pages」按「Run workflow」。";
 const TEXT = ["title", "category", "summary", "originalPost", "transcript", "youtubeUrl", "facebookUrl", "instagramUrl", "videoFile", "primarySource", "coverUrl", "duration", "originalDate", "originalYear", "publishDate", "seoTitle", "seoDescription"];
-const DEFAULT_CATEGORIES = [["yuanshen", "元神與啟靈"], ["lingdong", "靈動與靈語"], ["lingji", "靈乩與通靈"], ["practice", "靈修觀念與實務"], ["deities", "神明與民間信仰"], ["spirits", "鬼神與無形世界"], ["karma", "因果與輪迴"], ["fortune", "財富與命運"], ["philosophy", "身心靈與生命哲學"], ["media", "宇色媒體專訪"], ["dojo", "宗教文化與道場紀實"], ["books", "著作與閱讀"]];
+const DEFAULT_CATEGORIES = [["yuanshen", "元神與啟靈"], ["lingdong", "靈動與靈語"], ["lingji", "靈乩與通靈"], ["practice", "靈修觀念與實務"], ["deities", "神明與民間信仰"], ["spirits", "鬼神與無形世界"], ["karma", "因果與輪迴"], ["fortune", "財富與命運"], ["philosophy", "身心靈與生命哲學"], ["dojo", "宗教文化與道場紀實"], ["books", "著作與閱讀"]];
 let videos = [], cats = [], articles = [], chosen = [], editing = null, stats = {}, pending = null;
 const picked = new Set();
 const say = (t) => { $("msg").textContent = t; };
