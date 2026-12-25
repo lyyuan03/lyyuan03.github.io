@@ -531,6 +531,11 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // 各平台成效數據屬內部資料，只有管理員可讀寫。
+    match /shortVideoStats/{slug} {
+      allow read, write: if isAdmin();
+    }
+
     match /shortVideoCategories/{categoryId} {
       allow read: if true;
       allow write: if isAdmin();

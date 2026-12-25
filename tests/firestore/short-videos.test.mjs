@@ -49,3 +49,10 @@ test('首頁查詢只取指定的已發布影片；取消發布後舊網址立�
   await assertFails(getDoc(doc(guest(), 'shortVideos/home0')));
   await assertFails(getDoc(doc(guest(), 'shortVideos/never-existed')));
 });
+test('成效資料只有管理員能讀寫', async () => {
+  await assertSucceeds(setDoc(doc(user('lyyuan03@gmail.com'), 'shortVideoStats/pub'), { views: 1 }));
+  await assertSucceeds(getDocs(collection(user('lyyuan03@gmail.com'), 'shortVideoStats')));
+  await assertFails(getDoc(doc(guest(), 'shortVideoStats/pub')));
+  await assertFails(getDoc(doc(user('someone@gmail.com'), 'shortVideoStats/pub')));
+  await assertFails(setDoc(doc(user('someone@gmail.com'), 'shortVideoStats/pub'), { views: 9 }));
+});

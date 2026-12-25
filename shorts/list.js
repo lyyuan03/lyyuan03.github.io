@@ -11,7 +11,7 @@ function render() {
   const q = $("sv-q").value.trim().toLowerCase(), sort = $("sv-sort").value;
   const filtering = Boolean(q || category);
   let list = videos.filter((v) => (!category || v.category === category)
-    && (!q || [v.title, v.summary, ...(v.keywords || [])].join(" ").toLowerCase().includes(q)));
+    && (!q || [v.title, v.summary, v.originalPost, ...(v.keywords || []), ...(v.hashtags || [])].join(" ").toLowerCase().includes(q)));
   list.sort(sort === "views" ? (a, b) => (views[b.slug] || 0) - (views[a.slug] || 0)
     : sort === "featured" ? (a, b) => Number(!!b.featured) - Number(!!a.featured) || bySort(a, b) : newestFirst);
   // 影片夠多時才顯示推薦區塊，且同一支不重複出現在相鄰區塊。

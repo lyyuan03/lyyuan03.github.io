@@ -4,13 +4,15 @@
 .cols{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
 input,select,textarea,button{font:inherit;color:inherit;background:#131b11;border:1px solid #6b5a3c;padding:8px;box-sizing:border-box}
 label{display:block;margin:10px 0}label>input:not([type=checkbox]),label>select,label>textarea{width:100%}textarea{min-height:90px}button{cursor:pointer;margin:3px}
-#list button{display:block;width:100%;text-align:left}#cover-preview{width:135px;aspect-ratio:9/16;object-fit:cover;display:block}</style></head><body><main>
+#list{max-height:70vh;overflow:auto}.row{display:flex;align-items:start;gap:6px}#list button{flex:1;text-align:left}#preview-text{white-space:pre-wrap;max-height:240px;overflow:auto;border:1px solid #6b5a3c;padding:8px}#cover-preview{width:135px;aspect-ratio:9/16;object-fit:cover;display:block}</style></head><body><main>
 <h1>短影音管理</h1><p><a href="/admin.html">← 回文章後台</a>　<a href="/shorts/" target="_blank" rel="noopener">查看前台</a></p>
 <p id="gate">確認登入狀態中…</p>
 <div id="app" hidden><div class="cols">
-<aside><button id="new">新增影片</button><button id="export">匯出 CSV</button><button id="template">下載匯入範本</button>
-<label>批次匯入 CSV（一律存為草稿）<input type="file" id="import" accept=".csv,text/csv"></label>
-<input id="search" placeholder="搜尋標題" aria-label="搜尋影片"><select id="filter" aria-label="分類篩選"></select><div id="list"></div>
+<aside><button id="new">新增影片</button><button id="export">匯出 CSV</button><button id="export-json">匯出 JSON</button><button id="template">下載匯入範本</button>
+<label>批次匯入 CSV 或 JSON（先預覽，一律存為草稿）<input type="file" id="import" accept=".csv,.json,text/csv,application/json"></label>
+<div id="preview-box" hidden><pre id="preview-text"></pre><button type="button" id="import-run">確認匯入</button><button type="button" id="import-cancel">取消</button></div>
+<input id="search" placeholder="搜尋標題" aria-label="搜尋影片"><select id="filter" aria-label="分類篩選"></select><select id="status-filter" aria-label="狀態篩選"><option value="">全部狀態</option><option value="draft">草稿</option><option value="published">已發布</option></select><select id="sort" aria-label="排序"></select>
+<p id="count"></p><button type="button" id="pick-all">全選目前清單</button><button type="button" id="pick-none">清除勾選</button><button type="button" id="batch-publish">批次發布</button><button type="button" id="batch-draft">批次取消發布</button><div id="list"></div>
 <h2>分類</h2><div id="cats"></div><input id="cat-id" placeholder="英文代稱"><input id="cat-name" placeholder="分類名稱"><input id="cat-order" type="number" placeholder="排序"><label><input type="checkbox" id="cat-active" checked> 啟用</label><button id="cat-save">儲存分類</button><button id="cat-seed">建立預設分類</button></aside>
 <form id="form">
 <label>影片標題<input name="title" required></label>
@@ -18,7 +20,9 @@ label{display:block;margin:10px 0}label>input:not([type=checkbox]),label>select,
 <label>主要分類<select name="category"></select></label>
 <label>關鍵字（逗號分隔）<input name="keywords"></label>
 <label>影片摘要<textarea name="summary"></textarea></label>
-<label>逐字稿／貼文原文<textarea name="transcript"></textarea></label>
+<label>原始貼文全文（逐字保存，不改寫）<textarea name="originalPost"></textarea></label>
+<label>影片逐字稿<textarea name="transcript"></textarea></label>
+<label><input type="checkbox" name="transcriptAuto"> 逐字稿為自動辨識結果</label>
 <label>YouTube 網址<input name="youtubeUrl" type="url"></label><label>Facebook 網址<input name="facebookUrl" type="url"></label><label>Instagram 網址<input name="instagramUrl" type="url"></label>
 <label>主要播放來源<select name="primarySource"><option value="youtube">YouTube</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option></select></label>
 <label>封面圖片（上傳後轉為 WebP）<input type="file" id="cover-file" accept="image/*"></label><input type="hidden" name="coverUrl"><img id="cover-preview" alt="封面預覽">
@@ -30,6 +34,8 @@ label{display:block;margin:10px 0}label>input:not([type=checkbox]),label>select,
 <label>關聯文選（輸入標題搜尋）<input id="article-search" list="article-list"><datalist id="article-list"></datalist></label><button type="button" id="article-add">加入</button><div id="article-chosen"></div>
 <label>關聯課程（每行：名稱|網址）<textarea name="courseLinks" placeholder="初階班|/courses/spiritual-awakening.html"></textarea></label>
 <label>關聯著作（每行：書名|網址）<textarea name="bookLinks" placeholder="書名|/books.html"></textarea></label>
+<label>長期知識價值（1 到 5，人工評定）<input type="number" name="valueScore" min="1" max="5"></label>
+<fieldset><legend>成效資料（僅後台可見，缺資料請留空）</legend><label>觀看次數<input type="number" min="0" name="stat-views"></label><label>分享次數<input type="number" min="0" name="stat-shares"></label><label>收藏次數<input type="number" min="0" name="stat-saves"></label><label>留言次數<input type="number" min="0" name="stat-comments"></label><label>觸及人數<input type="number" min="0" name="stat-reach"></label><label>平均觀看秒數<input type="number" min="0" name="stat-avgWatchSec"></label></fieldset>
 <label>SEO 標題<input name="seoTitle"></label><label>SEO 描述<textarea name="seoDescription"></textarea></label>
 <button type="button" data-save="draft">儲存草稿／取消發布</button><button type="button" data-save="published">發布</button><button type="button" id="preview">預覽</button><button type="button" id="delete">刪除</button>
 <p id="msg" role="status"></p></form></div></div></main>

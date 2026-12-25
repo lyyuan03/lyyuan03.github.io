@@ -76,7 +76,8 @@ async function init() {
     <div class="sv-share"><a class="sv-btn" data-share="facebook" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">分享到 Facebook</a>
       <a class="sv-btn" data-share="line" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}">分享到 LINE</a>
       <button type="button" class="sv-btn" data-share="copy">複製網址</button></div>
-    ${v.transcript ? `<h2>影片文字整理</h2><p class="sv-pre">${esc(v.transcript)}</p>` : ""}
+    ${v.originalPost ? `<h2>原始貼文</h2><p class="sv-pre">${esc(v.originalPost)}</p>` : ""}
+    ${v.transcript ? `<h2>影片逐字稿${v.transcriptAuto ? "（自動辨識）" : ""}</h2><p class="sv-pre">${esc(v.transcript)}</p>` : ""}
     ${block("延伸閱讀", links((v.relatedArticles || []).map((a) => ({ label: a.paid ? `${a.title}（贊助會員專屬）` : a.title, href: `/articles.html?id=${encodeURIComponent(a.id)}`, event: a.paid ? "short_video_paid_article_click" : "short_video_article_click" }))))}
     ${block("相關課程", links(pairs(v.courseLinks).map((x) => ({ ...x, event: "short_video_course_click" }))))}
     ${block("相關著作", links(pairs(v.bookLinks).map((x) => ({ ...x, event: "short_video_book_click" }))))}
