@@ -7,8 +7,9 @@ let env;
 before(async () => {
   env = await initializeTestEnvironment({ projectId: 'demo-shorts', firestore: { rules: await readFile('firestore.rules', 'utf8') } });
   await env.withSecurityRulesDisabled(async (ctx) => {
-    await setDoc(doc(ctx.firestore(), 'shortVideos/pub'), { status: 'published', articleIds: ['a1'] });
-    await setDoc(doc(ctx.firestore(), 'shortVideos/draft'), { status: 'draft' });
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'shortVideos/pub'), { status: 'published', articleIds: ['a1'] });
+    await setDoc(doc(db, 'shortVideos/draft'), { status: 'draft' });
   });
 });
 after(async () => env?.cleanup());
