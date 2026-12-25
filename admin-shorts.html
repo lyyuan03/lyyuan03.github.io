@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>短影音管理｜靈元院後台</title>
+<style>body{margin:0;background:#0b1009;color:#f5f0e8;font:15px/1.7 "Noto Sans TC",Arial,sans-serif}main{max-width:1100px;margin:auto;padding:20px}a{color:#d9b777}
+.cols{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+input,select,textarea,button{font:inherit;color:inherit;background:#131b11;border:1px solid #6b5a3c;padding:8px;box-sizing:border-box}
+label{display:block;margin:10px 0}label>input:not([type=checkbox]),label>select,label>textarea{width:100%}textarea{min-height:90px}button{cursor:pointer;margin:3px}
+#list button{display:block;width:100%;text-align:left}#cover-preview{width:135px;aspect-ratio:9/16;object-fit:cover;display:block}</style></head><body><main>
+<h1>短影音管理</h1><p><a href="/admin.html">← 回文章後台</a>　<a href="/shorts/" target="_blank" rel="noopener">查看前台</a></p>
+<p id="gate">確認登入狀態中…</p>
+<div id="app" hidden><div class="cols">
+<aside><button id="new">新增影片</button><button id="export">匯出 CSV</button><button id="template">下載匯入範本</button>
+<label>批次匯入 CSV（一律存為草稿）<input type="file" id="import" accept=".csv,text/csv"></label>
+<input id="search" placeholder="搜尋標題" aria-label="搜尋影片"><select id="filter" aria-label="分類篩選"></select><div id="list"></div>
+<h2>分類</h2><div id="cats"></div><input id="cat-id" placeholder="英文代稱"><input id="cat-name" placeholder="分類名稱"><input id="cat-order" type="number" placeholder="排序"><label><input type="checkbox" id="cat-active" checked> 啟用</label><button id="cat-save">儲存分類</button><button id="cat-seed">建立預設分類</button></aside>
+<form id="form">
+<label>影片標題<input name="title" required></label>
+<label>英文網址代稱（小寫英數與連字號，發布後不可改）<input name="slug" required></label>
+<label>主要分類<select name="category"></select></label>
+<label>關鍵字（逗號分隔）<input name="keywords"></label>
+<label>影片摘要<textarea name="summary"></textarea></label>
+<label>逐字稿／貼文原文<textarea name="transcript"></textarea></label>
+<label>YouTube 網址<input name="youtubeUrl" type="url"></label><label>Facebook 網址<input name="facebookUrl" type="url"></label><label>Instagram 網址<input name="instagramUrl" type="url"></label>
+<label>主要播放來源<select name="primarySource"><option value="youtube">YouTube</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option></select></label>
+<label>封面圖片（上傳後轉為 WebP）<input type="file" id="cover-file" accept="image/*"></label><input type="hidden" name="coverUrl"><img id="cover-preview" alt="封面預覽">
+<label>封面上下位置<input type="range" name="coverPosition" min="0" max="100" value="50"></label>
+<label>影片長度（例 0:58）<input name="duration"></label>
+<label>原始發布日期<input type="date" name="originalDate"></label><label>官網發布日期<input type="date" name="publishDate"></label>
+<label>排序（數字小的在前）<input type="number" name="sortOrder"></label>
+<label><input type="checkbox" name="homeFeatured"> 首頁精選</label><label><input type="checkbox" name="featured"> 專區精選</label>
+<label>關聯文選（輸入標題搜尋）<input id="article-search" list="article-list"><datalist id="article-list"></datalist></label><button type="button" id="article-add">加入</button><div id="article-chosen"></div>
+<label>關聯課程（每行：名稱|網址）<textarea name="courseLinks" placeholder="初階班|/courses/spiritual-awakening.html"></textarea></label>
+<label>關聯著作（每行：書名|網址）<textarea name="bookLinks" placeholder="書名|/books.html"></textarea></label>
+<label>SEO 標題<input name="seoTitle"></label><label>SEO 描述<textarea name="seoDescription"></textarea></label>
+<button type="button" data-save="draft">儲存草稿／取消發布</button><button type="button" data-save="published">發布</button><button type="button" id="preview">預覽</button><button type="button" id="delete">刪除</button>
+<p id="msg" role="status"></p></form></div></div></main>
+<script type="module" src="/admin-shorts.js"></script></body></html>

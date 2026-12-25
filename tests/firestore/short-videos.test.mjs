@@ -1,0 +1,37 @@
+import { readFile } from 'node:fs/promises';
+import { after, before, test } from 'node:test';
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { doc, setDoc, getDoc, getDocs, updateDoc, collection, query, where, increment, serverTimestamp } from 'firebase/firestore';
+
+let env;
+before(async () => {
+  env = await initializeTestEnvironment({ projectId: 'demo-shorts', firestore: { rules: await readFile('firestore.rules', 'utf8') } });
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'shortVideos/pub'), { status: 'published', articleIds: ['a1'] });
+    await setDoc(doc(ctx.firestore(), 'shortVideos/draft'), { status: 'draft' });
+  });
+});
+after(async () => env?.cleanup());
+const guest = () => env.unauthenticatedContext().firestore();
+const user = (email, email_verified = true) => env.authenticatedContext('u', { email, email_verified }).firestore();
+
+test('訪客只讀得到已發布影片', async () => {
+  await assertSucceeds(getDoc(doc(guest(), 'shortVideos/pub')));
+  await assertFails(getDoc(doc(guest(), 'shortVideos/draft')));
+  await assertFails(getDocs(collection(guest(), 'shortVideos')));
+  await assertSucceeds(getDocs(query(collection(guest(), 'shortVideos'), where('status', '==', 'published'), where('articleIds', 'array-contains', 'a1'))));
+});
+test('只有管理員能寫入', async () => {
+  await assertFails(setDoc(doc(guest(), 'shortVideos/x'), { status: 'published' }));
+  await assertFails(setDoc(doc(user('someone@gmail.com'), 'shortVideos/x'), { status: 'published' }));
+  await assertFails(setDoc(doc(user('lyyuan03@gmail.com', false), 'shortVideos/x'), { status: 'draft' }));
+  await assertSucceeds(setDoc(doc(user('lyyuan03@gmail.com'), 'shortVideos/x'), { status: 'draft' }));
+});
+test('觀看數只能加 1 且限已發布影片', async () => {
+  const ref = doc(guest(), 'shortVideoMetrics/pub');
+  await assertFails(setDoc(ref, { views: 500, updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(ref, { views: 1, updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(ref, { views: increment(1), updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(ref, { views: increment(50), updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(guest(), 'shortVideoMetrics/draft'), { views: 1, updatedAt: serverTimestamp() }));
+});

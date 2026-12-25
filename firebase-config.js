@@ -10,6 +10,7 @@ if (/(^|\/)articles\.html$/i.test(currentPath)) {
   import("./articles-chrome-fix.js?v=20260822-1").catch((error) => {
     console.error("文選頁首頁尾版型載入失敗：", error);
   });
+  import("./shorts/article-related.js").catch((error) => console.warn("相關短影音載入失敗：", error));
   import("./article-protection.js?v=20260723-member-watermark-1");
   import("./article-paid-badge.js?v=20260722-3");
   // article-taxonomy-v2.js 已停用：主題標籤與系列改由 articles-core 卡片模板直接輸出，避免兩排標籤。

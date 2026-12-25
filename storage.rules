@@ -17,6 +17,14 @@ service firebase.storage {
         && request.resource.contentType.matches('image/.*');
     }
 
+    match /shorts/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.auth.token.email_verified == true
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType == 'image/webp';
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

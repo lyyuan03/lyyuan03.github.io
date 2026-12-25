@@ -52,10 +52,16 @@
     if (mediaMenu && !mediaMenu.querySelector("[data-talks-link]")) {
       const label = document.createElement("li");
       label.className = "global-nav-group";
-      label.textContent = "站內影音專頁";
+      label.textContent = "站內影音專區";
       const talksItem = document.createElement("li");
       talksItem.innerHTML = '<a href="/talks/" data-talks-link>宇色談靈修｜精選影音</a>';
-      mediaMenu.prepend(label, talksItem);
+      const shortsItem = document.createElement("li");
+      shortsItem.innerHTML = '<a href="/shorts/">宇色談靈修｜短影音</a>';
+      mediaMenu.prepend(label, shortsItem, talksItem);
+      if (currentPath.startsWith("/shorts")) {
+        shortsItem.querySelector("a").setAttribute("aria-current", "page");
+        mediaMenu.closest(".global-nav-item")?.querySelector(":scope > .global-nav-trigger")?.classList.add("is-active");
+      }
       if (currentPath === "/talks/" || currentPath === "/talks") {
         talksItem.querySelector("a").setAttribute("aria-current", "page");
         mediaMenu.closest(".global-nav-item")?.querySelector(":scope > .global-nav-trigger")?.classList.add("is-active");
