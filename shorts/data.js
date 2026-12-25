@@ -25,4 +25,5 @@ export async function recordView(slug) {
   try { await updateDoc(ref, { views: increment(1), updatedAt: serverTimestamp() }); }
   catch { try { await setDoc(ref, { views: 1, updatedAt: serverTimestamp() }); } catch (e) { console.warn("觀看數未記錄", e); } }
 }
-export const track = (event, params = {}) => window.lyyuanTrack?.(event, params);
+// 網站目前直接載入 gtag（未用 GTM），自訂事件須以 gtag("event") 送出，GA4 才收得到。
+export const track = (event, params = {}) => (window.gtag ? window.gtag("event", event, params) : window.lyyuanTrack?.(event, params));
