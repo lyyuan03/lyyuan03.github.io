@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html data-ly="home" lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,420 +18,19 @@
 <meta property="og:image:height" content="700">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap">
-<style>
-:root{--gold:#A58254;--cream:#F5F0E8;--paper:#F5F0E8;--ink:#1a1208;--serif:'Noto Serif TC','Georgia',serif;--sans:'Noto Sans TC','Arial',sans-serif;--en:'Cormorant Garamond',serif}*{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--sans);color:var(--cream);background:#0a0f08;line-height:1.8;letter-spacing:.04em;overflow-x:hidden}a{text-decoration:none;color:inherit}h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:.18em}.container{max-width:1080px;margin:0 auto;padding:0 24px}nav{position:fixed;top:0;left:0;right:0;background:rgba(10,15,8,.82);backdrop-filter:blur(20px);z-index:100;border-bottom:1px solid rgba(165,130,84,.14)}.nav-inner{display:flex;justify-content:center;align-items:center;height:56px;padding:0 40px}.nav-links{display:flex;gap:30px;list-style:none;align-items:center}.nav-links>li{position:relative}.nav-links>li>a,.nav-links>li>span{color:rgba(245,240,232,.78);font-size:13.5px;letter-spacing:.14em;cursor:pointer;display:flex;align-items:center;gap:4px;white-space:nowrap}.nav-links>li>a:hover,.nav-links>li>span:hover,.nav-links>li>a.active{color:var(--gold)}.has-dropdown:after{content:'▾';font-size:9px;opacity:.5}.dropdown{display:none;position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);background:rgba(14,20,12,.97);border:1px solid rgba(165,130,84,.18);box-shadow:0 10px 32px rgba(0,0,0,.5);min-width:185px;padding:6px 0;list-style:none;white-space:nowrap}.dropdown:before{content:'';position:absolute;top:-14px;left:0;right:0;height:14px}.dropdown li a,.dropdown li span{display:block;padding:10px 20px;color:rgba(245,240,232,.7);font-size:13px;letter-spacing:.1em}.dropdown li a:hover{background:rgba(165,130,84,.1);color:var(--gold)}.nav-links>li:hover .dropdown{display:block}.nav-disabled{color:rgba(245,240,232,.28)!important;cursor:default;pointer-events:none}.hero{min-height:100vh;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}.hero-bg{position:absolute;inset:0;background:url('forest-path.jpg') center/cover no-repeat;filter:saturate(.65) brightness(.62);z-index:0}.hero-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,15,8,.18),rgba(10,15,8,.08) 40%,rgba(10,15,8,.42) 78%,rgba(10,15,8,.72));z-index:1}.hero:before{content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;background:linear-gradient(180deg,transparent,rgba(165,130,84,.25),transparent);z-index:2}.seal-decor{position:absolute;opacity:.1;z-index:2;pointer-events:none}.seal-decor.top-right{top:80px;right:60px;width:110px}.hero-content{position:relative;z-index:3;text-align:center;max-width:900px;width:100%;padding:110px 48px 120px;display:flex;flex-direction:column;align-items:center}.hero-eyebrow{font-family:var(--en);font-size:11px;color:var(--gold);letter-spacing:.55em;margin-bottom:36px;opacity:.8}.hero-logo{width:220px;margin-bottom:12px;filter:drop-shadow(0 4px 24px rgba(0,0,0,.6)) brightness(1.1)}.hero-rule{width:1px;height:56px;background:linear-gradient(180deg,transparent,rgba(165,130,84,.55),transparent);margin:0 auto 56px}.hero-poem-wrap{width:100%;display:flex;justify-content:flex-start;margin-bottom:64px}.hero-poem{text-align:left;font-family:var(--serif);font-size:21px;color:var(--cream);line-height:2.6;letter-spacing:.28em;background:rgba(10,15,8,.38);padding:32px 52px 32px 40px;border-left:2px solid rgba(165,130,84,.55);text-shadow:0 1px 12px rgba(0,0,0,.7);max-width:520px}.brand-block{width:100%;max-width:640px;border-top:1px solid rgba(165,130,84,.35);border-bottom:1px solid rgba(165,130,84,.35);padding:40px 48px;margin-bottom:64px;background:rgba(10,15,8,.32)}.brand-row{display:flex;align-items:baseline;gap:22px;margin-bottom:22px}.brand-row:last-child{margin-bottom:0}.brand-char{font-family:var(--serif);font-size:34px;color:var(--gold);min-width:38px;text-align:center;font-weight:300}.brand-divider{width:1px;height:16px;background:rgba(165,130,84,.4);align-self:center}.brand-def{font-family:var(--serif);font-size:18px;color:var(--cream);letter-spacing:.24em;min-width:80px}.brand-en{font-family:var(--en);font-size:15px;color:rgba(197,162,111,.65);font-style:italic;letter-spacing:.04em}.closing-block{width:100%;max-width:640px;text-align:center;padding:36px 40px;background:rgba(10,15,8,.28);border-top:1px solid rgba(165,130,84,.2)}.closing-zh{font-family:var(--serif);font-size:16px;color:rgba(245,240,232,.78);line-height:2.2;letter-spacing:.18em;margin-bottom:16px}.closing-en{font-family:var(--en);font-size:14.5px;color:rgba(165,130,84,.65);font-style:italic;line-height:1.9}.scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px}.scroll-hint span{font-family:var(--en);font-size:10px;color:rgba(165,130,84,.45);letter-spacing:.35em}.scroll-hint-line{width:1px;height:36px;background:linear-gradient(180deg,rgba(165,130,84,.5),transparent)}.about-section{background:linear-gradient(180deg,rgba(245,240,232,0) 0%,rgba(245,240,232,.9) 12%,rgba(245,240,232,.92) 100%);padding:88px 0 80px;position:relative;color:var(--ink)}.about-section-title{text-align:center;font-family:var(--en);font-size:12px;color:rgba(165,130,84,.72);letter-spacing:.45em;margin-bottom:34px}.about-grid{max-width:1080px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.about-item{background:rgba(255,252,247,.72);border:1px solid rgba(165,130,84,.18);padding:34px 30px;box-shadow:0 18px 50px rgba(60,42,20,.08)}.about-item-label{font-family:var(--en);font-size:11px;color:var(--gold);letter-spacing:.32em}.about-item h3{font-size:21px;color:#3d2e1e;margin:14px 0 18px;letter-spacing:.12em}.about-item p{font-size:15px;color:#3d2e1e;line-height:2;margin-bottom:14px}.about-quote{margin-top:20px;padding:18px 20px;border-left:2px solid rgba(165,130,84,.45);background:rgba(165,130,84,.08);font-family:var(--serif)}.contact-section{padding:80px 24px;text-align:center;position:relative;color:var(--cream);background:#0a0f08}.contact-section:before{content:'';position:absolute;inset:0;background:url('forest-path.jpg') center/cover no-repeat fixed;filter:saturate(.4) brightness(.45);z-index:0}.contact-inner{position:relative;z-index:1;max-width:520px;margin:0 auto}.contact-inner h2{font-size:22px;color:var(--cream);letter-spacing:.24em}.contact-sub{font-family:var(--en);font-size:11.5px;color:var(--gold);letter-spacing:.38em;display:block;margin:8px 0 28px}.contact-rule{width:32px;height:1px;background:rgba(165,130,84,.35);margin:0 auto 28px}.contact-note{font-size:15.5px;color:rgba(245,240,232,.78);line-height:2;margin-bottom:36px}.tg-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}.tg-btn{display:inline-block;padding:12px 32px;border:1px solid rgba(165,130,84,.55);color:var(--gold);font-size:14px;letter-spacing:.14em}footer{background:rgba(6,9,5,.95);border-top:1px solid rgba(165,130,84,.1);padding:36px 0 28px}.footer-inner{display:flex;flex-direction:column;align-items:center;gap:14px}.footer-logo{font-family:var(--serif);font-size:13px;color:rgba(165,130,84,.5);letter-spacing:.32em}.footer-links{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}.footer-links a{color:rgba(245,240,232,.38);display:flex;transition:.2s}.footer-links a:hover{color:var(--gold);transform:translateY(-2px)}.footer-links svg{display:block}.footer-copy{font-size:11px;color:rgba(245,240,232,.2);letter-spacing:.12em}#email-toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:rgba(165,130,84,.96);color:#1a1208;padding:11px 28px;border-radius:999px;font-size:14px;display:none;z-index:9999}@media(max-width:768px){.nav-inner{height:56px;padding:0 12px;justify-content:flex-start;overflow:visible}.nav-links{width:100%;min-width:0;gap:6px;flex-wrap:nowrap;justify-content:space-between}.nav-links>li{flex:0 0 auto}.nav-links>li>a,.nav-links>li>span{font-size:12px}.dropdown{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);margin-top:0;max-width:calc(100vw - 24px);background:rgba(14,20,12,.98)}.nav-links>li:hover .dropdown{display:none}.nav-links>li.open .dropdown{display:block}.nav-links>li:nth-last-child(-n+2) .dropdown{left:auto;right:0;transform:none}.hero-content{padding:96px 22px 78px}.hero-poem{font-size:16px;padding:22px 24px}.brand-block{padding:28px 24px}.brand-row{gap:12px}.about-grid{grid-template-columns:1fr}.contact-section{padding:64px 20px}}
-
-.dropdown .nav-group-label{padding:10px 18px 5px;border-top:1px solid rgba(165,130,84,.16);pointer-events:none}.dropdown .nav-group-label:first-child{padding-top:8px;border-top:0}.dropdown .nav-group-label span{display:block;color:rgba(165,130,84,.82);font-family:"Noto Sans TC",sans-serif;font-size:10px;letter-spacing:.16em;white-space:nowrap}.dropdown .nav-group-label+li a{padding-top:7px}
-.reader-reading[hidden]{display:none!important}
-.reader-reading{padding-bottom:28px}
-.reader-reading+.featured-reading{padding-top:56px}
-.reader-reason{color:#8B683F!important}
-.reader-note{margin:22px 0 0;color:rgba(245,240,232,.62);font-size:13px;line-height:1.8}
-.reader-note button{margin-left:10px;padding:0;border:0;border-bottom:1px solid rgba(245,240,232,.45);background:none;color:rgba(245,240,232,.82);font:inherit;cursor:pointer}
-</style>
-<style id="footer-brand-logo-style">
-.footer-brand-mark{display:block;width:128px;max-width:34vw;height:auto;margin:0 auto 2px;opacity:.64;filter:saturate(.72) brightness(.78)}
-@media(max-width:560px){.footer-brand-mark{width:112px;max-width:38vw}}
-</style>
-
-<style id="design-dna-v1">
-:root{
-  --ci-deep-brown:#594F47;
-  --ci-light-brown:#A58254;
-  --ci-olive:#606330;
-  --ci-paper:#EEE7DA;
-  --ci-sage:#DEE1CD;
-  --space-1:8px;
-  --space-2:16px;
-  --space-3:24px;
-  --space-4:48px;
-  --space-5:80px;
-  --ease-calm:cubic-bezier(.22,.61,.36,1)
-}
-body{font-size:16px}
-nav{transition:background .35s var(--ease-calm),border-color .35s var(--ease-calm)}
-nav.is-scrolled{background:rgba(7,17,6,.94);border-color:rgba(165,130,84,.28)}
-.hero-bg{transform:scale(1.035);transition:transform 8s ease-out}
-.motion-ready .hero-bg{transform:scale(1)}
-.hero-content{max-width:920px}
-.hero-eyebrow{margin-bottom:28px}
-.hero-logo{width:210px}
-.hero-poem{background:rgba(7,17,6,.48);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
-.brand-block,.closing-block{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-.hero-actions{display:flex;justify-content:center;gap:12px;margin-top:28px}
-.hero-primary{
-  display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 25px;
-  border:1px solid rgba(197,162,111,.64);background:rgba(165,130,84,.18);
-  color:#F5F0E8;font-family:var(--serif);font-size:15px;letter-spacing:.16em;
-  transition:transform .22s var(--ease-calm),background .22s,border-color .22s
-}
-.hero-primary:hover,.hero-primary:focus-visible{transform:translateY(-2px);background:rgba(165,130,84,.3);border-color:#C5A26F;outline:none}
-.about-section{padding:96px 0 92px}
-.about-grid{gap:24px}
-.about-item{
-  position:relative;overflow:hidden;padding:38px 32px;
-  transition:transform .35s var(--ease-calm),box-shadow .35s,border-color .35s
-}
-.about-item:before{
-  content:"";position:absolute;top:0;left:0;width:100%;height:3px;
-  background:linear-gradient(90deg,var(--ci-light-brown),rgba(96,99,48,.7))
-}
-.about-item:hover{transform:translateY(-5px);border-color:rgba(165,130,84,.34);box-shadow:0 24px 58px rgba(60,42,20,.12)}
-.about-photo{margin:-38px -32px 26px;aspect-ratio:4/3;overflow:hidden;background:#d9cdb8}
-.about-photo img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.86) sepia(.08) contrast(1.04) brightness(.96);transition:transform .8s var(--ease-calm,ease)}
-.about-item:hover .about-photo img{transform:scale(1.03)}
-.home-photos,.home-build{padding:84px 24px 20px;background:#0C140A;color:#F5F0E8}
-.home-build{padding:64px 24px 92px}
-.home-photos-inner{max-width:1120px;margin:0 auto}
-.home-photos h2,.home-build h2{font-size:29px;font-weight:500;letter-spacing:.18em;margin-bottom:28px}
-.home-photos figure,.home-build figure{margin:0;overflow:hidden;border-radius:2px;background:#16200f}
-.home-photos img,.home-build img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.86) sepia(.08) contrast(1.04) brightness(.96)}
-.home-photos-grid figure,.home-build-grid figure{position:relative;min-width:0;flex:0 0 calc((100% - 36px)/4);max-width:271px;aspect-ratio:4/3}
-.home-photos-grid img,.home-build-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.home-photos-grid,.home-build-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-.home-build-note{margin:-10px 0 24px;font-size:14px;line-height:1.9;letter-spacing:.06em;color:rgba(245,240,232,.68)}
-.home-build img{filter:saturate(.82) sepia(.1) contrast(1.06) brightness(.92)}
-.home-build-grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 11px;font-size:13px;letter-spacing:.12em;color:#F5F0E8;background:linear-gradient(transparent,rgba(8,12,6,.78))}
-@media(max-width:960px){.home-photos-grid figure,.home-build-grid figure{flex-basis:calc((100% - 24px)/3)}}
-@media(max-width:600px){.home-photos-grid figure,.home-build-grid figure{flex-basis:calc((100% - 12px)/2)}}
-@media(max-width:760px){.about-photo{margin:-38px -32px 22px}
-.home-photos,.home-build{padding-left:18px;padding-right:18px}.home-photos{padding-top:64px}
-.home-photos h2,.home-build h2{font-size:24px}}
-.featured-reading{padding:92px 24px 100px;background:#0C140A;color:#F5F0E8}
-.featured-inner{max-width:1120px;margin:0 auto}
-.section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:30px}
-.section-kicker{display:block;margin-bottom:8px;color:#B89564;font-family:var(--en);font-size:12px;letter-spacing:.4em}
-.section-heading h2{font-size:29px;font-weight:500;letter-spacing:.18em}
-.section-heading>a{padding-bottom:4px;border-bottom:1px solid rgba(197,162,111,.42);color:#CDAE80;font-size:13px;letter-spacing:.1em}
-.featured-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.featured-card{
-  display:flex;min-height:500px;overflow:hidden;flex-direction:column;background:#E9E0D4;color:#3B312A;
-  border:1px solid rgba(165,130,84,.4);box-shadow:0 14px 32px rgba(0,0,0,.18);
-  transition:transform .35s var(--ease-calm),box-shadow .35s
-}
-.featured-card:nth-child(even){background:#DEE1CD}
-.featured-card:hover,.featured-card:focus-visible{transform:translateY(-5px);box-shadow:0 22px 44px rgba(0,0,0,.26);outline:none}
-.featured-card img{display:block;width:100%;height:230px;min-width:0;aspect-ratio:auto;object-fit:cover;object-position:center}
-.featured-copy{display:flex;min-height:270px;flex:1;flex-direction:column;padding:24px 24px 22px}
-.featured-copy small{color:#765A39;font-size:11px;font-weight:500;letter-spacing:.13em}
-.featured-copy h3{
-  display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;
-  margin:12px 0 10px;color:#493724;font-size:20px;font-weight:700;line-height:1.55;letter-spacing:.045em
-}
-.featured-copy p{
-  display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;
-  margin:0;color:#493F36;font-family:var(--serif);font-size:14px;font-weight:500;line-height:1.8
-}
-.featured-copy span{margin-top:auto;padding-top:18px;color:#765A39;font-size:12px;letter-spacing:.08em}
-.contact-section{padding:92px 24px}
-.tg-btn{min-height:46px;transition:background .22s,transform .22s,color .22s}
-.tg-btn:hover,.tg-btn:focus-visible{background:rgba(165,130,84,.16);color:#F5F0E8;transform:translateY(-2px);outline:none}
-.motion-ready [data-reveal]{opacity:0;transform:translateY(22px)}
-.motion-ready [data-reveal].is-visible{opacity:1;transform:none;transition:opacity .75s var(--ease-calm),transform .75s var(--ease-calm)}
-.motion-ready [data-reveal-delay="1"].is-visible{transition-delay:.08s}
-.motion-ready [data-reveal-delay="2"].is-visible{transition-delay:.16s}
-.motion-ready .hero-content>*{opacity:0;transform:translateY(14px)}
-.motion-ready .hero-content.is-visible>*{opacity:1;transform:none;transition:opacity .75s var(--ease-calm),transform .75s var(--ease-calm)}
-.motion-ready .hero-content.is-visible>*:nth-child(2){transition-delay:.12s}
-.motion-ready .hero-content.is-visible>*:nth-child(3){transition-delay:.2s}
-.motion-ready .hero-content.is-visible>*:nth-child(4){transition-delay:.28s}
-.motion-ready .hero-content.is-visible>*:nth-child(5){transition-delay:.38s}
-.motion-ready .hero-content.is-visible>*:nth-child(6){transition-delay:.48s}
-@media(max-width:900px){.featured-grid{grid-template-columns:1fr}.featured-card{min-height:0}.featured-card img{height:280px}.featured-copy{min-height:240px}}
-@media(max-width:768px){
-  .hero{min-height:auto}
-  .hero-content{padding-top:106px}
-  .hero-poem-wrap{margin-bottom:46px}
-  .hero-poem{width:100%;font-size:17px;line-height:2.35;letter-spacing:.2em}
-  .brand-block{margin-bottom:44px}
-  .brand-row{align-items:flex-start;flex-wrap:wrap}
-  .brand-en{width:100%;padding-left:52px}
-  .about-section{padding:72px 0}
-  .featured-reading{padding:68px 16px 76px}
-  .section-heading{align-items:flex-start;flex-direction:column;margin-bottom:22px}
-  .section-heading h2{font-size:25px}
-  .featured-card{min-height:224px;flex-direction:row}
-  .featured-card img{width:118px;min-width:118px;height:auto;align-self:stretch}
-  .featured-copy{padding:17px 16px}
-  .featured-copy h3{font-size:18px}
-  .featured-copy p{font-size:13px}
-}
-@media(max-width:420px){
-  .hero-logo{width:178px}
-  .hero-content{padding-left:16px;padding-right:16px}
-  .hero-poem{padding:20px 18px;font-size:16px}
-  .brand-block{padding:25px 18px}
-  .closing-block{padding:30px 20px}
-  .featured-card img{width:106px;min-width:106px}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition-duration:.01ms!important}
-  .motion-ready [data-reveal],.motion-ready .hero-content>*{opacity:1!important;transform:none!important}
-}
-</style>
-
-<style id="home-sacred-motion-v1">
-/* 正式首頁動態層：保留既有架構與內容，不含進站光門 */
-#ly-motion-canvas{
-  position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;
-  mix-blend-mode:screen;opacity:.72
-}
-.ly-scroll-light{
-  position:fixed;z-index:120;left:0;top:0;width:100%;height:2px;
-  transform-origin:left;transform:scaleX(0);
-  background:linear-gradient(90deg,#6f713c,#e5c47a,#fff3bd);
-  box-shadow:0 0 16px rgba(231,200,124,.9);pointer-events:none
-}
-.ly-aura{
-  position:fixed;z-index:1;pointer-events:none;border-radius:50%;
-  filter:blur(70px);opacity:.17
-}
-.ly-aura.a{
-  width:420px;height:420px;left:-170px;top:18%;background:#8c914c;
-  animation:lyFloat 13s ease-in-out infinite
-}
-.ly-aura.b{
-  width:360px;height:360px;right:-120px;top:55%;background:#a57f43;
-  animation:lyFloat 16s -5s ease-in-out infinite
-}
-body::after{
-  content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(circle at var(--cx,50%) var(--cy,40%),rgba(227,197,119,.11),transparent 19%);
-  transition:background .12s
-}
-nav{transition:background .45s,box-shadow .45s,transform .45s}
-nav.ly-scrolled{
-  background:rgba(7,13,7,.94);
-  box-shadow:0 12px 36px rgba(0,0,0,.53),0 1px 0 rgba(200,167,96,.2)
-}
-.hero{isolation:isolate;--ly-shift:0px}
-.hero::after{
-  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:linear-gradient(105deg,transparent 25%,rgba(237,211,140,.14) 48%,transparent 70%);
-  transform:translateX(-110%);animation:lyHeroBeam 9s 1.2s ease-in-out infinite
-}
-.hero-bg{
-  translate:0 var(--ly-shift);will-change:transform,translate;
-  animation:lyHeroBreath 14s ease-in-out infinite alternate
-}
-.hero-content::before{
-  content:"";position:absolute;z-index:0;left:50%;top:128px;width:270px;height:270px;
-  transform:translateX(-50%);border:1px solid rgba(216,189,114,.44);
-  outline:1px dashed rgba(216,189,114,.27);outline-offset:18px;border-radius:50%;
-  box-shadow:0 0 34px rgba(215,184,103,.23),inset 0 0 30px rgba(215,184,103,.13);
-  pointer-events:none;
-  animation:lyHaloOrbit 30s linear infinite,lyHaloPulse 6s ease-in-out infinite
-}
-.hero-content>*{position:relative;z-index:1}
-.hero-logo{animation:lyLogoGlow 5.5s ease-in-out infinite}
-section{position:relative}
-.about-section::after,.featured-reading::after,.contact-section::after{
-  content:"";position:absolute;z-index:4;left:50%;top:0;width:0;height:1px;
-  transform:translateX(-50%);
-  background:linear-gradient(90deg,transparent,#c9a761,transparent);
-  box-shadow:0 0 14px rgba(201,167,97,.9);
-  transition:width 1.4s cubic-bezier(.18,.8,.22,1);pointer-events:none
-}
-.about-section.ly-section-awake::after,
-.featured-reading.ly-section-awake::after,
-.contact-section.ly-section-awake::after{width:min(720px,72vw)}
-[data-reveal]{
-  transition-duration:1.15s!important;
-  transition-timing-function:cubic-bezier(.18,.8,.22,1)!important
-}
-.featured-card img{
-  transition:transform 1.1s cubic-bezier(.18,.8,.22,1),filter .8s ease
-}
-.featured-card:hover img,.featured-card:focus-visible img{
-  transform:scale(1.045);filter:saturate(1.08) brightness(1.05)
-}
-.article-card,.featured-card,.card{
-  transform-style:preserve-3d;will-change:transform;
-  transition:transform .24s ease,box-shadow .5s ease!important
-}
-.article-card:hover,.featured-card:hover,.card:hover{
-  box-shadow:0 24px 70px rgba(0,0,0,.4),0 0 0 1px rgba(215,181,103,.18)!important
-}
-@keyframes lyFloat{
-  50%{transform:translate(70px,-55px) scale(1.16)}
-}
-@keyframes lyHeroBeam{
-  0%,35%{transform:translateX(-110%)}
-  70%,100%{transform:translateX(120%)}
-}
-@keyframes lyHeroBreath{
-  from{transform:scale(1.045)}
-  to{transform:scale(1.125) translateY(-1.5%)}
-}
-@keyframes lyHaloOrbit{
-  to{transform:translateX(-50%) rotate(360deg)}
-}
-@keyframes lyHaloPulse{
-  50%{
-    opacity:.78;
-    box-shadow:0 0 68px rgba(225,193,111,.48),inset 0 0 44px rgba(225,193,111,.22)
-  }
-}
-@keyframes lyLogoGlow{
-  0%,100%{filter:drop-shadow(0 4px 24px rgba(0,0,0,.6)) brightness(1.1)}
-  50%{filter:drop-shadow(0 0 26px rgba(225,193,111,.46)) brightness(1.16)}
-}
-@media(max-width:760px){
-  #ly-motion-canvas{opacity:.58}
-  .ly-aura{opacity:.11}
-  .hero-content::before{top:124px;width:246px;height:246px;outline-offset:14px}
-}
-@media(max-width:420px){
-  .hero-content::before{top:130px;width:218px;height:218px;outline-offset:11px}
-}
-@media(prefers-reduced-motion:reduce){
-  #ly-motion-canvas,.ly-aura,.hero-content::before{display:none}
-  .hero-bg,.hero-logo{animation:none!important}
-  .hero::after{display:none}
-  .article-card,.featured-card,.card{transform:none!important}
-}
-</style>
 <script src="/analytics-config.js"></script>
 <script src="/analytics.js" defer></script>
 <script type="module" src="/shorts/home.js"></script>
-  <style id="home-course-entry-style">
-.home-course-entry{position:relative;overflow:hidden;padding:88px 24px;background:linear-gradient(135deg,#0d1710 0%,#172218 58%,#221d14 100%);border-top:1px solid rgba(165,130,84,.2);border-bottom:1px solid rgba(165,130,84,.18);color:#f5f0e8}
-.home-course-entry::before{content:"";position:absolute;inset:-25%;background:radial-gradient(circle at 76% 45%,rgba(165,130,84,.18),transparent 27%),radial-gradient(circle at 18% 72%,rgba(86,105,72,.18),transparent 30%);pointer-events:none}
-.home-course-entry-inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);gap:72px;align-items:center;max-width:1080px;margin:0 auto}
-.home-course-entry-kicker{display:block;margin-bottom:14px;color:#c8aa7b;font-family:var(--en);font-size:12px;letter-spacing:.28em;text-transform:uppercase}
-.home-course-entry h2{margin:0;color:#f5f0e8;font-family:var(--serif);font-size:clamp(34px,4.7vw,54px);font-weight:400;line-height:1.48;letter-spacing:.065em}
-.home-course-entry-copy>p{max-width:680px;margin:20px 0 27px;color:rgba(245,240,232,.7);font-size:15.5px;line-height:2}
-.home-course-entry-cta{display:inline-flex;align-items:center;gap:13px;padding:12px 0;color:#d5b67f;font-size:13px;letter-spacing:.13em;border-bottom:1px solid rgba(200,170,123,.5);transition:gap .22s,color .22s}
-.home-course-entry-cta:hover{gap:19px;color:#f0d6a6}
-.home-course-entry-principle{padding:35px 38px;border:1px solid rgba(200,170,123,.3);background:rgba(7,13,8,.48);box-shadow:0 22px 60px rgba(0,0,0,.22)}
-.home-course-entry-principle span{display:block;color:rgba(245,240,232,.52);font-size:12px;letter-spacing:.13em}
-.home-course-entry-principle strong{display:block;margin:13px 0 18px;color:#e3c690;font-family:var(--serif);font-size:clamp(22px,2.8vw,31px);font-weight:400;line-height:1.7;letter-spacing:.055em}
-.home-course-entry-principle p{margin:0;padding-top:17px;border-top:1px solid rgba(200,170,123,.2);color:rgba(245,240,232,.68);font-size:14px;line-height:1.9}
-@media(max-width:760px){.home-course-entry{padding:66px 20px}.home-course-entry-inner{grid-template-columns:1fr;gap:35px}.home-course-entry-principle{padding:29px 25px}.home-course-entry h2{font-size:34px}}
-</style>
   <link rel="stylesheet" href="/site-navigation.css?v=20261004-nav-1">
 <link rel="stylesheet" href="/site-footer.css?v=6152ecf0">
-<style id="home-refine-202611">
-/* 首頁精修（僅視覺）：降低特效感、收斂英文標籤、強化紙質與層次 */
-:root{--night:#080d07;--paper:#efe8da;--paper2:#e6dcc9;--gold-hi:#d7b985;--line:rgba(165,130,84,.34)}
-/* 1. 拿掉泛用發光特效 */
-#ly-motion-canvas,.ly-aura,.hero-content::before,.hero::after,body::after{display:none!important}
-/* 山形標誌：淡淡地鋪在詩句後方，文字浮在其上；僅做一次淡入，之後靜止（不佔效能） */
-.hero-poem-wrap{position:relative}
-.hero-mountain{position:absolute;left:50%;top:50%;z-index:-1;width:clamp(360px,44vw,600px);max-width:none;margin:0;translate:-50% -52%;pointer-events:none;user-select:none;
-  filter:sepia(.45) saturate(.95) brightness(2.2);opacity:.4;
-  -webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 35%,transparent 78%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 35%,transparent 78%);
-  animation:lyMountainIn 3.2s var(--ease-calm) .4s both,lyTwinkle 8s ease-in-out 3.6s infinite}
-@keyframes lyMountainIn{from{opacity:0}to{opacity:.4}}
-@keyframes lyTwinkle{0%,100%{opacity:.36}18%{opacity:.52}34%{opacity:.4}52%{opacity:.56}70%{opacity:.38}86%{opacity:.48}}
-/* 山後方的淡金光暈：只動 opacity（合成層動畫，不耗效能） */
-.hero-poem-wrap:before{content:"";position:absolute;left:50%;top:50%;z-index:-2;width:clamp(460px,58vw,800px);aspect-ratio:1.5;translate:-50% -52%;pointer-events:none;
-  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(233,203,129,.34),rgba(233,203,129,.1) 45%,transparent 72%);
-  opacity:.6;animation:lyGlow 6s ease-in-out infinite;will-change:opacity}
-@keyframes lyGlow{0%,100%{opacity:.4}50%{opacity:.85}}
-/* 全頁霧氣：兩層大面積柔光，以 transform 緩慢飄移（無 filter／blend，不使用畫布） */
-.ly-mist{position:fixed;top:-10%;bottom:-10%;left:-30%;right:-30%;z-index:90;pointer-events:none;will-change:transform,opacity;backface-visibility:hidden}
-.ly-mist.a{background:radial-gradient(ellipse 22% 20% at 22% 68%,rgba(206,221,201,.22),transparent 72%),radial-gradient(ellipse 26% 22% at 62% 38%,rgba(206,221,201,.15),transparent 72%),radial-gradient(ellipse 24% 18% at 48% 92%,rgba(218,228,208,.2),transparent 72%);opacity:.8;animation:lyMistA 70s ease-in-out infinite alternate}
-.ly-mist.b{background:radial-gradient(ellipse 24% 18% at 78% 74%,rgba(206,221,201,.2),transparent 72%),radial-gradient(ellipse 22% 24% at 34% 30%,rgba(214,226,206,.14),transparent 72%),radial-gradient(ellipse 28% 16% at 14% 46%,rgba(206,221,201,.16),transparent 72%);opacity:.7;animation:lyMistB 95s ease-in-out infinite alternate}
-@keyframes lyMistA{0%{transform:translate3d(-7%,0,0);opacity:.6}50%{opacity:.9}100%{transform:translate3d(7%,-3%,0);opacity:.7}}
-@keyframes lyMistB{0%{transform:translate3d(6%,-2%,0);opacity:.5}50%{opacity:.8}100%{transform:translate3d(-8%,2%,0);opacity:.6}}
-@media(max-width:768px){.ly-mist.b{display:none}}
-@media(prefers-reduced-motion:reduce){.ly-mist{animation:none}.hero-poem-wrap:before{animation:none}}
-@media(max-width:768px){.hero-mountain{width:min(86vw,420px)}}
-@media(prefers-reduced-motion:reduce){.hero-mountain{animation:none;opacity:.42}}
-.ly-scroll-light{height:1px;box-shadow:none;background:linear-gradient(90deg,transparent,#c9a761)}
-.seal-decor{display:none}
-/* 2. 首屏：詩句直接浮在畫面上，不加方框 */
-.hero-overlay{background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(8,13,7,.05),rgba(8,13,7,.5) 100%),linear-gradient(180deg,rgba(8,13,7,.35),rgba(8,13,7,.08) 35%,rgba(8,13,7,.55) 80%,var(--night) 100%)}
-.hero-poem-wrap{justify-content:center}
-.hero-poem{text-align:center;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-left:0;padding:0 0 0 .28em;max-width:none;text-shadow:0 2px 24px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}
-/* 3. 靈元院三義：三欄並排、對齊 */
-.brand-block{display:grid;grid-template-columns:repeat(3,1fr);max-width:880px;padding:0;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.brand-row{flex-direction:column;align-items:center;gap:8px;margin:0;padding:30px 18px 26px;border:1px solid rgba(165,130,84,.24);margin-left:-1px;background:rgba(8,13,7,.38)}
-.brand-row:first-child{margin-left:0}
-.brand-char{font-size:48px;line-height:1.1;min-width:0}
-.brand-divider{width:22px;height:1px;align-self:center}
-.brand-def{min-width:0;padding-left:.24em}
-.brand-en{display:block;text-align:center;font-size:13.5px;line-height:1.5;max-width:210px}
-.closing-block{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0}
-/* 4. 黑白交界：清楚的細金線，不用灰霧漸層 */
-.about-section{background:radial-gradient(ellipse 80% 50% at 50% 0,rgba(165,130,84,.12),transparent 70%),linear-gradient(180deg,var(--paper),var(--paper2));border-top:1px solid rgba(197,162,111,.5);padding:104px 0 96px}
-.about-section:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.32;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-.about-grid{position:relative;counter-reset:ab}
-.about-item{counter-increment:ab;border-radius:2px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 18px 40px -24px rgba(60,40,15,.4);background:rgba(252,249,243,.78)}
-.about-item:before{height:2px;width:44px;background:var(--ci-light-brown);left:32px;transition:width .6s var(--ease-calm)}
-.about-photo{margin:-38px -32px 26px}
-.about-item h3{position:relative}
-.about-item h3:after{content:counter(ab,cjk-ideographic);position:absolute;right:0;top:-6px;font-size:34px;font-weight:300;color:rgba(165,130,84,.2)}
-.about-item:hover{transform:none;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 26px 50px -24px rgba(60,40,15,.5)}
-.about-item:hover:before{width:calc(100% - 64px)}
-/* 5. 營建現場：一大多小的非對稱排版 */
-.home-build-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:10px;justify-content:stretch}
-.home-build-grid figure{flex:none;max-width:none;aspect-ratio:auto;border-radius:0}
-.home-build-grid figure:nth-child(1){grid-column:span 2;grid-row:span 2}
-.home-build-grid figure:nth-child(6){grid-column:span 2}
-.home-build-grid img{transition:transform 1.1s var(--ease-calm)}
-.home-build-grid figure:hover img{transform:scale(1.04)}
-.home-photos figure,.home-build figure{border-radius:0}
-/* 6. 其餘英文裝飾標籤 */
-.section-kicker{display:none}
-.section-heading{align-items:center}
-.home-course-entry-principle>span{letter-spacing:.2em}
-/* 7. 聯繫按鈕與頁尾 */
-.contact-section:before{filter:saturate(.35) brightness(.38)}
-.tg-btn{border-radius:999px;border-color:rgba(215,185,133,.5);color:var(--gold-hi)}
-.tg-btn:hover,.tg-btn:focus-visible{background:linear-gradient(135deg,#A58254,#C5A26F);color:#1a1208;border-color:transparent;transform:translateY(-2px)}
-.hero-primary{border-radius:999px}
-@media(max-width:900px){.home-build-grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:170px}.home-build-grid figure:nth-child(1){grid-column:span 2;grid-row:span 2}.home-build-grid figure:nth-child(6){grid-column:auto}}
-@media(max-width:768px){.brand-block{grid-template-columns:1fr;max-width:360px}.brand-row{flex-direction:row;justify-content:flex-start;gap:18px;padding:18px 22px;margin-left:0;margin-top:-1px}.brand-row:first-child{margin-top:0}.brand-char{font-size:36px}.brand-divider,.brand-en{display:none}.about-section{padding:80px 0 72px}.hero-poem{padding:0}}
-/* 效能：關閉背景動態（粒子畫布與光團已移除；背景圖不再縮放／視差／固定） */
-.hero-bg{animation:none!important;translate:none!important;transform:none!important;transition:none!important;will-change:auto}
-.contact-section:before{background-attachment:scroll!important}
-.about-section:before{mix-blend-mode:normal;opacity:.18}
-</style>
-<style id="home-forest-flow">
-/* 一鏡到底：整頁共用同一張固定的森林背景，區塊改為透明，卡片改為深色半透明＋細金線 */
-.ly-forest{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(8,13,7,.58),rgba(8,13,7,.66)),url('/forest-path.jpg') center/cover no-repeat;transform:translateZ(0)}
-body{background:#080d07}
-.hero-bg{display:none}
-.hero-overlay{background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(8,13,7,0),rgba(8,13,7,.38) 100%),linear-gradient(180deg,rgba(8,13,7,.18),rgba(8,13,7,0) 40%,rgba(8,13,7,.2))}
-/* 區塊：透明底，只以極淡的明暗變化區分節奏 */
-.about-section{background:linear-gradient(180deg,rgba(8,13,7,.12),rgba(8,13,7,.3));border-top:1px solid rgba(197,162,111,.28);color:var(--cream)}
-.about-section:before{display:none}
-.home-photos{background:rgba(8,13,7,.34)}
-.home-build{background:rgba(8,13,7,.22)}
-.home-course-entry{background:rgba(8,13,7,.42);border-top-color:rgba(165,130,84,.24);border-bottom-color:rgba(165,130,84,.2)}
-.home-course-entry:before{display:none}
-.featured-reading{background:rgba(8,13,7,.26)}
-.contact-section{background:rgba(8,13,7,.46)}
-.contact-section:before{display:none}
-/* 關於：深色半透明卡 */
-.about-item{background:rgba(8,13,7,.56);border:1px solid rgba(197,162,111,.3);box-shadow:0 18px 40px -22px rgba(0,0,0,.7);color:var(--cream)}
-.about-item:hover{box-shadow:0 26px 50px -22px rgba(0,0,0,.8);border-color:rgba(215,185,133,.5)}
-.about-item h3{color:#f0e3c8}
-.about-item h3:after{color:rgba(215,185,133,.26)}
-.about-item p{color:rgba(245,240,232,.86)}
-.about-quote{background:linear-gradient(90deg,rgba(165,130,84,.16),transparent);border-left-color:rgba(215,185,133,.7)}
-.about-quote p{color:rgba(245,240,232,.9)}
-.about-photo{background:#16200f}
-/* 文選卡：保留圖片，文字區改深色半透明 */
-.featured-card,.featured-card:nth-child(even){background:rgba(8,13,7,.58);color:var(--cream);border:1px solid rgba(197,162,111,.3);box-shadow:0 14px 32px rgba(0,0,0,.35)}
-.featured-card:hover,.featured-card:focus-visible{border-color:rgba(215,185,133,.55)}
-.featured-copy small{color:#cdae80}
-.featured-copy h3{color:#f0e3c8}
-.featured-copy p{color:rgba(245,240,232,.78)}
-.featured-copy span{color:#cdae80}
-/* 照片與營建區：標題與說明文字加一點陰影，確保在森林上清楚 */
-.home-photos h2,.home-build h2,.featured-reading h2,.section-heading h2{text-shadow:0 2px 18px rgba(0,0,0,.7)}
-.home-build-note{color:rgba(245,240,232,.82)}
-@media(max-width:768px){.ly-forest{background-position:60% center}}
-</style>
+<link rel="stylesheet" href="/site-atmosphere.css?v=20261226-1">
+<link rel="stylesheet" href="/home-atmosphere.css?v=20261226-1">
 </head>
 <body>
-<div class="ly-forest" aria-hidden="true"></div>
-<div class="ly-mist a" aria-hidden="true"></div><div class="ly-mist b" aria-hidden="true"></div>
 
-<div class="ly-scroll-light" aria-hidden="true"></div>
+
+
+
 <nav class="global-site-nav" aria-label="主要導覽" data-navigation-version="20260828-ia-3">
   <div class="global-nav-inner">
     <ul class="global-nav-links">
@@ -497,52 +96,22 @@ body{background:#080d07}
     </ul>
   </div>
 </nav>
-<header class="hero"><div class="hero-bg"></div><div class="hero-overlay"></div><svg class="seal-decor top-right" viewBox="0 0 100 100" fill="none"><rect x="8" y="8" width="84" height="84" rx="4" stroke="#A58254" stroke-width="2"/><rect x="14" y="14" width="72" height="72" rx="2" stroke="#A58254" stroke-width="1"/><text x="50" y="58" text-anchor="middle" font-family="serif" font-size="28" fill="#A58254" letter-spacing="2">虛空</text></svg><div class="hero-content"><h1 class="hero-eyebrow">LING · YUAN · YUAN</h1><div class="hero-rule"></div><div class="hero-poem-wrap"><img src="assets/logo-mountain.png" alt="" aria-hidden="true" class="hero-mountain"><div class="hero-poem">穿過五欲六塵的層層煙迷<br>俯首越過靜謐陰翳<br>靜聽內在神性靈喚<br>照鑑明台真理</div></div><div class="brand-block"><div class="brand-row"><span class="brand-char">靈</span><span class="brand-divider"></span><span class="brand-def">元靈本源</span><span class="brand-en">Spirituality we inherit from the Source</span></div><div class="brand-row"><span class="brand-char">元</span><span class="brand-divider"></span><span class="brand-def">自性本始</span><span class="brand-en">Oneness, who we are from the Beginning</span></div><div class="brand-row"><span class="brand-char">院</span><span class="brand-divider"></span><span class="brand-def">謐靜空間</span><span class="brand-en">Temple where we enjoy the Silence</span></div></div><div class="closing-block"><p class="closing-zh">空無、幽玄、靜穆，<br>一隅大隱隱於市，人神相會之靈山秘境。</p><p class="closing-en">With spacious emptiness, delicate subtleness and silent respectfulness,<br>it is a spiritual mountain, a secret space where man and divinity meet,<br>quietly hidden in a busy city.</p></div><div class="hero-actions"><a class="hero-primary" href="articles.html">進入文選</a></div></div><div class="scroll-hint"><span>SCROLL</span><div class="scroll-hint-line"></div></div></header>
-<section class="about-section"><div class="about-grid"><div class="about-item"><figure class="about-photo"><img src="assets/photos/07-blessing.webp" alt="法師於法儀中為信眾加持衣物" width="800" height="1200" loading="lazy" decoding="async" style="object-position:50% 38%"></figure><h3>靈元院緣起與法脈</h3><p>奉靈山派創始神無極瑤池金母慈示，於台中設立專屬靈修之會靈聖地。</p><p>以喚醒元神靈性為靈修根本，提供自修者一個心靈棲居靜修之所。</p><p>靈元院規制與儀軌，依循靈山派無極法精神與無極瑤池金母降示之教導，向世人分享靈山派獨樹一幟的元神修煉奧秘、信仰神學與空間美學。</p></div><div class="about-item"><figure class="about-photo"><img src="assets/photos/03-hall-banners.webp" alt="靈元院道場內的垂幔與靜修空間" width="1200" height="863" loading="lazy" decoding="async"></figure><h3>靜心修持的靈性空間美學</h3><p>本院舉凡道場題名、布置擺設、靈性美學以及空間規劃，均依無極瑤池金母親降指示，及空間氣場流動而設計。</p><p>形成一處隱匿於都市叢林中，寧靜且適於靈修人親近無極瑤池金母、靈山法靜修的環境。</p><div class="about-quote"><p>空無、幽玄、靜穆，<br>一隅大隱隱於市，人神相會之靈山秘境。</p></div></div><div class="about-item"><figure class="about-photo"><img src="assets/photos/05-buddha-class.webp" alt="木雕佛首與後方靜坐的學員" width="800" height="600" loading="lazy" decoding="async"></figure><h3>元神修煉之道</h3><p>靈元院的修法儀軌，以喚醒每一位靈修人的元神為目的，讓靈修者在心靈棲居之處，感受到無極瑤池金母的恩典。</p><p>在眾仙佛菩薩的指導之下，每一位龍鳳兒都能暫時遠離塵囂紛擾，找回內在的寧靜，喚醒沈睡的元神，回歸靈性本源。</p></div></div></section>
-<section class="home-photos" aria-labelledby="home-photos-title">
-  <div class="home-photos-inner">
-    
-    <h2 id="home-photos-title">道場日常一隅</h2>
-    <div class="home-photos-grid">
-      <figure><img src="assets/photos/14-daily-water-plant.webp" alt="窗前懸掛的玻璃水生植物瓶" width="1600" height="1066" loading="lazy" decoding="async" style="object-position:65% 50%"></figure>
-      <figure><img src="assets/photos/15-daily-bamboo-blinds.webp" alt="暖光透過竹簾映照室內盆景" width="1600" height="1066" loading="lazy" decoding="async"></figure>
-      <figure><img src="assets/photos/04-zhongdao.webp" alt="木框內的「中道」書法" width="1130" height="1040" loading="lazy" decoding="async"></figure>
-      <figure><img src="assets/photos/17-daily-bodhi-art.webp" alt="道場窗前的金色菩提葉畫作" width="1600" height="1066" loading="lazy" decoding="async"></figure>
-    </div>
-  </div>
-</section>
-<section class="home-build" aria-labelledby="home-build-title">
-  <div class="home-photos-inner">
-    
-    <h2 id="home-build-title">營建現場</h2>
-    <p class="home-build-note">新道場建設資金籌措中，工程依資金到位的進度逐步進行。以下為現場紀錄，不代表完成時間或開放日期。</p>
-    <div class="home-build-grid">
-      <figure class="g1"><img src="assets/photos/09-site-crane.webp" alt="模板與吊裝工程" width="1200" height="754" loading="lazy" decoding="async"><figcaption>模板與吊裝工程</figcaption></figure>
-      <figure class="g1"><img src="assets/photos/11-site-beams.webp" alt="木構屋架施作" width="1200" height="900" loading="lazy" decoding="async"><figcaption>木構屋架施作</figcaption></figure>
-      <figure class="g1"><img src="assets/photos/12-tree-row.webp" alt="園區植栽" width="900" height="1200" loading="lazy" decoding="async"><figcaption>園區植栽</figcaption></figure>
-      <figure class="g2"><img src="assets/photos/10-site-wall.webp" alt="清水模外牆" width="1200" height="901" loading="lazy" decoding="async"><figcaption>清水模外牆</figcaption></figure>
-      <figure class="g2"><img src="assets/photos/18-site-rebar.webp" alt="基礎鋼筋綁紮施工現場" width="1200" height="900" loading="lazy" decoding="async"><figcaption>基礎鋼筋綁紮</figcaption></figure>
-      <figure class="g2"><img src="assets/photos/19-site-floor-tiles.webp" alt="室內地坪磁磚鋪設現場" width="1200" height="900" loading="lazy" decoding="async"><figcaption>室內地坪磁磚鋪設</figcaption></figure>
-      <figure><img src="assets/photos/20-site-foundation-piping.webp" alt="基礎開挖後的管線與排水設施配置現場" width="800" height="600" loading="lazy" decoding="async"><figcaption>基礎管線配置</figcaption></figure>
-      <figure><img src="assets/photos/21-site-material-delivery.webp" alt="施工現場堆放的黃色包裝建材" width="800" height="600" loading="lazy" decoding="async"><figcaption>工程建材進場</figcaption></figure>
-    </div>
-  </div>
-</section>
-<section class="home-course-entry" aria-labelledby="home-course-title">
-  <div class="home-course-entry-inner" data-reveal>
-    <div class="home-course-entry-copy">
-      
-      <h2 id="home-course-title">跟靈乩前輩學靈修的<br>兩堂必修課</h2>
-      <p>三十年靈修經驗與十六本著作所反覆面對的疑問，整理成兩堂建立辨識與判斷的課：不再追著每一個現象跑，而是看懂問題從哪裡長出來。</p>
-      <a class="home-course-entry-cta" href="/courses/lingji-practice.html">查看完整課程介紹 <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="home-course-entry-principle">
-      <span>COURSE PRINCIPLE</span>
-      <strong>不是處理一株又一株雜草，<br>而是回到源頭，建立判斷力。</strong>
-      <p>上完兩堂課，面對元神、天命、靈動、法門與老師等問題，你能先辨識脈絡，再決定自己該怎麼走。</p>
-    </div>
-  </div>
-</section>
+<main id="top">
+<div class="walk"><div class="stage">
+<div class="wood"></div><div class="dusk"></div><div class="lamp"></div><div class="fog"></div><div class="foot"></div>
+<div class="name"><img class="mt" src="/assets/atmosphere/mountain.png" alt=""><h1 aria-label="靈元院"><img src="/assets/atmosphere/c0.png" alt=""><img src="/assets/atmosphere/c1.png" alt=""><img src="/assets/atmosphere/c2.png" alt=""></h1><p>空無、幽玄、靜穆</p></div>
+<div class="poem"><p><span>穿過五欲六塵的層層煙迷</span><span>俯首越過靜謐陰翳</span><span>靜聽內在神性靈喚</span><span>照鑑明台真理</span></p></div>
+</div></div>
+<section class="mean" aria-label="靈元院三義"><div><img src="/assets/atmosphere/c0.png" alt="靈"><p>元靈本源</p></div><div><img src="/assets/atmosphere/c1.png" alt="元"><p>自性本始</p></div><div><img src="/assets/atmosphere/c2.png" alt="院"><p>謐靜空間</p></div></section>
+<div class="hall">
+<section class="sc"><img src="/assets/atmosphere/blinds.webp" alt="暖光透過竹簾映照室內盆景" style="object-position:60% 50%"><div><h2>靈元院<span class="nb">緣起與法脈</span></h2><p>奉靈山派創始神無極瑤池金母慈示，於台中設立專屬靈修之會靈聖地。</p><p>以喚醒元神靈性為靈修根本，提供自修者一個心靈棲居靜修之所。</p><p>靈元院規制與儀軌，依循靈山派無極法精神與無極瑤池金母降示之教導，向世人分享靈山派獨樹一幟的元神修煉奧秘、信仰神學與空間美學。</p></div></section>
+<section class="sc l"><img src="/assets/atmosphere/hall.webp" alt="靈元院道場內的垂幔與靜修空間" style="object-position:48% 50%"><div><h2><span class="nb">靜心修持的</span><span class="nb">靈性空間美學</span></h2><p>本院舉凡道場題名、布置擺設、靈性美學以及空間規劃，均依無極瑤池金母親降指示，及空間氣場流動而設計。</p><p>形成一處隱匿於都市叢林中，寧靜且適於靈修人親近無極瑤池金母、靈山法靜修的環境。</p></div></section>
+<section class="sc"><img src="/assets/atmosphere/buddha.webp" alt="木雕佛首與後方靜坐的學員" style="object-position:12% 50%"><div><h2>元神修煉之道</h2><p>靈元院的修法儀軌，以喚醒每一位靈修人的元神為目的，讓靈修者在心靈棲居之處，感受到無極瑤池金母的恩典。</p><p>在眾仙佛菩薩的指導之下，每一位龍鳳兒都能暫時遠離塵囂紛擾，找回內在的寧靜，喚醒沈睡的元神，回歸靈性本源。</p></div></section>
+<section class="day"><h2>道場日常一隅</h2><img loading="lazy" src="/assets/atmosphere/bell.webp" alt="法儀中手持法鈴"><img loading="lazy" src="/assets/atmosphere/bodhi.webp" alt="道場窗前的金色菩提葉畫作"><img loading="lazy" src="/assets/atmosphere/zhong.webp" alt="木框內的「中道」書法"><img loading="lazy" src="/assets/atmosphere/plant.webp" alt="窗前懸掛的玻璃水生植物瓶" style="object-position:76% 50%"></section>
+</div>
+<section class="build"><h2>營建現場</h2><p>新道場建設資金籌措中，工程依資金到位的進度逐步進行。以下為現場紀錄，不代表完成時間或開放日期。</p>
+<div class="trio"><figure><img loading="lazy" src="/assets/atmosphere/beams.webp" alt="木構屋架施作"><figcaption>木構屋架施作</figcaption></figure><figure><img loading="lazy" src="/assets/atmosphere/wall.webp" alt="清水模外牆"><figcaption>清水模外牆</figcaption></figure><figure><img loading="lazy" src="/assets/atmosphere/trees.webp" alt="園區植栽"><figcaption>園區植栽</figcaption></figure></div></section>
+<section class="class"><h2><span class="nb">跟靈乩前輩</span><span class="nb">學靈修的</span><br><span class="nb">兩堂必修課</span></h2><div><p>上完兩堂課，面對元神、天命、靈動、法門與老師等問題，你能先辨識脈絡，再決定自己該怎麼走。</p><a class="go" href="/courses/lingji-practice.html">查看完整課程介紹</a></div></section>
 <section class="featured-reading reader-reading" id="reader-reading" aria-labelledby="reader-title" hidden>
   <div class="featured-inner">
     <div class="section-heading">
@@ -574,7 +143,10 @@ body{background:#080d07}
     </div>
   </div>
 </section>
-<section class="contact-section"><div class="contact-inner"><h2>目前閉院期間</h2><div class="contact-rule"></div><p class="contact-note">暫不對外開放參訪。<br>如有事務、法務或修行相關諮詢，敬請透過 Telegram 聯繫。</p><div class="tg-links"><a href="https://t.me/lyyuan_channel" target="_blank" class="tg-btn">Telegram 官方頻道</a><a href="https://t.me/lyyuan" target="_blank" class="tg-btn">Telegram 聯絡帳號</a></div></div></section>
+<section class="rest"><h2>目前閉院期間</h2><p>暫不對外開放參訪。<br>如有事務、法務或修行相關諮詢，<span class="nb">敬請透過 Telegram 聯繫。</span></p>
+<a class="go" target="_blank" rel="noopener noreferrer" href="https://t.me/lyyuan_channel">Telegram 官方頻道</a><a class="go" target="_blank" rel="noopener noreferrer" href="https://t.me/lyyuan">Telegram 聯絡帳號</a>
+</section>
+</main>
 <footer id="site-canonical-footer">
   <div class="site-footer-container">
     <div class="site-footer-inner">
@@ -668,176 +240,15 @@ const renderLatestArticles = (articles) => {
   }
 })();
 </script>
-<script id="design-motion-v1">
-(() => {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const nav = document.querySelector("nav");
-  const updateNav = () => nav?.classList.toggle("is-scrolled", window.scrollY > 18);
-  updateNav();
-  window.addEventListener("scroll", updateNav, { passive: true });
-  if (reduced) return;
-  document.documentElement.classList.add("motion-ready");
-  requestAnimationFrame(() => document.querySelector(".hero-content")?.classList.add("is-visible"));
-  const nodes = [...document.querySelectorAll("[data-reveal]")];
-  if (!("IntersectionObserver" in window)) {
-    nodes.forEach((node) => node.classList.add("is-visible"));
-    return;
-  }
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: .12, rootMargin: "0px 0px -40px" });
-  nodes.forEach((node) => observer.observe(node));
-})();
-</script><script type="module" src="/site-auth-nav.js?v=20261115-zodiac-status-2"></script>
-<script id="home-sacred-motion-script-v1">
-(() => {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canvas = document.getElementById("ly-motion-canvas");
-  const progress = document.querySelector(".ly-scroll-light");
-  const nav = document.querySelector("nav");
-  const hero = document.querySelector(".hero");
-  const sections = [...document.querySelectorAll(".about-section,.featured-reading,.contact-section")];
-
-  const awaken = (section) => {
-    if (!section || section.classList.contains("ly-section-awake")) return;
-    section.classList.add("ly-section-awake");
-    if (reduced || typeof section.animate !== "function") return;
-    let targets = [];
-    if (section.matches(".about-section")) {
-      targets = [...section.querySelectorAll(".about-section-title,.about-item")];
-    } else if (section.matches(".contact-section")) {
-      targets = [...section.querySelectorAll(".contact-inner")];
-    }
-    targets.forEach((target, index) => {
-      target.animate(
-        [
-          { opacity: 0, transform: "translateY(30px)" },
-          { opacity: 1, transform: "translateY(0)" }
-        ],
-        {
-          duration: 900,
-          delay: index * 110,
-          easing: "cubic-bezier(.18,.8,.22,1)",
-          fill: "both"
-        }
-      );
-    });
-  };
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        awaken(entry.target);
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: .12, rootMargin: "0px 0px -10% 0px" });
-    sections.forEach((section) => observer.observe(section));
-  } else {
-    sections.forEach(awaken);
-  }
-
-  const updateScroll = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = max > 0 ? window.scrollY / max : 0;
-    if (progress) progress.style.transform = "scaleX(" + ratio + ")";
-    if (nav) nav.classList.toggle("ly-scrolled", window.scrollY > 50);
-    if (hero && window.scrollY < window.innerHeight) {
-      hero.style.setProperty("--ly-shift", Math.min(window.scrollY * .08, 68) + "px");
-    }
-  };
-
-  window.addEventListener("scroll", updateScroll, { passive: true });
-  updateScroll();
-
-  if (reduced || !canvas) {
-    sections.forEach(awaken);
-    return;
-  }
-
-  const context = canvas.getContext("2d");
-  if (!context) return;
-
-  let particles = [];
-  let dpr = 1;
-
-  const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(window.innerWidth * dpr);
-    canvas.height = Math.round(window.innerHeight * dpr);
-    canvas.style.width = window.innerWidth + "px";
-    canvas.style.height = window.innerHeight + "px";
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(110, Math.max(42, Math.round(window.innerWidth / 10)));
-    particles = Array.from({ length: count }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      radius: Math.random() * 1.8 + .35,
-      speed: Math.random() * .28 + .08,
-      alpha: Math.random() * .48 + .08,
-      phase: Math.random() * Math.PI * 2
-    }));
-  };
-
-  const draw = () => {
-    context.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    context.globalCompositeOperation = "lighter";
-    particles.forEach((particle) => {
-      particle.y -= particle.speed;
-      particle.x += Math.sin(particle.phase += .006) * .08;
-      if (particle.y < -8) {
-        particle.y = window.innerHeight + 8;
-        particle.x = Math.random() * window.innerWidth;
-      }
-      context.beginPath();
-      context.fillStyle = "rgba(219,184,105," + particle.alpha + ")";
-      context.shadowBlur = 10;
-      context.shadowColor = "#d6b46c";
-      context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-      context.fill();
-    });
-    window.requestAnimationFrame(draw);
-  };
-
-  window.addEventListener("mousemove", (event) => {
-    document.body.style.setProperty("--cx", event.clientX + "px");
-    document.body.style.setProperty("--cy", event.clientY + "px");
-  }, { passive: true });
-
-  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    let activeCard = null;
-    document.addEventListener("pointermove", (event) => {
-      const card = event.target.closest(".article-card,.featured-card,.card");
-      if (!card) {
-        if (activeCard) activeCard.style.transform = "";
-        activeCard = null;
-        return;
-      }
-      if (activeCard && activeCard !== card) activeCard.style.transform = "";
-      activeCard = card;
-      const rect = card.getBoundingClientRect();
-      const rotateX = -(event.clientY - rect.top - rect.height / 2) / rect.height * 4;
-      const rotateY = (event.clientX - rect.left - rect.width / 2) / rect.width * 5;
-      card.style.transform =
-        "perspective(900px) rotateX(" + rotateX + "deg) rotateY(" + rotateY + "deg) translateY(-4px)";
-    }, { passive: true });
-    document.addEventListener("pointerout", (event) => {
-      const card = event.target.closest(".article-card,.featured-card,.card");
-      if (!card || card.contains(event.relatedTarget)) return;
-      card.style.transform = "";
-      if (activeCard === card) activeCard = null;
-    });
-  }
-
-  window.addEventListener("resize", resize, { passive: true });
-  resize();
-  draw();
-})();
-</script>
+<script type="module" src="/site-auth-nav.js?v=20261115-zodiac-status-2"></script>
+<script id="home-walk">{
+const walk=document.querySelector('.walk'),stage=document.querySelector('.stage');
+const still=matchMedia('(prefers-reduced-motion:reduce)');let busy=false;
+const draw=()=>{busy=false;const run=walk.offsetHeight-innerHeight;
+ stage.style.setProperty('--p',still.matches?0:Math.min(1,Math.max(0,scrollY/run)).toFixed(4));};
+addEventListener('scroll',()=>{if(!busy){busy=true;requestAnimationFrame(draw)}},{passive:true});
+addEventListener('resize',draw);draw();
+}</script>
 
   <script src="/site-navigation.js?v=20260828-ia-3" defer></script>
 </body>

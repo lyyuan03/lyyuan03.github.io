@@ -1,0 +1,221 @@
+/* 全站氣氛樣式：各頁 <head> 最後載入，只含樣式，不影響登入、付款、權限與文章載入。
+   頁面類型寫在 <html data-ly="…">：home ritual service member account course reading article books zodiac media misc
+   色彩：夜 #070c08、暖 #22150b、紙 #f3ecdf、字 #f1e9da、金 #d6b074 */
+:root{--ly-night:#070c08;--ly-warm:#22150b;--ly-paper:#f3ecdf;--ly-ink:#f1e9da;--ly-gold:#d6b074;--ly-line:rgba(214,176,116,.28);--ly-serif:"Noto Serif TC","Songti TC",serif}
+
+/* ── 導覽列與登入列併成一列 ── */
+html[data-ly] .global-site-nav{background:rgba(7,12,8,.93)!important;border-bottom-color:rgba(214,176,116,.14)!important;box-shadow:none!important}
+html[data-ly][data-ly] body .global-site-nav :is(.global-nav-link,.global-nav-trigger){font-family:var(--ly-serif)!important;font-size:14.5px!important;color:rgba(241,233,218,.86)!important}
+html[data-ly][data-ly] body .global-site-nav :is(.global-nav-link[aria-current=page],.global-nav-trigger.is-active,.global-nav-link:hover,.global-nav-trigger:hover){color:var(--ly-gold)!important}
+html[data-ly] .global-nav-dropdown a{font-size:14px!important;color:rgba(241,233,218,.84)!important}
+@media(min-width:769px){
+  html[data-ly]{--site-auth-height:0px!important}
+  html[data-ly] body.site-auth-enabled{--site-auth-height:0px;padding-top:0!important}
+  html[data-ly] body.site-auth-enabled #site-auth-bar{top:0!important;left:auto!important;right:0!important;width:auto!important;height:56px!important;padding:0 24px!important;background:none!important;border:0!important;box-shadow:none!important;z-index:1201!important}
+  html[data-ly] .global-nav-inner{background:url(/assets/atmosphere/mountain.png) 0 50%/38px auto no-repeat}
+  html[data-ly][data-ly] body #site-auth-bar .site-auth-button{border:0!important;background:none!important;padding:6px 0!important;font-family:var(--ly-serif)!important;font-size:14.5px!important;color:var(--ly-gold)!important}
+}
+@media(min-width:769px) and (max-width:1080px){html[data-ly] .global-nav-inner{justify-content:flex-start!important;padding-left:66px!important;background-position:20px 50%!important}html[data-ly] .global-nav-links{gap:clamp(10px,1.7vw,20px)!important}}
+@media(max-width:768px){
+  html[data-ly]{--site-auth-height:40px!important}
+  html[data-ly] body.site-auth-enabled{--site-auth-height:40px}
+  html[data-ly] .global-site-nav,html[data-ly] .global-nav-inner{width:100%!important;max-width:100vw!important}
+  html[data-ly] .global-nav-inner{padding:0 12px!important}
+  html[data-ly] .global-nav-links{gap:0!important}
+  html[data-ly][data-ly] body .global-site-nav :is(.global-nav-link,.global-nav-trigger){font-size:clamp(11.5px,3.4vw,13.5px)!important;letter-spacing:0!important}
+  html[data-ly] body.site-auth-enabled #site-auth-bar{height:40px!important;max-width:100vw!important;padding:0 12px!important;justify-content:flex-end!important;background:rgba(7,12,8,.93)!important;border-bottom:1px solid rgba(214,176,116,.14)!important;box-shadow:none!important}
+  html[data-ly] body.site-auth-enabled #site-auth-bar .site-auth-actions{width:auto!important;max-width:100%!important;margin-left:auto}
+  html[data-ly] body.site-auth-enabled #site-auth-bar .site-auth-button{width:auto!important;height:40px!important;padding:0 4px!important;border:0!important;background:none!important;font-family:var(--ly-serif)!important;font-size:14px!important;color:var(--ly-gold)!important}
+}
+
+/* ── 共同語氣：標題、按鈕、頁尾 ── */
+html[data-ly] body{overflow-x:clip}
+html[data-ly] :is(h1,h2,h3){font-family:var(--ly-serif);text-wrap:pretty}
+html[data-ly] #site-canonical-footer{background:var(--ly-night);border-top:0;padding-top:64px}
+html[data-ly] #site-canonical-footer .site-footer-links a{color:rgba(241,233,218,.66)}
+html[data-ly] #site-canonical-footer .site-footer-copy{color:rgba(241,233,218,.55);font-size:13px}
+/* 主要按鈕：一個金色，不用反光與膠囊 */
+html[data-ly] :is(.announcement-btn:not(.disabled),.event-reg-btn:not(.event-reg-btn--ghost),.cta-btn-gold,.status-badge.open,.hero-cta,.btn-primary,.btn.gold,.rdh-btn-primary,.pill.gold,.btn--gold,.contact-actions .primary,.deck-actions .primary){background:#c99f62!important;color:#1a1007!important;border:1px solid #c99f62!important;border-radius:1px!important;box-shadow:none!important;text-shadow:none!important;min-height:44px}
+html[data-ly] :is(.announcement-btn:not(.disabled),.event-reg-btn:not(.event-reg-btn--ghost),.cta-btn-gold,.status-badge.open,.hero-cta,.btn-primary,.btn.gold,.rdh-btn-primary,.pill.gold,.btn--gold):hover{background:#dbb680!important}
+html[data-ly] .status-badge.open:before,html[data-ly] .status-badge.open:after{display:none!important}
+
+/* ── 法會、點燈、信眾服務：由林間走進暖光 ── */
+html:is([data-ly=ritual],[data-ly=service]) body{background-color:var(--ly-warm)!important;background-attachment:scroll!important;background-repeat:no-repeat!important;
+  background-image:linear-gradient(180deg,rgba(7,12,8,.5) 0,rgba(9,12,7,.5) 40vh,#120e08 96vh,var(--ly-warm) 170vh,var(--ly-warm) calc(100% - 90vh),var(--ly-night) 100%),radial-gradient(60vw 44vh at 50% 58vh,rgba(214,158,84,.42),transparent 72%),url(/assets/atmosphere/forest.webp)!important;
+  background-position:0 0,0 0,50% 0!important;background-size:100% 100%,100% 100%,max(100vw,74vh) auto!important}
+html[data-ly=ritual] .page-header{background:none!important;min-height:56vh;display:flex;flex-direction:column;justify-content:center}
+html[data-ly=ritual] .page-header h1{font-weight:400;font-size:clamp(34px,6vw,64px);letter-spacing:.2em;text-indent:.2em;line-height:1.5}
+html[data-ly=ritual] .page-header :is(.subtitle){color:#e3d6bf!important;font-size:17px!important}
+html[data-ly=ritual] :is(.page-header .plabel,.heading-en,.contact-sub,.contact-box .sub,.section-label,.kamon-divider){display:none!important}
+html[data-ly=ritual] .decree-box{background:none!important;border:0!important;padding:0 6px!important}
+html[data-ly=ritual] .decree-box p{color:#efe4cf;font-family:var(--ly-serif);font-size:17.5px;line-height:2.15}
+html[data-ly=ritual] :is(.heading-dot,.decree-line){display:none!important}
+html[data-ly=ritual] :is(.announcement-item,.event-card,.monthly-card){background:rgba(12,8,4,.44)!important;border:0!important;border-top:1px solid var(--ly-line)!important;border-radius:0!important;box-shadow:none!important}
+html[data-ly=ritual] :is(.announcement-body,.event-body,.monthly-body) h3{color:#f4ead6!important;font-weight:500;border-bottom:0!important;padding-bottom:0!important}
+html[data-ly=ritual] :is(.event-body,.monthly-body,.announcement-body) p{color:#d9cdb8!important;font-size:16px}
+html[data-ly=ritual] :is(.announcement-meta,.monthly-dates,.event-stamp){color:var(--ly-gold)!important;font-size:14.5px}
+html[data-ly=ritual] .event-stamp{border:0!important;background:rgba(7,12,8,.7)}
+html[data-ly=ritual] :is(.event-thumb,.monthly-thumb,.announcement-thumb){filter:saturate(.78) brightness(.86)}
+html[data-ly=ritual] .event-reg-btn--ghost{color:var(--ly-gold)!important;border-color:var(--ly-line)!important;border-radius:1px}
+html[data-ly=ritual] .announcement-btn.disabled{color:#c9bda8!important;background:rgba(241,233,218,.1)!important;border-radius:1px}
+html[data-ly=ritual] .announcement-item.empty-state .announcement-empty{color:#e6dac4}
+html[data-ly=ritual] .section h2{font-weight:400;font-size:clamp(25px,3.4vw,36px);border-bottom:0;letter-spacing:.1em}
+html[data-ly=ritual] .section p{color:#e2d6c1;font-size:17px;line-height:2.05}
+html[data-ly=ritual] .lamp-card{background:none;border:0;border-top:1px solid var(--ly-line);border-radius:0;padding:30px 0 10px}
+html[data-ly=ritual] .lamp-card p{color:#ddd1bc}
+html[data-ly=ritual] .quote-block{background:none;border-left:0;padding:10px 0 10px 1.4em}
+html[data-ly=ritual] .quote-block p{color:#f0ddb6;font-family:var(--ly-serif)}
+html[data-ly=ritual] .status-note{color:#d3c7b2}
+html[data-ly=ritual] .contact-box{background:none!important;border:0!important}
+html[data-ly=ritual] .contact-note{color:#ddd1bc!important}
+html[data-ly] .tg-btn{border-color:var(--ly-line);color:var(--ly-gold)}
+html[data-ly=service] body{color:var(--ly-ink)!important}
+html[data-ly=service] .hero{background:none!important;min-height:70vh}
+html[data-ly=service] .hero:before,html[data-ly=service] .hero:after{display:none}
+html[data-ly=service] .hero h1{font-weight:400;letter-spacing:.14em}
+html[data-ly=service] :is(.services,.section,.paper,.paper-soft,.record-cases,.final-zone,.real-cases,.faith){background:none!important;border:0!important;color:var(--ly-ink)}
+html[data-ly=service] :is(h2,.final-card h2,.case-group-heading h3,.case-title,.prose strong,.case-detail strong){color:#f4ead6!important;font-weight:400}
+html[data-ly=service] :is(.heading p,.prose,.prose p,.side-note,.faith p,.real-cases-intro,.case-focus,.case-detail p,.case-source-note,.final-card p,.final-quote,.hero p){color:#ddd1bc!important}
+html[data-ly=service] :is(.kicker,.eyebrow,.case-group-heading span){display:none!important}
+html[data-ly=service] :is(.card,.ritual-step,.guidance-card,.case-item,.step,.final-card,.case-example,.hero-card){background:none!important;color:var(--ly-ink)!important;border:0!important;border-top:1px solid var(--ly-line)!important;border-radius:0!important;box-shadow:none!important;min-height:0!important;padding-left:0;padding-right:0}
+html[data-ly=service] :is(.card,.ritual-step,.guidance-card,.case-item,.step,.final-card):before,html[data-ly=service] :is(.card,.ritual-step,.guidance-card,.case-item,.step,.final-card):after{display:none!important}
+html[data-ly=service] :is(.card,.guidance-card,.case-item,.ritual-step,.step) :is(h3,b,strong){color:#f0ddb6!important;font-weight:500}
+html[data-ly=service] :is(.card li,.guidance-card p,.case-item p,.ritual-step span,.step span){color:#ddd1bc!important;font-size:16px;line-height:1.85}
+html[data-ly=service] .card-items{border-top:0;padding-top:4px}
+html[data-ly=service] .cards{gap:44px 56px}
+html[data-ly=service] .case-example summary{padding-left:0;padding-right:44px}
+html[data-ly=service] .case-example .case-detail{padding-left:0;padding-right:0;border:0}
+html[data-ly=service] .case-meta{color:var(--ly-gold)!important}
+html[data-ly=service] .case-example[open]{background:none!important}
+html[data-ly=service] .case-example summary:after{color:var(--ly-gold);border-color:var(--ly-line);background:none!important}
+html[data-ly=service] .name-chip{background:none!important;border:1px solid var(--ly-line)!important;color:#f0ddb6!important;border-radius:1px}
+html[data-ly=service] .side-note{border-left:0;padding-left:0}
+html[data-ly=service] .final-quote{background:none;border-left:0;padding-left:1.4em}
+html[data-ly=service] .person-card{border-radius:0;box-shadow:none}
+html[data-ly=service] :is(.contact,.cta){border-radius:1px;background:none;border:1px solid var(--ly-line);color:var(--ly-gold)}
+
+/* ── 文選列表：深色，封面壓暗，權限標籤改為文字 ── */
+html[data-ly=reading] body,html[data-ly=article] body{background:var(--ly-night)}
+html[data-ly=reading]:not(.is-article-detail) body{background:linear-gradient(180deg,rgba(7,12,8,.56) 0,var(--ly-night) 74vh),url(/assets/atmosphere/forest.webp) 50% 0/max(100vw,66vh) auto no-repeat var(--ly-night)}
+html[data-ly=reading] .hero{padding-top:clamp(70px,14vh,130px);padding-bottom:44px}
+html[data-ly=reading] .hero-kicker{display:none}
+html[data-ly=reading] .hero h1{font-weight:400;font-size:clamp(40px,7vw,72px);letter-spacing:.3em;text-indent:.3em;color:var(--ly-ink)}
+html[data-ly=reading] .hero p{color:#ddd1bc;font-size:17px}
+html[data-ly=reading] .filters{gap:4px 22px;margin-bottom:12px}
+html[data-ly=reading] .filters a{border:0;border-radius:0;padding:9px 2px;font-size:16px;font-family:var(--ly-serif);color:#cfc5b2;background:none!important;border-bottom:1px solid transparent}
+html[data-ly=reading] .filters a.active{color:var(--ly-gold);border-bottom-color:var(--ly-gold)}
+html[data-ly=reading] .filters a[href*="access=open"],html[data-ly=reading] .filters a[href*="access=paid"],html[data-ly=reading] .filters a[href*="access=event"]{font-size:0}
+html[data-ly=reading] .filters a[href*="access="]:after{font-size:16px}
+html[data-ly=reading] .filters a[href*="access=open"]:after{content:"免費"}
+html[data-ly=reading] .filters a[href*="access=paid"]:after{content:"贊助專屬"}
+html[data-ly=reading] .filters a[href*="access=event"]:after{content:"活動專屬"}
+html[data-ly=reading] .article-result-summary{margin-top:34px;font-size:14.5px}
+html[data-ly=reading] .article-grid{gap:56px 32px}
+html[data-ly=reading] .article-card{background:none;color:var(--ly-ink);border:0;overflow:visible}
+html[data-ly=reading] .article-card:hover{transform:none;box-shadow:none}
+html[data-ly=reading] .article-card-media{aspect-ratio:3/2;background:#111a12;filter:saturate(.62) brightness(.8);transition:filter .5s}
+html[data-ly=reading] .article-card:hover .article-card-media{filter:none}
+html[data-ly=reading] .article-card-content{padding:18px 0 0}
+html[data-ly=reading] .article-list-title{color:#f4ead6!important;font-weight:500;font-size:20px;line-height:1.65}
+html[data-ly=reading] .article-hook{color:#c9bfac!important;font-size:15.5px;line-height:1.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html[data-ly=reading] .article-topic-pill{border:0;background:none;padding:0;color:var(--ly-gold);font-size:14.5px;font-weight:400}
+html[data-ly=reading] .article-card .article-guide{display:none}
+html[data-ly=reading] .article-card .article-metrics{color:#aaa08d;font-size:13.5px}
+html[data-ly=reading] .article-metric.is-views>[aria-hidden]{display:none}
+html[data-ly=reading] :is(.article-cover-access,.article-cover-badges){top:0}
+html[data-ly=reading] .article-cover-access{left:0}
+html[data-ly=reading] .article-cover-badges{right:0}
+html[data-ly=reading] :is(.article-cover-access-badge,.article-cover-badge){border:0;border-radius:0;box-shadow:none;padding:6px 11px;font-weight:500;background:rgba(7,12,8,.86);color:#f0ddb6}
+html[data-ly=reading] .article-cover-access-badge:is(.is-free,.is-paid,.is-event){font-size:0}
+html[data-ly=reading] .article-cover-access-badge:is(.is-free,.is-paid,.is-event):after{font-size:13.5px;letter-spacing:.06em}
+html[data-ly=reading] .article-cover-access-badge.is-free:after{content:"免費"}
+html[data-ly=reading] .article-cover-access-badge.is-paid:after{content:"贊助專屬"}
+html[data-ly=reading] .article-cover-access-badge.is-event:after{content:"活動專屬"}
+html[data-ly=reading] .article-load-more{border-color:var(--ly-line);color:var(--ly-gold);min-height:48px;font-size:16px}
+/* 文章內頁：以好讀為先 */
+html:is([data-ly=reading],[data-ly=article]) .article-view{background:var(--ly-paper);color:#2f271f;max-width:820px;padding-inline:clamp(20px,7vw,70px)}
+html:is([data-ly=reading],[data-ly=article]) .article-view>h2{color:#2f271f;font-weight:600}
+html:is([data-ly=reading],[data-ly=article]) .article-body{color:#2f271f}
+html:is([data-ly=reading],[data-ly=article]) .article-body h2{color:#4d3719;border-top:0;padding-top:0;margin-top:56px}
+html:is([data-ly=reading],[data-ly=article]) .article-body :is(figure img,p>img),html:is([data-ly=reading],[data-ly=article]) .article-cover{border:0}
+html:is([data-ly=reading],[data-ly=article]) :is(.article-view .article-back,.recommended-book-copy span,.next-reading-copy span){font-size:14.5px}
+@media(max-width:760px){html[data-ly=reading] .article-grid{gap:48px}html[data-ly=reading] main#article-root{padding-left:0;padding-right:0}html[data-ly=reading]:not(.is-article-detail) main#article-root{padding-left:20px;padding-right:20px}}
+
+/* ── 會員介紹：深色入場，紙色內頁，色塊收斂為兩種 ── */
+html[data-ly=member] .hero{min-height:88vh}
+html[data-ly=member] .hero:before{background-image:url(/assets/atmosphere/forest.webp);background-position:50% 60%}
+html[data-ly=member] .hero:after{background:radial-gradient(ellipse 50% 46% at 50% 56%,rgba(214,158,84,.34),transparent 72%),linear-gradient(180deg,rgba(7,12,8,.5),rgba(7,12,8,.5) 55%,#120e08)}
+html[data-ly=member] :is(.hero .eyebrow,.section-kicker,.visual-story-kicker,.philosophy-label,.benefit .number,.value-item small,.rights-core small){display:none!important}
+html[data-ly=member] .hero h1{font-weight:400}
+html[data-ly=member] .hero-promise span{border:0;background:none;font-size:16px;font-family:var(--ly-serif)}
+html[data-ly=member] main{background:var(--ly-paper)}
+html[data-ly=member] .intro{background:none;border-left:0;box-shadow:none;padding-inline:0;font-size:18px}
+html[data-ly=member] :is(.value-strip,.visual-story){border:0;box-shadow:none}
+html[data-ly=member] .value-item{background:none!important;color:#2f271f!important;border-top:1px solid #a5825488;padding-left:0}
+html[data-ly=member] .visual-story-copy,html[data-ly=member] .visual-story.olive .visual-story-copy{background:#22150b}
+html[data-ly=member] .visual-story-image{filter:saturate(.78)}
+html[data-ly=member] :is(.benefit,.flow-node,.rights-branch,.rights-core,.level-card){background:none!important;color:#2f271f!important;border:0!important;border-top:1px solid #a5825488!important;border-radius:0!important;box-shadow:none!important;min-height:0!important;transform:none!important;filter:none!important}
+html[data-ly=member] :is(.benefit,.flow-node){padding:24px 12px 24px 0!important;text-align:left}
+html[data-ly=member] :is(.flow-node,.rights-branch,.rights-core,.level-card):before,html[data-ly=member] :is(.flow-node,.rights-branch,.rights-core,.level-card):after{display:none!important}
+html[data-ly=member] .rights-branches:before{display:none}
+html[data-ly=member] .rights-core{border-top:0!important;margin-bottom:12px}
+html[data-ly=member] :is(.benefit,.flow-node,.rights-branch,.level-card) h3{color:#4d3719!important;font-size:20px}
+html[data-ly=member] :is(.benefit,.flow-node,.rights-branch,.level-card) :is(p,li,span){color:#4a4037!important;opacity:1}
+html[data-ly=member] .level-card.lingji-level{background:#22150b!important;border:0!important;padding:34px 30px}
+html[data-ly=member] .level-card.lingji-level :is(h3,p,li,span,em,div){color:#f0e3c8!important}
+html[data-ly=member] .philosophy{background:#120e08!important;box-shadow:none}
+html[data-ly=member] .button{background:#4d3719;border-color:#4d3719;border-radius:1px;box-shadow:none}
+/* 會員中心：只統一底色、圓角與陰影 */
+html[data-ly=account] .card{border-radius:2px!important;box-shadow:none!important}
+
+/* ── 課程：入場與首頁同一片林，色塊改為紙與墨 ── */
+html[data-ly=course] :is(.hero,.rdh,.ls-hero):not(:has(.hero-art)){background:linear-gradient(90deg,rgba(7,12,8,.86),rgba(7,12,8,.34) 72%),radial-gradient(ellipse 34% 44% at 68% 58%,rgba(214,158,84,.5),transparent 72%),url(/assets/atmosphere/forest.webp) 50% 58%/cover!important}
+html[data-ly=course] :is(.hero-forest,.rdh-frame,.rdh-side,.ls-scene>:not(.ls-mist)){opacity:0!important}
+html[data-ly=course] :is(.hero,.rdh,.ls-hero) h1{font-weight:400!important;letter-spacing:.08em}
+html[data-ly=course] :is(.eyebrow,.rdh-eyebrow,.ls-core,.fact-index,.section-label,.path-step b,.stage-card small,.deck-tag:empty){letter-spacing:.08em}
+html[data-ly=course] :is(.eyebrow,.rdh-eyebrow){display:none!important}
+html[data-ly=course] :is(.section h2,.dialogue-section h2){font-weight:500}
+html[data-ly=course] :is(.gcard,.day-flow>li,.takeaway-grid>*,.stage-card,.testimonial-card,.cta-levels-grid>*,.lec-card,.opening-quote,.outcome-panel){border-radius:0!important;box-shadow:none!important}
+html[data-ly=course] .gcard{background:none!important;border:0!important;border-top:1px solid var(--ly-line)!important;padding-inline:0!important}
+html[data-ly=course] :is(.day-flow>li,.takeaway-grid>*){background:none!important;color:#39352f!important;border:0!important;border-top:1px solid #a5825488!important}
+html[data-ly=course] :is(.day-flow>li,.takeaway-grid>*):before,html[data-ly=course] :is(.day-flow>li,.takeaway-grid>*):after{display:none!important}
+html[data-ly=course] :is(.day-flow>li,.takeaway-grid>*) *{color:inherit!important;text-shadow:none!important}
+html[data-ly=course] .takeaway{background:none!important;box-shadow:none!important;border:0!important;padding-inline:0!important}
+html[data-ly=course] .gcard .mark{display:none}
+html[data-ly=course] .stage-card{background:none;border:0;border-top:1px solid #a5825488}
+html[data-ly=course] .stage-card:before,html[data-ly=course] .root-answer:before{display:none}
+html[data-ly=course] .path-step{--step-color:#6b4c25!important}
+html[data-ly=course] .path-steps:before{background:#a5825488!important}
+html[data-ly=course] .principle.compact-principle{background:linear-gradient(120deg,#0b120c,#22150b)!important}
+
+/* ── 著作：書封當主角 ── */
+html[data-ly=books] .hero{background:linear-gradient(180deg,rgba(7,12,8,.5),rgba(7,12,8,.5) 60%,#0b0f0a),radial-gradient(ellipse 50% 44% at 50% 60%,rgba(214,158,84,.4),transparent 72%),url(/assets/atmosphere/forest.webp) 50% 58%/cover!important;min-height:64vh;display:grid;align-items:center}
+html[data-ly=books] .hero h1{font-weight:400;color:var(--ly-ink)}
+html[data-ly=books] .sec{background:var(--ly-paper)!important}
+html[data-ly=books] #grid>*{border-radius:0!important;box-shadow:none!important;background:none!important;border:0!important;border-top:1px solid #a5825488!important}
+
+/* ── 影音、短影音 ── */
+html[data-ly=media] body{background:var(--ly-night)}
+html[data-ly=media] :is(.sv-kicker,.talks-kicker,.talks-group-head .en,.home-shorts .sv-kicker){display:none}
+html[data-ly=media] .talks-hero{background:linear-gradient(90deg,rgba(7,12,8,.82),rgba(7,12,8,.3)),radial-gradient(ellipse 34% 44% at 66% 58%,rgba(214,158,84,.45),transparent 72%),url(/assets/atmosphere/forest.webp) 50% 58%/cover;border:0}
+html[data-ly=media] .talks-hero:before{display:none}
+html[data-ly=media] :is(.talk-media,.sv-cover,.sv-player){border:0!important;box-shadow:none!important}
+html[data-ly=media] .sv-page{padding-top:0;background:linear-gradient(180deg,rgba(7,12,8,.58) 0,var(--ly-night) 72vh),url(/assets/atmosphere/forest.webp) 50% 0/max(100vw,66vh) auto no-repeat var(--ly-night)}
+html[data-ly=media] .sv-page main>.sv-wrap:first-child,html[data-ly=media] .sv-page .sv-wrap:first-of-type{padding-top:150px}
+html[data-ly=media] #sv-video{padding-top:120px}
+html[data-ly=media] .sv-page h1{font-size:clamp(30px,5vw,50px);color:var(--ly-ink)}
+html[data-ly=media] .sv-page h2{color:var(--ly-ink)}
+html[data-ly=media] .sv-page .sv-section{padding-block:32px}
+html[data-ly=media] .sv-intro{font-size:17px;color:#ddd1bc}
+html[data-ly=media] .sv-meta{font-size:14px}
+
+/* ── 生肖流年：保留原有水墨畫面，只收斂圓角與陰影 ── */
+html[data-ly=zodiac] :is(.zp-main,.zp-lamp){border-radius:2px;box-shadow:none}
+@media(prefers-reduced-motion:reduce){html[data-ly] *{animation:none!important}}
+
+/* ── 補正 ── */
+html[data-ly] :is(.global-site-nav,.global-nav-inner,.global-nav-links,#site-auth-bar){box-sizing:border-box!important}
+html[data-ly=course] :is(.hero,.rdh,.ls-hero):not(:has(.hero-art)):before,html[data-ly=course] :is(.hero,.rdh,.ls-hero):not(:has(.hero-art)):after{display:none!important}
+html[data-ly=course] .hero-forest{display:none!important}
+html[data-ly=member] :is(.video-rule-chart,.video-rule-steps>*,.rights-branch div,.contact){background:none!important;border-radius:0!important;box-shadow:none!important}
+html[data-ly=member] .video-rule-chart{border:0!important;border-top:1px solid #a5825488!important}
