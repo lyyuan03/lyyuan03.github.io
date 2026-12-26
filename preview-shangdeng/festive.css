@@ -1,0 +1,262 @@
+/* 上燈祈福法儀・過年喜慶與宗教氛圍層（朱紅＋金）
+   疊在 style.css / yuandeng.css 之後載入。不改背景圖、不改表單結構與送出流程。
+   色彩：朱紅 #B5302A（深 #7C1D1A／亮 #D8483C）、金 #C9A063（亮 #F4D98E／深 #9C7330）、米白底。
+   動態只用 opacity / transform，並尊重 prefers-reduced-motion。 */
+
+body.signup-page{
+  --yd-red:#B5302A;--yd-red-hi:#D8483C;--yd-red-lo:#7C1D1A;
+  --yd-gold-hi:#F4D98E;--yd-gold:#C9A063;--yd-gold-lo:#9C7330;
+}
+
+/* ── 1. 禮謝燈：用真實拍攝的供燈照片做圓章；未選取＝同一張照片壓暗，勾選後＝原照亮起並有火光 ── */
+body.signup-page .lamp-icon{position:relative;width:54px;height:54px;overflow:visible}
+body.signup-page .lamp-icon svg{position:absolute;inset:0;opacity:0}
+body.signup-page .lamp-icon::before,
+body.signup-page .lamp-icon::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:50%;
+  background:url("photos/lamp-medal.webp") center / cover no-repeat;
+}
+body.signup-page .lamp-icon::before{
+  filter:saturate(.95) brightness(.9);   /* 保持彩色照片（不再轉黑白），僅略暗以區分未選取 */
+  box-shadow:0 0 0 2px #b9a577,0 0 0 4px #f6efdf,0 5px 10px #5c442055;
+}
+body.signup-page .lamp-icon::after{
+  opacity:0;transform:scale(.9);
+  box-shadow:0 0 0 2px #e6c373,0 0 0 4px #fff5da,0 0 16px 5px #ffb04a99,0 6px 12px #7c1d1a55;
+  transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1);
+}
+body.signup-page .lamp.selected .lamp-icon::after,
+body.signup-page .yd-option.on .lamp-icon::after{
+  opacity:1;transform:scale(1);
+  animation:ydFlame 3.6s ease-in-out .6s infinite;
+}
+@keyframes ydFlame{0%,100%{opacity:1}45%{opacity:.86}70%{opacity:.96}}
+
+/* 與 newyear-fx 並存：它也會對 .lamp-icon::before 畫光暈（預設 opacity:0），這裡明確蓋回，並隱藏它的小燈籠圖示 */
+html.fx-on body.signup-page .lamp-icon::before{inset:0;border-radius:50%;opacity:1;background-repeat:no-repeat;background-position:center;background-size:cover}
+html.fx-on body.signup-page .lamp.selected .lamp-icon::before,
+html.fx-on body.signup-page .yd-option.on .lamp-icon::before{opacity:0}
+html.fx-on body.signup-page .sponsor-card .lamp-icon::before{border-radius:0;box-shadow:none;background-size:contain;filter:none}
+html.fx-on body.signup-page .sponsor-card.selected .lamp-icon::before{opacity:1}
+html.fx-on body.signup-page .fx-lantern-ico{display:none}
+
+/* 選中的燈卡：暖金底、左側朱紅條、柔和金光 */
+body.signup-page .lamp.selected{
+  background:linear-gradient(165deg,#fff5da 0%,#f8e0a6 58%,#f1cd84 100%);
+  border-color:#b5302a99;
+  box-shadow:inset 4px 0 0 var(--yd-red),inset 0 0 0 1px #e2bd6a66,0 0 28px #f0b44a45,var(--shadow-mid);
+}
+body.signup-page input[type=checkbox],
+body.signup-page input[type=radio]{accent-color:var(--yd-red)}
+
+/* ── 2. 贊助項目：蓮花／寶珠／回紋基石，選取時浮起並發光 ── */
+body.signup-page .sponsor-card .lamp-icon::before{background-image:url("festive/yuandeng-flame-mark.svg")}
+body.signup-page .sponsor-card[data-yd-icon="landscape"] .lamp-icon::before{background-image:url("festive/yuandeng-sponsor-landscape.svg")}
+body.signup-page .sponsor-card[data-yd-icon="ritual"] .lamp-icon::before{background-image:url("festive/yuandeng-sponsor-ritual.svg")}
+body.signup-page .sponsor-card[data-yd-icon="hardware"] .lamp-icon::before{background-image:url("festive/yuandeng-sponsor-hardware.svg")}
+body.signup-page .sponsor-card .lamp-icon{width:46px;height:46px}
+body.signup-page .sponsor-card .lamp-icon::after{display:none}
+body.signup-page .sponsor-card .lamp-icon::before{transition:transform .35s ease,filter .35s ease}
+body.signup-page .sponsor-card.selected .lamp-icon::before{opacity:1;transform:translateY(-2px) scale(1.08);filter:drop-shadow(0 3px 7px #b5302a66)}
+
+/* ── 3. 區塊卡片：極淡回紋底紋＋四角金線角花 ── */
+body.signup-page .panel{
+  background-image:url("festive/yuandeng-tile-soft.svg"),linear-gradient(180deg,#fffcf6 0%,#faf4e8 100%);
+  background-size:80px 80px,auto;
+}
+body.signup-page .panel::after{
+  content:"";position:absolute;inset:4px;pointer-events:none;z-index:2;
+  background:
+    url("festive/yuandeng-corner-tl.svg") left top / 28px 28px no-repeat,
+    url("festive/yuandeng-corner-tr.svg") right top / 28px 28px no-repeat,
+    url("festive/yuandeng-corner-bl.svg") left bottom / 28px 28px no-repeat,
+    url("festive/yuandeng-corner-br.svg") right bottom / 28px 28px no-repeat;
+}
+@media (min-width:741px){
+  body.signup-page .panel::after{inset:5px;background-size:34px 34px,34px 34px,34px 34px,34px 34px}
+}
+
+/* ── 4. 標題橫條：朱漆底、金字、凸起金印編號、金色回紋與細邊 ── */
+body.signup-page .panel > .sectionline,
+body.signup-page .panel > h3:first-child{
+  position:relative;
+  margin:-28px -28px 24px;padding:16px 28px 15px;
+  border-radius:9px 9px 0 0;
+  border-bottom:2px solid #e2bd6a;
+  background:
+    url("festive/yuandeng-tile-gold.svg") 0 0 / 64px 64px,
+    linear-gradient(180deg,#b8362b66 0%,#9c2a2166 45%,#5e101055 100%),
+    url("photos/cloth.webp") center / cover;
+  background-color:#9c2a21;
+  box-shadow:inset 0 1px 0 #ffffff55,inset 0 -4px 8px #4a0e0c66,0 3px 7px #5a121038;
+  align-items:center;
+}
+body.signup-page .panel > h3:first-child{display:flex;align-items:center}
+body.signup-page .panel > .sectionline h3{margin:0}
+body.signup-page .panel > .sectionline h3,
+body.signup-page .panel > h3:first-child{
+  color:#fbe9b4;text-shadow:0 1px 0 #5a1210,0 0 10px #f2c86a55;letter-spacing:.12em;
+}
+body.signup-page .panel > .sectionline small{color:#f5dfa6;opacity:.95}
+body.signup-page h3 .num{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:2.2em;height:2.2em;border-radius:50%;margin-right:.75em;vertical-align:middle;
+  font:700 14px/1 'Cormorant Garamond',serif;font-variant-numeric:lining-nums;letter-spacing:0;
+  color:#6e1714;text-shadow:0 1px 0 #fff8;
+  background:radial-gradient(circle at 32% 26%,#fff2c6 0%,#e4be6c 48%,#a6792f 100%);
+  box-shadow:0 2px 5px #3a0a0866,inset 0 1px 0 #fffb,inset 0 -2px 3px #6a4a1c66,0 0 0 2px #7c1d1a;
+}
+@media (max-width:960px){
+  body.signup-page .panel > .sectionline,
+  body.signup-page .panel > h3:first-child{margin:-24px -20px 22px;padding:14px 20px 13px}
+}
+@media (max-width:740px){
+  body.signup-page .panel > .sectionline,
+  body.signup-page .panel > h3:first-child{margin:-23px -18px 20px;padding:13px 18px 12px}
+  body.signup-page .lamp-icon{width:46px;height:46px}
+  body.signup-page .sponsor-card .lamp-icon{width:38px;height:38px}
+}
+
+/* 與 newyear-fx 並存：它把編號文字改成金色，金印上需用深朱紅才看得清楚 */
+html.fx-3d body.signup-page .sectionline h3 .num,
+html.fx-3d body.signup-page .panel > h3:first-child .num{color:#6e1714}
+
+/* 頁首三步驟的編號：同樣的凸起金印 */
+body.signup-page .journey b{
+  color:#6e1714;
+  background:radial-gradient(circle at 32% 26%,#fff2c6 0%,#e4be6c 48%,#a6792f 100%);
+  border:1px solid #7c1d1a;
+  box-shadow:0 2px 5px #3a0a0855,inset 0 1px 0 #fffb,inset 0 -2px 3px #6a4a1c66;
+}
+
+/* ── 5. 燈串：報名區上方一排朱紅燈籠，各自緩緩擺動 ── */
+.yd-garland{
+  position:relative;height:84px;max-width:1120px;margin:2px auto -34px;padding:0 6%;
+  display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;
+}
+.yd-garland::before{
+  content:"";position:absolute;left:3%;right:3%;top:0;height:16px;
+  border-top:2px solid #d9ae5e;border-radius:50% 50% 0 0 / 100% 100% 0 0;opacity:.85;
+}
+.yd-garland i{
+  display:block;width:38px;height:62px;margin-top:9px;
+  background:url("festive/yuandeng-garland-lantern.svg") center / contain no-repeat;
+  filter:drop-shadow(0 6px 5px #5a121038);
+  transform-origin:50% 0;animation:ydSwing 4.6s ease-in-out infinite alternate;
+}
+.yd-garland i:nth-child(2n){animation-duration:5.4s;animation-delay:-1.4s;margin-top:15px}
+.yd-garland i:nth-child(3n){animation-duration:4.1s;animation-delay:-2.6s}
+.yd-garland i:nth-child(4){margin-top:19px}
+@keyframes ydSwing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@media (max-width:740px){
+  .yd-garland{height:62px;margin-bottom:-22px;padding:0 4%}
+  .yd-garland i{width:28px;height:46px}
+  .yd-garland i:nth-child(n+6){display:none}
+}
+
+/* ── 6. 頂端「會員登入」列改為不透明，避免下方文字透出 ── */
+html body.signup-page.site-auth-enabled #site-auth-bar{background:#faf6ee!important}
+
+/* ── 7. 送出成功：伺服器確認後（#result.yd-ok）才出現真實燭光照片與「圓滿迴向」 ── */
+#result.yd-ok h2{text-align:center}
+#result.yd-ok h2::before{
+  content:"";display:block;width:100%;aspect-ratio:16 / 7;margin:2px 0 14px;border-radius:6px;
+  background:
+    radial-gradient(ellipse at 50% 100%,#ffb04a33,transparent 70%),
+    linear-gradient(180deg,#0000 55%,#2a0d0866 100%),
+    url("photos/g-candle.webp") 62% 62% / cover no-repeat;
+  box-shadow:0 0 0 1px #c9a06377,0 0 0 5px #fbf3df,0 10px 22px #5c442055;
+  animation:ydLampIn 1.2s cubic-bezier(.22,.61,.36,1) both;
+}
+#result.yd-ok h2::after{
+  content:"圓滿迴向";display:block;margin-top:4px;
+  font:600 16px/1.8 'Noto Serif TC',serif;letter-spacing:.7em;text-indent:.7em;text-align:center;color:#a02923;
+  animation:ydFadeUp 1s ease .55s both;
+}
+@keyframes ydLampIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ydFadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  body.signup-page .lamp-icon::after,
+  body.signup-page .sponsor-card .lamp-icon::before,
+  .yd-garland i,
+  #result.yd-ok h2::before,
+  #result.yd-ok h2::after{animation:none!important;transition:none!important}
+}
+
+/* ── 8. 主視覺：真實供燈照片（只在橫幅尚未上傳、顯示預設框時使用；後台上傳橫幅後自動讓位） ── */
+body.signup-page .yd-banner-slot.empty{
+  position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:10px;
+  min-height:240px;aspect-ratio:2033 / 774;
+  box-shadow:0 0 0 1px #8a5f2288,0 0 0 7px #f6efdf,0 0 0 8px #c9a06355,0 18px 40px #3a1a0a55,0 40px 80px #3a1a0a33;
+  background:#2a0f08;
+}
+body.signup-page .yd-banner-slot.empty::before{
+  content:"";position:absolute;inset:-3%;z-index:-2;
+  background:url("photos/hero-wide.webp") center / cover no-repeat;
+  animation:ydKen 36s ease-in-out infinite alternate;
+}
+body.signup-page .yd-banner-slot.empty::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.10'/%3E%3C/svg%3E") 0 0 / 160px 160px,
+    radial-gradient(ellipse 46% 34% at 50% 52%,#1a0804a6 0%,#1a080466 55%,#1a080400 100%),
+    radial-gradient(ellipse at 50% 55%,#2a0d0800 45%,#1e090566 100%),
+    linear-gradient(180deg,#1e090555 0%,#1e090500 35%,#1e090544 100%);
+  mix-blend-mode:normal;opacity:1;
+}
+@keyframes ydKen{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.07) translate3d(-1.2%,-1%,0)}}
+body.signup-page .yd-banner-slot.empty .yd-banner-empty{position:relative;z-index:2;color:#fbe9b4}
+body.signup-page .yd-banner-slot.empty .yd-banner-empty span{text-shadow:0 1px 8px #000b;color:#f5dfa6}
+body.signup-page .yd-banner-slot.empty .yd-banner-empty strong{text-shadow:0 2px 14px #000c,0 0 30px #ffb04a55;color:#fff1c8}
+@media (max-width:740px){
+  body.signup-page .yd-banner-slot.empty{aspect-ratio:16 / 11;min-height:0}
+  body.signup-page .yd-banner-slot.empty::before{background-image:url("photos/hero-m.webp")}
+}
+
+/* ── 9. 分散在頁面各處的真實照片（相紙邊框、玻璃反光、圖說疊在照片下緣） ── */
+.yd-ph{
+  position:relative;margin:0;overflow:hidden;isolation:isolate;border-radius:6px;background:#2a0f08;
+  box-shadow:0 0 0 1px #8a5f2277,0 0 0 6px #f7f0e1,0 0 0 7px #c9a06355,0 14px 28px #3a1a0a44,0 30px 60px #3a1a0a22;
+  transition:transform .5s cubic-bezier(.22,.61,.36,1),box-shadow .5s ease;
+}
+.yd-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.001);transition:transform 1.2s cubic-bezier(.22,.61,.36,1)}
+.yd-ph::before{ /* 玻璃反光 */
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(118deg,#ffffff33 0%,#ffffff10 24%,#0000 42%);
+}
+.yd-ph::after{ /* 底部暗角，讓圖說可讀 */
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,#0000 52%,#1a0804cc 100%);
+}
+.yd-ph figcaption{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:14px 18px 16px;color:#fff3d6;text-shadow:0 1px 8px #000b}
+.yd-ph figcaption strong{display:block;font:600 17px/1.5 'Noto Serif TC',serif;letter-spacing:.16em;color:#fbe3a0}
+.yd-ph figcaption span{display:block;margin-top:2px;font-size:12.5px;line-height:1.75;letter-spacing:.06em}
+@media (hover:hover) and (pointer:fine){
+  .yd-ph:hover{transform:translateY(-5px);box-shadow:0 0 0 1px #8a5f22aa,0 0 0 6px #fbf5e8,0 0 0 7px #c9a06388,0 22px 40px #3a1a0a55,0 44px 80px #3a1a0a33}
+  .yd-ph:hover img{transform:scale(1.045)}
+}
+
+.yd-ph--band{aspect-ratio:16 / 9;margin:0 0 20px}
+.yd-ph--wide{aspect-ratio:21 / 9;max-width:1040px;margin:34px auto 30px}
+.yd-ph--wide img{object-position:50% 40%}
+.yd-ph--tall{aspect-ratio:3 / 4}
+.yd-feature{max-width:980px;margin:6px auto 40px;padding:0 24px;display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:36px;align-items:center}
+.yd-feature__txt h2{margin:0 0 14px;font:600 clamp(24px,3.2vw,32px)/1.5 'Noto Serif TC',serif;letter-spacing:.22em;color:#8a231d}
+.yd-feature__txt p{margin:0 0 12px;font-size:17px;line-height:1.95;letter-spacing:.05em;color:#4f3923}
+@media (max-width:760px){
+  .yd-feature{grid-template-columns:1fr;gap:22px;padding:0 18px;margin-bottom:30px}
+  .yd-ph--tall{aspect-ratio:4 / 5;max-width:360px;margin:0 auto;width:100%}
+  .yd-feature__txt h2{text-align:center}
+  .yd-ph--wide{aspect-ratio:16 / 10;margin:26px 16px 24px}
+}
+@media (max-width:480px){
+  .yd-ph figcaption{padding:10px 12px 12px}
+  .yd-ph figcaption strong{font-size:15px;letter-spacing:.08em}
+  .yd-ph figcaption span{font-size:11.5px}
+}
+
+/* 燭燈在畫面左下：照片靠下對齊，圖說改放上緣 */
+.yd-ph--candle img{object-position:30% 100%}
+.yd-ph--candle::after{background:linear-gradient(0deg,#0000 55%,#1a0804b8 100%)}
+.yd-ph--candle figcaption{top:0;bottom:auto;padding:14px 18px 24px}
