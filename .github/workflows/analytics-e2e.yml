@@ -1,0 +1,49 @@
+name: GA4 events browser test (no production data)
+
+# 全站 GA4 事件的瀏覽器測試。實際載入 gtag.js，攔截送往 Google Analytics 的 collect 請求解析後一律中止，
+# 不送進正式 GA 資源；報名後端（script.google.com）一律以假資料回應；Firebase 只用 demo 專案模擬器。
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - analytics.js
+      - analytics-events.js
+      - analytics-config.js
+      - article-insights.js
+      - site-auth-nav.js
+      - preview-vokdayja/**
+      - article/**
+      - scripts/tests/analytics-e2e/**
+      - .github/workflows/analytics-e2e.yml
+
+permissions:
+  contents: read
+
+jobs:
+  ga4-events:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install test tools (temporary, not committed)
+        run: |
+          mkdir -p /tmp/e2e && cd /tmp/e2e
+          npm init -y >/dev/null
+          npm i --legacy-peer-deps firebase-tools@13 puppeteer-core@23
+          cp "$GITHUB_WORKSPACE"/scripts/tests/analytics-e2e/*.mjs "$GITHUB_WORKSPACE"/firestore.rules .
+          echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"auth":{"host":"127.0.0.1","port":9099},"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.json
+      - name: Serve site locally
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          sleep 1
+          curl -sf http://127.0.0.1:8000/index.html >/dev/null
+      - name: GA4 events (gtag commands + intercepted collect requests + login via Auth emulator)
+        run: |
+          cd /tmp/e2e
+          npx firebase emulators:exec --only auth,firestore --project demo-zodiac "node ga4-events.mjs http://127.0.0.1:8000 $(which google-chrome) --network --auth-emulator"
