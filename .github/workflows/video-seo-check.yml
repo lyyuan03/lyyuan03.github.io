@@ -1,0 +1,34 @@
+name: Validate public video SEO pages
+
+on:
+  pull_request:
+    paths:
+      - 'talks/**'
+      - 'data/public-videos.json'
+      - 'video-sitemap.xml'
+      - 'scripts/seo/build-video-pages.mjs'
+      - '.github/workflows/video-seo-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'talks/**'
+      - 'data/public-videos.json'
+      - 'video-sitemap.xml'
+      - 'scripts/seo/build-video-pages.mjs'
+      - '.github/workflows/video-seo-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check-video-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate public video whitelist and sitemap
+        run: node scripts/seo/build-video-pages.mjs --check
+      - name: Validate consistent site footers
+        run: node scripts/sync-footer.mjs --check
