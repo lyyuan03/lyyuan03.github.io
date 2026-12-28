@@ -12,7 +12,7 @@ import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import { activeSponsorMember, activeWellnessMember, activeEntitlement } from "./member-access-resolver.js";
 import { isInAppBrowser as detectInAppBrowser, openInExternalBrowser } from "./inapp-browser.js?v=20261017-inapp-login-2";
 
-const AUTH_VERSION = "20261119-zodiac-public-link-2";
+const AUTH_VERSION = "20261228-logout-home-1";
 const SPONSOR_OFFER_STATUS_URL = "https://asia-east1-lyyuan03-membership.cloudfunctions.net/sponsorOfferStatus";
 const ZODIAC_STATUS_URL = "/2027-zodiac.html";
 // 課程頁明確提供就地管理入口時，管理員登入後留在該頁；其他頁維持既有後台導向。
@@ -392,7 +392,14 @@ retryButton.addEventListener("click", () => {
 signOutButton.addEventListener("click", async () => {
   closeAccountMenu();
   memberButton.disabled = true;
-  try { await signOut(auth); } finally { memberButton.disabled = false; }
+  try {
+    await signOut(auth);
+    window.location.assign("/");
+  } catch (error) {
+    console.error("會員登出失敗：", error);
+    memberButton.disabled = false;
+    alert("目前無法登出，請稍後再試。");
+  }
 });
 
 accountMenu.addEventListener("click", (event) => event.stopPropagation());
