@@ -479,7 +479,7 @@ function updatePlanPreview(forceAmount = false) {
   const tierText = tier === "promo"
     ? `首次購買優惠｜尚餘 ${offerStatus?.remaining ?? "—"} 名`
     : used ? "首次優惠：已使用｜本次套用原價／續期價" : "首次優惠名額已滿｜本次套用原價";
-  summaryEl.textContent = `${tierText}｜本次 ${planDaysLabel(selectedMonths())}｜應繳 NT${Number(amountEl.value || 0).toLocaleString("zh-TW")}｜付款確認後預計到期日 ${formatDate(previewExpiry(existing?.expiresAt))}`;
+  summaryEl.textContent = `${tierText}｜本次 ${planDaysLabel(selectedMonths())}｜應繳 NT$${Number(amountEl.value || 0).toLocaleString("zh-TW")}｜付款確認後預計到期日 ${formatDate(previewExpiry(existing?.expiresAt))}`;
 }
 
 function resetMemberForm() {
