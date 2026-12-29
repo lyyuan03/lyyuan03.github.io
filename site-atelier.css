@@ -1,0 +1,351 @@
+/* 靈元院｜人文典藏版型
+   範圍：只有 <html data-atelier="…"> 的頁面會套用。移除該屬性或本檔連結即可完整還原原版面。
+   僅處理視覺，不含任何會員、金流、報名或文章邏輯。
+   設計參考：Hallmark（MIT）Atelier、Editorial 主題；
+   Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0（原則改寫應用）。 */
+
+html[data-atelier]{
+  --at-ink:#080d07;--at-cream:#f5f0e8;--at-cream-2:rgba(245,240,232,.84);--at-cream-3:rgba(245,240,232,.66);
+  --at-paper:#efe8da;--at-paper-2:#e6dcc9;--at-umber:#33271b;--at-umber-2:#55432f;--at-gold:#a58254;--at-gold-hi:#d7b985;--at-gold-deep:#76552d;
+  --at-line:rgba(197,162,111,.3);--at-rule:#a58254;
+  --at-serif:"Noto Serif TC","Source Han Serif TC","Songti TC",Georgia,serif;--at-sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --at-ease:cubic-bezier(.22,.61,.36,1);
+  -webkit-text-size-adjust:100%
+}
+html[data-atelier] body{line-break:strict;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+html[data-atelier] :is(h1,h2,h3){text-wrap:balance}
+html[data-atelier] :is(.article-list-title,.article-view>h2,.featured-copy h3){text-wrap:pretty}
+html[data-atelier] p{text-wrap:pretty}
+html[data-atelier] ::selection{background:rgba(165,130,84,.45);color:#fff}
+html[data-atelier] :is(a,button):focus-visible{outline:2px solid var(--at-gold-hi);outline-offset:4px}
+
+/* ── 導覽：手機字級放大到可閱讀 ── */
+@media(max-width:768px){
+  html[data-atelier] .global-nav-link,html[data-atelier] .global-nav-trigger{font-size:clamp(11px,3.35vw,14px)!important;letter-spacing:0!important}
+  html[data-atelier] .global-nav-dropdown a{font-size:14px!important;padding-top:11px!important;padding-bottom:11px!important}
+  html[data-atelier] .global-nav-sublist a{font-size:13.5px!important}
+  html[data-atelier] .global-nav-group{font-size:12px!important}
+  /* 登入列固定在導覽下方，選單改由登入列下緣展開，避免第一項被遮住 */
+  html[data-atelier] body.site-auth-enabled .global-nav-dropdown{top:calc(100% + 58px)!important}
+  html[data-atelier] body.site-auth-enabled .global-nav-activity-menu{top:116px!important;max-height:calc(100vh - 128px)!important;overflow-y:auto!important}
+}
+
+/* ═════════ 首頁 ═════════ */
+html[data-atelier=home] .ly-forest{background-image:linear-gradient(rgba(8,13,7,.5),rgba(8,13,7,.7)),url('/assets/forest-path.webp')}
+html[data-atelier=home] .ly-mist{z-index:0;opacity:.6}
+html[data-atelier=home] .hero-rule,html[data-atelier=home] .scroll-hint{display:none}
+html[data-atelier=home] .hero::before{display:none}
+html[data-atelier=home] .hero-content{max-width:1120px;padding-bottom:88px}
+html[data-atelier=home] .hero-eyebrow{margin-bottom:40px;font-size:14px;letter-spacing:.34em;color:var(--at-gold-hi)}
+/* 詩句直書，由右至左，如展牆題字 */
+html[data-atelier=home] .hero-poem-wrap{display:flex;justify-content:center;margin-bottom:72px}
+html[data-atelier=home] .hero-poem{writing-mode:vertical-rl;text-align:left;width:auto;height:auto;padding:0;font-family:var(--at-serif);font-size:clamp(23px,2vw,29px);font-weight:500;line-height:2.7;letter-spacing:.24em;color:#fbf6ec;white-space:nowrap}
+html[data-atelier=home] .hero-mountain{width:clamp(420px,52vw,720px)}
+/* 三義：只留髮絲線，不加框 */
+html[data-atelier=home] .brand-block{max-width:none;width:100%;margin-bottom:56px;border-top:1px solid var(--at-line);border-bottom:1px solid var(--at-line)}
+html[data-atelier=home] .brand-row{display:grid;grid-template-columns:auto 1fr;column-gap:24px;row-gap:4px;align-items:center;margin:0;padding:30px 32px;border:0;background:none;text-align:left}
+html[data-atelier=home] .brand-row+.brand-row{border-left:1px solid var(--at-line)}
+html[data-atelier=home] .brand-char{grid-row:1/3;font-size:60px;line-height:1;color:var(--at-gold-hi)}
+html[data-atelier=home] .brand-divider{display:none}
+html[data-atelier=home] .brand-def{align-self:end;padding:0;font-size:20px;font-weight:500;letter-spacing:.1em;text-align:left}
+html[data-atelier=home] .brand-en{align-self:start;max-width:none;font-size:15px;letter-spacing:.01em;line-height:1.4;text-align:left;color:var(--at-cream-3)}
+html[data-atelier=home] .closing-block{padding-top:0;padding-bottom:0}
+html[data-atelier=home] .closing-zh{font-size:21px;font-weight:500;letter-spacing:.1em;line-height:2;color:var(--at-cream)}
+html[data-atelier=home] .closing-en{font-size:17px;letter-spacing:.01em;line-height:1.7;color:var(--at-cream-3)}
+html[data-atelier=home] .hero-primary{min-height:52px;padding:0 34px;border-radius:2px;border:1px solid var(--at-gold-hi);background:rgba(8,13,7,.35);font-size:17px;letter-spacing:.12em;color:var(--at-cream)}
+html[data-atelier=home] .hero-primary:hover,html[data-atelier=home] .hero-primary:focus-visible{background:var(--at-paper);border-color:var(--at-paper);color:var(--at-umber);transform:none}
+
+/* 關於：圖文交錯，像展場的作品與牆面說明 */
+html[data-atelier=home] .about-section{padding:112px 0 72px}
+html[data-atelier=home] .about-section::after,html[data-atelier=home] .featured-reading::after,html[data-atelier=home] .contact-section::after{box-shadow:none}
+html[data-atelier=home] .about-section .container{max-width:1168px}
+html[data-atelier=home] .about-grid{display:block}
+html[data-atelier=home] .about-item{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);column-gap:72px;align-content:center;overflow:visible;margin:0 0 88px;padding:0;border:0;background:none;box-shadow:none}
+html[data-atelier=home] .about-item:hover{box-shadow:none}
+html[data-atelier=home] .about-item::before,html[data-atelier=home] .about-item h3::after{display:none}
+html[data-atelier=home] .about-item>*{grid-column:2}
+html[data-atelier=home] .about-item>.about-photo{grid-column:1;grid-row:1/9;margin:0;aspect-ratio:3/2;align-self:center;padding:14px;background:var(--at-paper);box-shadow:0 2px 3px rgba(0,0,0,.35),0 34px 60px -30px rgba(0,0,0,.85)}
+html[data-atelier=home] .about-item:nth-child(even){grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+html[data-atelier=home] .about-item:nth-child(even)>*{grid-column:1}
+html[data-atelier=home] .about-item:nth-child(even)>.about-photo{grid-column:2}
+html[data-atelier=home] .about-item:hover .about-photo img{transform:none}
+html[data-atelier=home] .about-item h3{margin:0 0 22px;padding:0 0 20px;border-bottom:1px solid var(--at-line);font-size:30px;font-weight:500;line-height:1.45;letter-spacing:.05em}
+html[data-atelier=home] .about-item p{margin:0 0 14px;font-size:17px;line-height:2;letter-spacing:.02em;color:var(--at-cream-2)}
+html[data-atelier=home] .about-quote{margin:6px 0 0;padding:4px 0 4px 22px;background:none;border-left:1px solid var(--at-gold-hi)}
+html[data-atelier=home] .about-quote p{margin:0;font-family:var(--at-serif);color:var(--at-gold-hi)}
+
+/* 區塊標題：統一字級，不再各自為政 */
+html[data-atelier=home] .home-photos h2,html[data-atelier=home] .home-build h2,html[data-atelier=home] .section-heading h2{margin:0;font-size:34px;font-weight:500;line-height:1.4;letter-spacing:.05em}
+html[data-atelier=home] .home-photos-inner>h2{padding-bottom:20px;margin-bottom:32px;border-bottom:1px solid var(--at-line)}
+
+/* 道場日常：高低錯落的掛畫 */
+html[data-atelier=home] .home-photos{padding-top:96px;padding-bottom:88px}
+html[data-atelier=home] .home-photos-grid{display:grid;grid-template-columns:5fr 4fr 3fr 4fr;gap:20px;align-items:start}
+html[data-atelier=home] .home-photos-grid figure{max-width:none;aspect-ratio:auto;height:300px;outline:1px solid rgba(245,240,232,.1);outline-offset:-1px}
+html[data-atelier=home] .home-photos-grid figure:nth-child(even){margin-top:44px}
+
+/* 營建現場 */
+html[data-atelier=home] .home-build{padding-top:88px;padding-bottom:104px}
+html[data-atelier=home] .home-build-note{max-width:46em;margin:14px 0 32px;font-size:16px;letter-spacing:.02em}
+html[data-atelier=home] .home-build-grid figcaption{font-size:14.5px;letter-spacing:.04em}
+
+/* 課程 */
+html[data-atelier=home] .home-course-entry{padding:104px 24px}
+html[data-atelier=home] .home-course-entry-inner{max-width:1120px;gap:88px}
+html[data-atelier=home] .home-course-entry h2{font-size:clamp(32px,3.6vw,46px);font-weight:500;letter-spacing:.03em}
+html[data-atelier=home] .home-course-entry-copy>p{font-size:17px;letter-spacing:.02em;color:var(--at-cream-2)}
+html[data-atelier=home] .home-course-entry-cta{font-size:16px;letter-spacing:.06em}
+html[data-atelier=home] .home-course-entry-principle{padding:6px 0 6px 40px;border:0;border-left:1px solid var(--at-gold);background:none;box-shadow:none}
+html[data-atelier=home] .home-course-entry-principle>span{display:none}
+html[data-atelier=home] .home-course-entry-principle strong{margin-top:0;font-size:clamp(21px,2vw,25px);font-weight:500;letter-spacing:.03em}
+html[data-atelier=home] .home-course-entry-principle p{border-top:0;padding-top:0;font-size:16px;color:var(--at-cream-2)}
+
+/* 文選：一主兩輔的刊物目次 */
+html[data-atelier=home] .featured-reading{padding:104px 24px 112px}
+html[data-atelier=home] .section-heading{align-items:baseline;margin-bottom:36px;padding-bottom:20px;border-bottom:1px solid var(--at-line)}
+html[data-atelier=home] .section-heading>a{font-size:15.5px;letter-spacing:.04em}
+html[data-atelier=home] .featured-card,html[data-atelier=home] .featured-card:nth-child(even){min-height:0;border:0;background:none;box-shadow:none!important;transform:none!important}
+html[data-atelier=home] .featured-card img{border:1px solid rgba(245,240,232,.1);border-radius:0}
+html[data-atelier=home] .featured-copy{min-height:0;padding:22px 0 0}
+html[data-atelier=home] .featured-copy small{font-size:14px;letter-spacing:.04em}
+html[data-atelier=home] .featured-copy h3{margin:8px 0 10px;font-size:22px;font-weight:500;line-height:1.55;letter-spacing:.02em;transition:color .25s}
+html[data-atelier=home] .featured-card:hover h3{color:var(--at-gold-hi)}
+html[data-atelier=home] .featured-copy p{font-family:var(--at-sans);font-size:15.5px;font-weight:400;letter-spacing:.01em;line-height:1.85;color:var(--at-cream-2)}
+html[data-atelier=home] .featured-copy span{margin-top:0;padding-top:14px;font-size:15px;letter-spacing:.04em}
+@media(min-width:901px){
+  html[data-atelier=home] #latest-articles{grid-template-columns:7fr 5fr;grid-template-rows:auto auto;column-gap:56px;row-gap:36px}
+  html[data-atelier=home] #latest-articles .featured-card:first-child{grid-row:1/3}
+  html[data-atelier=home] #latest-articles .featured-card:first-child img{height:auto;aspect-ratio:5/4}
+  html[data-atelier=home] #latest-articles .featured-card:first-child h3{font-size:30px}
+  html[data-atelier=home] #latest-articles .featured-card:not(:first-child) img{height:210px}
+  html[data-atelier=home] #latest-articles .featured-card:nth-child(3){padding-top:36px;border-top:1px solid var(--at-line)}
+}
+html[data-atelier=home] .contact-section{padding:112px 24px}
+html[data-atelier=home] .contact-section h2{font-size:32px;font-weight:500;letter-spacing:.06em}
+html[data-atelier=home] .contact-section p{font-size:17px;letter-spacing:.02em}
+
+@media(max-width:900px){
+  html[data-atelier=home] .about-item,html[data-atelier=home] .about-item:nth-child(even){display:block;margin-bottom:64px}
+  html[data-atelier=home] .about-item>.about-photo{margin:0 0 26px;padding:9px}
+  html[data-atelier=home] .home-photos-grid{grid-template-columns:3fr 2fr;gap:12px}
+  html[data-atelier=home] .home-photos-grid figure{height:210px}
+  html[data-atelier=home] .home-photos-grid figure:nth-child(even){margin-top:24px}
+  html[data-atelier=home] .home-photos-grid figure:nth-child(3){order:4}
+  html[data-atelier=home] .home-course-entry-inner{gap:44px}
+  html[data-atelier=home] .home-course-entry-principle{padding-left:24px}
+}
+@media(max-width:768px){
+  html[data-atelier=home] .hero-content{padding:104px 20px 64px}
+  html[data-atelier=home] .hero-eyebrow{margin-bottom:28px;font-size:13px}
+  html[data-atelier=home] .hero-poem-wrap{margin-bottom:52px}
+  html[data-atelier=home] .hero-poem{font-size:21px;line-height:2.7;letter-spacing:.2em}
+  html[data-atelier=home] .brand-block{max-width:none;margin-bottom:44px}
+  html[data-atelier=home] .brand-row{display:grid;padding:20px 4px;gap:2px 20px;margin:0}
+  html[data-atelier=home] .brand-row+.brand-row{border-left:0;border-top:1px solid var(--at-line)}
+  html[data-atelier=home] .brand-char{font-size:46px}
+  html[data-atelier=home] .brand-en{display:block;width:auto;padding:0;font-size:14.5px}
+  html[data-atelier=home] .closing-block{padding:0}
+  html[data-atelier=home] .closing-zh{font-size:18px;letter-spacing:.04em}
+  html[data-atelier=home] .closing-en{font-size:16px}
+  html[data-atelier=home] .hero-primary{width:100%;max-width:340px}
+  html[data-atelier=home] .about-section{padding:72px 0 16px}
+  html[data-atelier=home] .about-section .container{padding:0 20px}
+  html[data-atelier=home] .about-item h3{font-size:25px}
+  html[data-atelier=home] .home-photos,html[data-atelier=home] .home-build,html[data-atelier=home] .home-course-entry,html[data-atelier=home] .featured-reading{padding:68px 20px}
+  html[data-atelier=home] .home-photos h2,html[data-atelier=home] .home-build h2,html[data-atelier=home] .section-heading h2{font-size:26px}
+  html[data-atelier=home] .home-build-grid{grid-auto-rows:150px}
+  html[data-atelier=home] .home-build-grid figure:last-child:nth-child(even){grid-column:span 2}
+  html[data-atelier=home] .section-heading{gap:10px}
+  html[data-atelier=home] .featured-grid{gap:36px}
+  html[data-atelier=home] .featured-card{flex-direction:column}
+  html[data-atelier=home] .featured-card img{width:100%;height:auto;aspect-ratio:16/9;min-width:0}
+  html[data-atelier=home] .featured-copy h3{font-size:22px}
+  html[data-atelier=home] .featured-copy p{font-size:16px}
+}
+
+/* ═════════ 文選列表 ═════════ */
+html[data-atelier=articles] body{background:#071207}
+html[data-atelier=articles]:not(.is-article-detail) body::before{content:"";position:absolute;inset:0 0 auto;height:760px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(7,18,7,.62),#071207),url('/assets/forest-path.webp') center 38%/cover no-repeat}
+html[data-atelier=articles]:not(.is-article-detail) body{position:relative;isolation:isolate}
+html[data-atelier=articles] .hero{max-width:1120px;padding:88px 24px 36px;text-align:left}
+html[data-atelier=articles] .hero-kicker{display:none}
+html[data-atelier=articles] .hero h1{margin:0 0 18px;font-family:var(--at-serif);font-size:clamp(44px,6vw,76px);font-weight:500;line-height:1.2;letter-spacing:.08em}
+html[data-atelier=articles] .hero p{max-width:40em;margin:0;font-size:17px;line-height:1.95;color:var(--at-cream-2)}
+html[data-atelier=articles] .filters{max-width:1120px;margin:0 auto;padding:0 24px;justify-content:flex-start;gap:0 30px;border:0}
+html[data-atelier=articles] .filters a{display:inline-flex;align-items:center;min-height:48px;padding:0;border:0;border-bottom:1px solid transparent;border-radius:0;background:none;font-size:16px;color:var(--at-cream-2);transition:color .2s,border-color .2s}
+html[data-atelier=articles] .filters a:hover{color:var(--at-gold-hi)}
+html[data-atelier=articles] .filters a.active{background:none;color:var(--at-gold-hi);border-color:var(--at-gold-hi)}
+html[data-atelier=articles] .article-result-summary{max-width:none;margin:0 0 30px;padding:18px 0 0;border-top:1px solid var(--at-line);font-size:14.5px}
+html[data-atelier=articles] #category-tabs{margin-bottom:22px}
+html[data-atelier=articles] .article-grid{gap:44px 30px}
+html[data-atelier=articles] .article-card{border:0;background:var(--at-paper);box-shadow:0 1px 2px rgba(0,0,0,.4),0 26px 44px -30px rgba(0,0,0,.9);transition:box-shadow .3s}
+html[data-atelier=articles] .article-card:hover{transform:none;box-shadow:0 0 0 1px var(--at-gold-hi),0 26px 44px -26px #000}
+html[data-atelier=articles] .article-card-media{margin:10px 10px 0}
+html[data-atelier=articles] .article-card-content{padding:20px 22px 22px}
+html[data-atelier=articles] .article-card :is(.article-topic-pill,.article-guide span){min-height:0;padding:0;border:0;border-radius:0;background:none;color:var(--at-gold-deep);font-size:14px;font-weight:500;letter-spacing:.02em}
+html[data-atelier=articles] .article-card .article-guide{gap:4px 14px;margin:10px 0 0}
+html[data-atelier=articles] .article-card .article-guide span{font-size:13.5px;font-weight:400;color:#6b5940}
+html[data-atelier=articles] .article-list-title{margin:8px 0 0;font-family:var(--at-serif);font-size:21px;font-weight:700;line-height:1.55;letter-spacing:.01em;min-height:4.65em;max-height:4.65em;color:var(--at-umber)}
+html[data-atelier=articles] .article-hook{font-size:15px;line-height:1.8;min-height:5.4em;max-height:5.4em;color:#4b3d2f}
+html[data-atelier=articles] .article-card .article-metrics{font-size:13px;color:#6b5940}
+html[data-atelier=articles] :is(.article-cover-access-badge,.article-cover-badge){border-radius:2px;box-shadow:none;font-size:12.5px;padding:3px 9px}
+html[data-atelier=articles] .article-load-more-wrap{margin-top:56px}
+html[data-atelier=articles] .article-load-more{min-height:52px;padding:0 36px;border:1px solid var(--at-gold-hi);border-radius:2px;font-family:var(--at-serif);font-size:16.5px;letter-spacing:.06em;transition:background .2s,color .2s}
+html[data-atelier=articles] .article-load-more:hover{background:var(--at-paper);color:var(--at-umber)}
+
+/* ═════════ 文章閱讀：如一冊攤開的書頁 ═════════ */
+html[data-atelier=articles] .article-view{max-width:880px;padding:64px 96px 80px;background:var(--at-paper);box-shadow:0 1px 2px rgba(0,0,0,.4),0 50px 90px -50px #000}
+html[data-atelier=articles] .article-view .article-back{margin-bottom:40px;font-size:15px}
+html[data-atelier=articles] .article-view>.article-meta{font-size:15px;letter-spacing:.04em}
+html[data-atelier=articles] .article-view>h2{margin:10px 0 28px;font-family:var(--at-serif);font-size:clamp(32px,3.6vw,44px);font-weight:700;line-height:1.5;letter-spacing:.01em;color:var(--at-umber)}
+html[data-atelier=articles] .article-view .article-guide{gap:4px 18px}
+html[data-atelier=articles] .article-view .article-guide span{padding:0;border:0;border-radius:0;background:none;font-size:14.5px}
+html[data-atelier=articles] .article-body{font-family:var(--at-serif);font-size:19px;line-height:2.1;letter-spacing:.015em;color:#352a20}
+html[data-atelier=articles] .article-body p{margin-bottom:1.5em}
+html[data-atelier=articles] .article-body h2{margin:2.4em 0 1em;padding-top:1.1em;border-top:1px solid rgba(118,85,45,.35);font-size:27px;font-weight:700;line-height:1.55;color:var(--at-umber)}
+html[data-atelier=articles] .article-body h3{font-size:22px;font-weight:700;line-height:1.6;color:var(--at-gold-deep)}
+html[data-atelier=articles] .article-body blockquote{margin:2em 0;padding:4px 0 4px 26px;border-left:1px solid var(--at-gold);color:var(--at-gold-deep)}
+html[data-atelier=articles] .article-toc{border-width:1px 0;background:none}
+html[data-atelier=articles] .article-toc-toggle{min-height:54px;padding:0 2px;font-size:16px}
+html[data-atelier=articles] .article-toc li{font-size:16px;line-height:1.7}
+html[data-atelier=articles] :is(.recommended-book-copy,.next-reading-copy) strong{font-size:20px;line-height:1.55}
+html[data-atelier=articles] :is(.recommended-book-copy,.next-reading-copy) span,html[data-atelier=articles] .next-reading-eyebrow{font-size:14px;letter-spacing:.02em}
+html[data-atelier=articles] .article-share-btn,html[data-atelier=articles] .member-questions-btn{border-radius:2px}
+html[data-atelier=articles] .article-share-sub{font-size:14.5px}
+html[data-atelier=articles] .article-share-link{min-height:44px;font-size:14.5px}
+
+@media(max-width:760px){
+  html[data-atelier=articles] .hero{padding:52px 20px 22px}
+  html[data-atelier=articles] .hero h1{font-size:44px;margin-bottom:12px}
+  html[data-atelier=articles] .hero p{font-size:16px}
+  html[data-atelier=articles] .filters{padding:0 20px;gap:0 24px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  html[data-atelier=articles] .filters a{flex:none}
+  html[data-atelier=articles] main{padding:0 20px 64px}
+  html[data-atelier=articles] .article-grid{gap:32px}
+  html[data-atelier=articles] .article-list-title,html[data-atelier=articles] .article-hook{min-height:0;max-height:none}
+  html[data-atelier=articles] .article-hook{font-size:16px}
+  html[data-atelier=articles].is-article-detail main{padding-left:0;padding-right:0}
+  html[data-atelier=articles] .article-view{padding:32px 22px 56px}
+  html[data-atelier=articles] .article-view .article-back{margin-bottom:24px}
+  html[data-atelier=articles] .article-view>h2{font-size:29px}
+  html[data-atelier=articles] .article-body{font-size:18px;line-height:2}
+  html[data-atelier=articles] .article-body h2{font-size:24px}
+}
+
+/* ═════════ 法儀、點燈、奠基、報名（共用） ═════════ */
+html[data-atelier=ritual] body{background-image:none;background-color:var(--at-ink);letter-spacing:.02em}
+html[data-atelier=ritual] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,13,7,.52),rgba(8,13,7,.8)),url('/assets/forest-path.webp') center/cover no-repeat}
+html[data-atelier=ritual] :is(.plabel,.heading-en,.contact-sub,.contact-box .sub,.section-label,.lamp-sub,.kamon-divider,.decree-line,.heading-dot,.heading-rule,.contact-divider,.page-header .rule){display:none}
+html[data-atelier=ritual] .page-header{max-width:1008px;margin:0 auto;padding:88px 24px 44px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-align:left}
+html[data-atelier=ritual] .page-header h1{margin:0 0 16px;font-size:clamp(40px,5.4vw,66px);font-weight:500;line-height:1.3;letter-spacing:.06em}
+html[data-atelier=ritual] .page-header .subtitle{margin:0;font-family:var(--at-serif);font-size:19px;line-height:1.9;letter-spacing:.04em;color:var(--at-gold-hi)}
+/* 慈示：全頁最安靜的一段 */
+html[data-atelier=ritual] .decree-section{padding:0 24px}
+html[data-atelier=ritual] .decree-inner{max-width:960px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:48px;padding:40px 0 8px;border-top:1px solid var(--at-line)}
+html[data-atelier=ritual] .decree-heading{display:block;margin:0}
+html[data-atelier=ritual] .decree-heading h2{word-break:keep-all;font-size:24px;font-weight:500;line-height:1.7;letter-spacing:.04em;color:var(--at-gold-hi)}
+html[data-atelier=ritual] .decree-box{padding:0;border:0;background:none}
+html[data-atelier=ritual] .decree-box p{font-size:18px;line-height:2.15;letter-spacing:.03em;color:rgba(245,240,232,.92)}
+html[data-atelier=ritual] .events-section{padding-top:72px}
+html[data-atelier=ritual] .events-heading{display:block;margin:0 0 8px;padding-bottom:20px;border-bottom:1px solid var(--at-gold)}
+html[data-atelier=ritual] .events-heading>div{text-align:left!important}
+html[data-atelier=ritual] .events-heading h2{text-align:left;font-size:32px;font-weight:500;letter-spacing:.05em}
+/* 年度法儀：一列一會的年曆 */
+html[data-atelier=ritual] .event-grid{display:block}
+html[data-atelier=ritual] :is(.event-card,.monthly-card){display:grid;grid-template-columns:300px minmax(0,1fr);gap:40px;align-items:center;overflow:visible;padding:30px 0;border-bottom:1px solid var(--at-line);border-radius:0;background:none;box-shadow:none;transition:none}
+html[data-atelier=ritual] :is(.event-card,.monthly-card):hover{transform:none;box-shadow:none}
+html[data-atelier=ritual] .event-thumb-overlay{display:none}
+html[data-atelier=ritual] :is(.event-thumb,.monthly-thumb){width:100%;height:auto;aspect-ratio:3/2;background-color:#16200f;filter:saturate(.86) brightness(.96)}
+html[data-atelier=ritual] .event-stamp{top:0;left:0;padding:12px 7px;writing-mode:vertical-rl;border:0;background:var(--at-paper);-webkit-backdrop-filter:none;backdrop-filter:none;font-size:15px;font-weight:500;line-height:1.2;letter-spacing:.12em;color:var(--at-umber)}
+html[data-atelier=ritual] :is(.event-body,.monthly-body){padding:0}
+html[data-atelier=ritual] :is(.event-body,.monthly-body) h3{margin:0 0 10px;padding:0;border:0;font-size:23px;font-weight:500;line-height:1.6;letter-spacing:.03em;color:#fbf6ec}
+html[data-atelier=ritual] .event-body h3 a{text-decoration:underline!important;text-decoration-color:rgba(215,185,133,.45)!important;text-decoration-thickness:1px!important;text-underline-offset:.35em}
+html[data-atelier=ritual] .event-body h3 a:hover{color:var(--at-gold-hi)!important}
+html[data-atelier=ritual] :is(.event-body,.monthly-body) p{font-size:16.5px;line-height:1.95;letter-spacing:.02em;color:var(--at-cream-2)}
+html[data-atelier=ritual] .monthly-body .monthly-dates{color:var(--at-gold-hi);font-size:16px}
+/* 報名卡：紙卡，開放與圓滿一眼可分 */
+html[data-atelier=ritual] .announcement-list{max-width:none;gap:0}
+html[data-atelier=ritual] .announcement-item.featured{grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:0;margin-top:32px;border:0;border-radius:0;background:linear-gradient(160deg,#f6f0e4,var(--at-paper) 55%,var(--at-paper-2));box-shadow:0 1px 2px rgba(0,0,0,.4),0 40px 70px -40px #000}
+html[data-atelier=ritual] .announcement-thumb{min-height:290px;margin:14px 0 14px 14px;filter:none!important}
+html[data-atelier=ritual] .announcement-thumb::after{display:none}
+html[data-atelier=ritual] .announcement-body{padding:36px 44px}
+html[data-atelier=ritual] .announcement-item .announcement-meta{margin-bottom:12px;font-size:16.5px;font-weight:500;letter-spacing:.03em;color:#7c3a22;text-shadow:none}
+html[data-atelier=ritual] .announcement-body h3{font-size:27px;font-weight:700;line-height:1.55;letter-spacing:.02em;color:var(--at-umber)}
+html[data-atelier=ritual] .announcement-action{margin-top:24px}
+html[data-atelier=ritual] .announcement-item.is-ended{grid-template-columns:200px minmax(0,1fr);background:none;box-shadow:none;border-bottom:1px solid var(--at-line)}
+html[data-atelier=ritual] .announcement-item.is-ended .announcement-thumb{min-height:134px;margin:0 0 26px;filter:saturate(.55) brightness(.82)!important}
+html[data-atelier=ritual] .announcement-item.is-ended .announcement-body{padding:0 0 26px 34px}
+html[data-atelier=ritual] .announcement-item.is-ended .announcement-meta{margin-bottom:4px;color:var(--at-gold-hi)}
+html[data-atelier=ritual] .announcement-item.is-ended h3{font-size:21px;font-weight:500;color:var(--at-cream)}
+html[data-atelier=ritual] .announcement-item.is-ended .announcement-action{margin-top:8px}
+/* 按鈕 */
+html[data-atelier=ritual] :is(.announcement-btn,.event-reg-btn,.cta-btn-gold){display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 34px;border-radius:2px;background:#5a4021;box-shadow:none;color:#fbf6ec!important;font-size:17px;font-weight:500;letter-spacing:.08em;transition:background .2s,color .2s}
+html[data-atelier=ritual] :is(.announcement-btn,.event-reg-btn,.cta-btn-gold):hover{transform:none;background:#3c2a14;box-shadow:none}
+html[data-atelier=ritual] :is(.event-reg-btn,.cta-btn-gold){background:var(--at-gold-hi);color:var(--at-umber)!important}
+html[data-atelier=ritual] :is(.event-reg-btn,.cta-btn-gold):hover{background:#ecd5a8}
+html[data-atelier=ritual] :is(.event-reg-btn--ghost,.is-ended .announcement-btn){min-height:44px;padding:0;background:none;border:0;border-bottom:1px solid var(--at-gold-hi);border-radius:0;color:var(--at-gold-hi)!important;font-size:16px;letter-spacing:.03em}
+html[data-atelier=ritual] :is(.event-reg-btn--ghost,.is-ended .announcement-btn):hover{background:none;color:#fbf6ec!important}
+html[data-atelier=ritual] [data-registration-state=closed]{background:none!important;border:0;padding:0;color:inherit!important;opacity:.75;cursor:default;pointer-events:none}
+/* 內文頁（年度點燈、奠基法會） */
+html[data-atelier=ritual] .content-wrap{max-width:808px}
+html[data-atelier=ritual] .page-header:has(+.content-wrap){max-width:808px}
+html[data-atelier=ritual] .section{margin-bottom:76px}
+html[data-atelier=ritual] .section h2{font-size:28px;font-weight:500;line-height:1.5;letter-spacing:.04em}
+html[data-atelier=ritual] .section p{font-size:17px;line-height:2.05;letter-spacing:.02em;color:var(--at-cream-2)}
+html[data-atelier=ritual] .lamp-symbol{border-radius:50%;width:46px;height:46px;flex-basis:46px;box-shadow:none}
+html[data-atelier=ritual] .lamp-card{padding:4px 0 4px 60px;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-atelier=ritual] .lamp-card h3{margin-bottom:16px;font-size:22px;letter-spacing:.04em;color:var(--at-gold-hi)}
+html[data-atelier=ritual] .quote-block{padding:4px 0 4px 26px;border-left:1px solid var(--at-gold-hi);border-radius:0;background:none}
+html[data-atelier=ritual] .quote-block p{font-size:19px;line-height:1.95;letter-spacing:.03em}
+html[data-atelier=ritual] .status-badge{border-radius:2px}
+html[data-atelier=ritual] .status-note{font-size:15.5px;color:var(--at-cream-3)}
+html[data-atelier=ritual] .journal-item{border-width:1px 0 0;border-radius:0;background:none;padding-left:0;padding-right:0}
+html[data-atelier=ritual] :is(.journal-date,.journal-body,.journal-body p){font-size:16.5px;letter-spacing:.02em}
+/* 聯繫 */
+html[data-atelier=ritual] .contact-box{padding:44px 0 0;border:0;border-top:1px solid var(--at-line);border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-atelier=ritual] .contact-box h2{margin-bottom:18px;font-size:26px;font-weight:500;letter-spacing:.05em}
+html[data-atelier=ritual] .contact-note{font-size:16.5px;letter-spacing:.02em;color:var(--at-cream-2)}
+html[data-atelier] .tg-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 28px;border:1px solid var(--at-gold-hi);border-radius:2px;font-size:16px;letter-spacing:.04em;color:var(--at-gold-hi)}
+html[data-atelier] .tg-btn:hover{background:var(--at-paper);border-color:var(--at-paper);color:var(--at-umber);transform:none}
+
+@media(max-width:760px){
+  html[data-atelier=ritual] .page-header{padding:56px 20px 32px}
+  html[data-atelier=ritual] .page-header h1{font-size:38px}
+  html[data-atelier=ritual] .page-header .subtitle{font-size:17px}
+  html[data-atelier=ritual] :is(.decree-section,.events-section,.content-wrap,.contact-section){padding-left:20px;padding-right:20px}
+  html[data-atelier=ritual] .decree-inner{display:block;padding-top:30px}
+  html[data-atelier=ritual] .decree-heading{margin-bottom:18px}
+  html[data-atelier=ritual] .decree-box p{font-size:17px;line-height:2.05}
+  html[data-atelier=ritual] .events-section{padding-top:52px}
+  html[data-atelier=ritual] .events-heading h2{font-size:27px}
+  html[data-atelier=ritual] :is(.event-card,.monthly-card){display:block;padding:26px 0}
+  html[data-atelier=ritual] :is(.event-thumb,.monthly-thumb){aspect-ratio:16/9;margin-bottom:18px}
+  html[data-atelier=ritual] :is(.event-body,.monthly-body) h3{font-size:21px}
+  html[data-atelier=ritual] .announcement-item.featured{display:block}
+  html[data-atelier=ritual] .announcement-thumb{min-height:0;aspect-ratio:16/9;margin:10px 10px 0}
+  html[data-atelier=ritual] .announcement-body{padding:24px 22px 28px}
+  html[data-atelier=ritual] .announcement-body h3{font-size:23px}
+  html[data-atelier=ritual] .announcement-btn{width:100%}
+  html[data-atelier=ritual] .announcement-item.is-ended{display:grid;grid-template-columns:104px minmax(0,1fr)}
+  html[data-atelier=ritual] .announcement-item.is-ended .announcement-thumb{aspect-ratio:auto;min-height:104px;margin:0 0 24px}
+  html[data-atelier=ritual] .announcement-item.is-ended .announcement-body{padding:0 0 24px 18px}
+  html[data-atelier=ritual] .announcement-item.is-ended h3{font-size:18px}
+  html[data-atelier=ritual] .is-ended .announcement-btn{width:auto}
+  html[data-atelier=ritual] .cta-btn-gold{width:100%;min-height:58px;padding:10px 20px;letter-spacing:.03em}
+  html[data-atelier=ritual] .section h2{font-size:24px}
+  html[data-atelier=ritual] .lamp-card{padding-left:0}
+  html[data-atelier=ritual] .contact-note br{display:none}
+  html[data-atelier] .tg-links{flex-direction:column}
+  html[data-atelier] .tg-btn{justify-content:center;width:100%}
+}
+
+/* ── 動態：進入畫面時輕輕浮現一次；不支援的瀏覽器直接顯示 ── */
+html[data-atelier=ritual] :is(.event-card,.monthly-card,.announcement-item,.section){animation:none}
+@media(prefers-reduced-motion:no-preference){
+  @supports(animation-timeline:view()){
+    html[data-atelier=ritual] :is(.event-card,.monthly-card,.announcement-item,.section),html[data-atelier=articles] .article-card{animation:at-rise linear both;animation-timeline:view();animation-range:entry 0% entry 30%}
+    @keyframes at-rise{from{opacity:.4;translate:0 20px}to{opacity:1;translate:0 0}}
+  }
+}
+@media(prefers-reduced-motion:reduce){html[data-atelier] *,html[data-atelier] ::before,html[data-atelier] ::after{animation:none!important;transition:none!important}}
+@media print{html[data-atelier] body::before{display:none}}
