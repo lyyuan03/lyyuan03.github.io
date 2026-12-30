@@ -827,8 +827,25 @@ function bindArticleContinue() {
   });
 }
 
+// 新加入者可閱讀開通日前 30 天起發表的贊助文章（規則見 PAID_ARTICLE_ACCESS_POLICY.md）。
+// 這裡只提供付款區塊的顯示資料；實際閱讀資格仍由 member-access-resolver.js 與 Firestore 規則判斷。
+const PAID_JOIN_LOOKBACK_MS = 30 * 24 * 60 * 60 * 1000;
+function paidGateWindowAttributes(article) {
+  // 首屏的靜態備援資料可能與後台日期不同，等 Firestore 文章載入後才顯示閱讀範圍。
+  const publishedAt = articleTime(article?.publishedAt);
+  if (!articlesLoadCompleted || !publishedAt || !loadedArticles.some((item) => item.__articleSource === "firestore")) return "";
+  const now = Date.now();
+  const readable = loadedArticles
+    .filter((item) => item.status === "published" && articleIsPaid(item) && !articleIsEvent(item) && !articleIsLimitedOpen(item)
+      && articleKey(item) !== articleKey(article)
+      && articleTime(item.publishedAt) >= now - PAID_JOIN_LOOKBACK_MS && articleTime(item.publishedAt) <= now)
+    .sort((a, b) => articleTime(b.publishedAt) - articleTime(a.publishedAt))
+    .slice(0, 5)
+    .map((item) => ({ id: articleKey(item), title: item.title || "未命名文章" }));
+  return ` data-paid-published-at="${publishedAt}" data-paid-readable="${escapeHtml(JSON.stringify(readable))}"`;
+}
 function renderPaidGate(article) {
-  return `<section class="article-paid-gate"><strong>贊助專屬文章</strong><p>此篇為贊助專屬內容，請使用具有閱讀資格的 Gmail 登入。</p><button class="article-paid-login" type="button">會員登入</button></section>`;
+  return `<section class="article-paid-gate"${paidGateWindowAttributes(article)}><strong>贊助專屬文章</strong><p>此篇為贊助專屬內容，請使用具有閱讀資格的 Gmail 登入。</p><button class="article-paid-login" type="button">會員登入</button></section>`;
 }
 function bindPaidLogin() { document.querySelector(".article-paid-login")?.addEventListener("click", () => document.getElementById("member-login-button")?.click()); }
 function renderEventGate(article) {
