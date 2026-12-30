@@ -166,6 +166,14 @@ export function validatePayload(payload, envelope = {}) {
   const topics = Array.isArray(payload.topics) ? payload.topics.map(text).filter(Boolean) : [];
   if (topics.length < 1 || topics.length > 8) fail('文章主題標籤必須為 1–8 個。');
   if (payload.nextReadingId && payload.nextReadingId === id) fail('延伸閱讀不可指向本篇自己。');
+  // 補登已公開過的舊文章時，可指定原本的發表日期；只在資料庫尚無發表日期時採用。
+  const publishedAt = text(payload.publishedAt);
+  if (publishedAt) {
+    if (payload.publishState !== 'published') fail('只有發布狀態的文章可以指定 publishedAt。');
+    const time = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(publishedAt) ? Date.parse(publishedAt) : NaN;
+    if (Number.isNaN(time)) fail('publishedAt 必須是 ISO 格式的 UTC 時間。');
+    else if (time > Date.now()) fail('publishedAt 不可晚於現在。');
+  }
   const content = text(payload.content);
   if (!content) fail('缺少文章內文。');
 
@@ -325,7 +333,9 @@ export function buildWrites({ doc, existingArticle, existingBody, serverTimestam
     articleFields.paidContentVersion = version;
   }
   if (!existingArticle) articleFields.createdAt = serverTimestamp;
-  if (doc.publishState === 'published' && !existingArticle?.publishedAt) articleFields.publishedAt = serverTimestamp;
+  if (doc.publishState === 'published' && !existingArticle?.publishedAt) {
+    articleFields.publishedAt = text(payload.publishedAt) ? new Date(text(payload.publishedAt)) : serverTimestamp;
+  }
 
   let bodyFields = null;
   if (accessType === 'paid') {
