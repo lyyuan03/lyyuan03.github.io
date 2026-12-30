@@ -1,0 +1,143 @@
+/* 靈元院・修習學院：沿用官網色票與字體，以米紙底的編輯版面作為學院識別。
+   區塊留白與內文字級取自 course-rhythm.css 的 --cr-* 變數。 */
+.ac{
+  --ac-night:#080d07;--ac-ink:#1a1208;--ac-paper:#f5f0e8;--ac-paper-2:#eee7da;--ac-sage:#dee1cd;--ac-olive:#606330;--ac-umber:#594f47;--ac-gold:#a58254;--ac-gold-hi:#d7b985;
+  --serif:'Noto Serif TC','Noto Serif CJK TC','Songti TC',Georgia,serif;--sans:'Noto Sans TC','Noto Sans CJK TC','PingFang TC','Microsoft JhengHei',sans-serif;--en:'Cormorant Garamond',serif;
+  --ac-wrap:1120px;--ac-gutter:clamp(20px,5vw,48px);--ac-line:1px solid rgba(89,79,71,.28);--ac-radius:2px;--ac-shadow:0 30px 60px -36px rgba(26,18,8,.55);--ac-speed:.45s;--ac-ease:cubic-bezier(.22,.61,.36,1);
+  margin:0;background:var(--ac-paper);color:var(--ac-ink);font-family:var(--sans);font-size:var(--cr-body,17.5px);line-height:var(--cr-body-lh,1.95);line-break:strict;overflow-wrap:break-word
+}
+.ac *,.ac *::before,.ac *::after{box-sizing:border-box}
+.ac :is(h1,h2,h3){margin:0;font-family:var(--serif);font-weight:500;line-height:1.4;text-wrap:balance}
+.ac p{margin:0 0 1em;text-wrap:pretty}
+.ac figure{margin:0}
+.ac img{display:block;max-width:100%;height:auto}
+.ac a{color:inherit;text-underline-offset:.28em}
+.ac main :is(a,summary):focus-visible,.ac-skip:focus-visible{outline:2px solid var(--ac-olive);outline-offset:4px}
+.ac .ac-hero :is(a):focus-visible,.ac .ac-colophon a:focus-visible{outline-color:var(--ac-gold-hi)}
+.ac-skip{position:absolute;left:-999px;top:0;z-index:2000;background:var(--ac-paper);padding:10px 16px}
+.ac-skip:focus{left:8px;top:8px}
+.ac-wrap{width:100%;max-width:var(--ac-wrap);margin-inline:auto;padding-inline:var(--ac-gutter)}
+.ac h2{font-size:var(--cr-h2,clamp(27px,3.3vw,42px));letter-spacing:.04em}
+.ac-split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px 56px;align-items:start}
+.ac-status{display:inline-block;font-size:15px;letter-spacing:.08em;color:var(--ac-olive);border-block-end:1px solid currentColor;line-height:1.6}
+
+/* 首屏：左字右圖，圖片出血到視窗邊緣 */
+.ac-hero{background:var(--ac-night);color:var(--ac-paper);padding-block-start:56px}
+.ac-hero-grid{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);min-height:min(760px,calc(100svh - 56px))}
+.ac-hero-copy{align-self:center;justify-self:end;max-width:620px;padding:56px clamp(24px,5vw,72px)}
+.ac .ac-hero h1{font-size:clamp(52px,7.4vw,104px);letter-spacing:.06em;line-height:1.18}
+.ac-hero h1{animation:ac-rise .8s var(--ac-ease) both}
+.ac-house{display:block;font-size:max(24px,.3em);letter-spacing:.34em;color:var(--ac-gold-hi);margin-block-end:.5em}
+.ac-house>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ac-en{font-family:var(--en);font-size:18px;letter-spacing:.42em;color:var(--ac-gold-hi);margin-block:14px 30px!important}
+.ac-intro{color:rgba(245,240,232,.86);max-width:32em}
+.ac-button{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 34px;border:1px solid var(--ac-gold-hi);border-radius:var(--ac-radius);font-size:17px;letter-spacing:.12em;text-decoration:none;transition:background-color .25s,color .25s}
+.ac-hero .ac-button{margin-block-start:14px;color:var(--ac-paper)}
+.ac a.ac-button:hover,.ac a.ac-button:focus-visible{background:var(--ac-paper);border-color:var(--ac-paper);color:var(--ac-ink)}
+.ac-hero-photo{position:relative;overflow:hidden}
+.ac-hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 50%;animation:ac-settle 1.6s var(--ac-ease) both}
+.ac-hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ac-night),rgba(8,13,7,0) 34%)}
+@keyframes ac-rise{from{opacity:.4;transform:translateY(10px)}}
+@keyframes ac-settle{from{opacity:.5;transform:scale(1.04)}}
+
+/* 理念 */
+.ac-concept-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-rows:auto 1fr;gap:24px 56px}
+.ac-concept figure{grid-column:2;grid-row:1/3}
+.ac-concept figure img{width:100%;aspect-ratio:16/10;object-fit:cover;box-shadow:var(--ac-shadow)}
+.ac-concept blockquote{margin:0;align-self:end;border-block-start:var(--ac-line);padding-block-start:22px}
+.ac-concept blockquote p{font-family:var(--serif);font-size:clamp(20px,2vw,24px);line-height:1.9}
+.ac-concept cite{font-style:normal;font-size:15px;color:var(--ac-umber)}
+
+/* 課程目次：一門主課、兩門並列、兩門橫列 */
+.ac-courses{background:var(--ac-paper-2);scroll-margin-block-start:56px}
+.ac-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;border-block-end:1px solid var(--ac-ink);padding-block-end:18px;margin-block-end:40px}
+.ac-heading p{margin:0;font-size:15px!important;color:var(--ac-umber)}
+.ac-list{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:48px 40px;list-style:none;margin:0;padding:0}
+.ac .ac-list>li{grid-column:span 12;container-type:inline-size;margin:0}
+.ac-entry a{display:grid;gap:18px;text-decoration:none}
+.ac-entry figure{position:relative;overflow:hidden}
+.ac-entry figure img{width:100%;aspect-ratio:3/2;object-fit:cover;transition:transform .8s var(--ac-ease)}
+.ac figcaption{position:absolute;right:0;bottom:0;padding:2px 10px;font-size:12px;line-height:1.8;background:rgba(8,13,7,.72);color:var(--ac-paper)}
+.ac-entry h3{font-size:clamp(23px,2.2vw,28px);letter-spacing:.03em;margin-block-end:10px}
+.ac .ac-entry p{margin-block-end:14px;color:var(--ac-umber)}
+.ac-more{display:block;margin-block-start:14px;font-size:16px;text-decoration:underline;text-underline-offset:.35em;text-decoration-color:var(--ac-gold)}
+.ac-entry a:hover img{transform:scale(1.025)}
+.ac-entry a:hover .ac-more{text-decoration-color:currentColor}
+@container (min-width:640px){
+  .ac-entry a{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px;align-items:end}
+}
+@media(min-width:861px){
+  .ac .ac-list>li:nth-child(2){grid-column:1/span 7}
+  .ac .ac-list>li:nth-child(3){grid-column:8/span 5;padding-block-start:72px}
+  .ac .ac-list>li:nth-child(n+4){border-block-start:var(--ac-line);padding-block-start:40px}
+  .ac .ac-list>li:nth-child(4){grid-column:1/span 11}
+  .ac .ac-list>li:nth-child(5){grid-column:2/span 11}
+  .ac .ac-list>li:nth-child(5) a{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .ac .ac-list>li:nth-child(5) figure{order:2}
+}
+
+/* 老師 */
+.ac-teacher{background:var(--ac-night);color:var(--ac-paper)}
+.ac-teacher-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 64px;align-items:center}
+.ac-teacher figure img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:72% 40%}
+.ac-teacher-name{font-family:var(--serif);font-size:24px;color:var(--ac-gold-hi);margin-block:10px!important}
+
+/* 問答、課程內頁 */
+.ac details{border-block-end:var(--ac-line)}
+.ac summary{cursor:pointer}
+.ac details p{color:var(--ac-umber)}
+.ac-course-hero{padding-block-start:56px;background:var(--ac-paper-2)}
+.ac-course-hero>.ac-wrap{padding-block:64px 36px}
+.ac .ac-course-hero h1{letter-spacing:.02em;font-size:clamp(36px,5.6vw,72px);max-width:14em}
+.ac .ac-lead{font-size:clamp(18px,1.8vw,21px);max-width:32em;margin-block:18px}
+.ac-crumb{font-size:15px}
+.ac-course-hero figure{position:relative;max-width:var(--ac-wrap);margin-inline:auto;padding-inline:var(--ac-gutter)}
+.ac-course-hero figure img{width:100%;aspect-ratio:21/9;object-fit:cover}
+.ac-course-hero figure figcaption{right:var(--ac-gutter)}
+.ac-block+.ac-block .ac-split{border-block-start:var(--ac-line);padding-block-start:var(--cr-sec,64px)}
+.ac-block+.ac-block{padding-block-start:0!important}
+.ac-block ul,.ac-chapters{margin:0;padding-inline-start:1.3em}
+.ac-facts{margin:0}
+.ac-facts div{display:grid;grid-template-columns:8em 1fr;border-block-end:var(--ac-line);padding-block:12px}
+.ac-facts dd{margin:0}
+.ac-related ul{list-style:none;margin:0;padding:0}
+.ac-related a{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;padding-block:18px;border-block-end:var(--ac-line);text-decoration:none}
+.ac-related a:hover span:first-child{text-decoration:underline}
+.ac-back{text-align:center;padding-block:8px 72px}
+.ac .ac-button-quiet{border-color:var(--ac-umber)}
+
+/* 學院入口列（全站頁尾另由 partials 同步，不在此改） */
+.ac-colophon{background:var(--ac-sage);padding-block:56px 36px}
+.ac-colophon p{font-family:var(--serif);font-size:clamp(40px,7vw,80px);line-height:1.2;letter-spacing:.08em;margin-block-end:20px;color:var(--ac-olive)}
+.ac-colophon ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:0;list-style:none;margin:0;padding:0;border-block-start:1px solid var(--ac-ink)}
+.ac-colophon a{display:block;min-height:48px;padding-block:12px;border-block-end:var(--ac-line);text-decoration:none}
+.ac-colophon a:hover{text-decoration:underline}
+
+[data-reveal]{transition:opacity var(--ac-speed) var(--ac-ease),transform var(--ac-speed) var(--ac-ease)}
+[data-reveal].is-waiting{opacity:0;transform:translateY(16px)}
+
+@media(max-width:860px){
+  .ac-hero{padding-block-start:58px}
+  .ac-hero-grid{display:flex;flex-direction:column;min-height:0}
+  .ac-hero-copy{justify-self:auto;align-self:stretch;max-width:none;padding:44px var(--ac-gutter) 40px}
+  .ac .ac-hero h1{font-size:clamp(52px,17vw,88px)}
+  .ac-house{font-size:24px}
+  .ac-en{font-size:16px}
+  .ac-hero .ac-button{width:100%}
+  .ac-list{column-gap:0}
+  .ac-hero-photo{aspect-ratio:4/3}
+  .ac-hero-photo::after{background:linear-gradient(180deg,var(--ac-night),rgba(8,13,7,0) 26%)}
+  .ac-split,.ac-teacher-grid{grid-template-columns:minmax(0,1fr)}
+  .ac-concept-grid{display:flex;flex-direction:column}
+  .ac-teacher figure img{aspect-ratio:1/1}
+  .ac-course-hero{padding-block-start:58px}
+  .ac-course-hero>.ac-wrap{padding-block:40px 28px}
+  .ac-course-hero figure{padding-inline:0}
+  .ac-course-hero figure img{aspect-ratio:4/3}
+  .ac-course-hero figure figcaption{right:0}
+  .ac-facts div{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .ac *{animation:none!important;transition:none!important}
+  .ac-entry a:hover img{transform:none}
+}

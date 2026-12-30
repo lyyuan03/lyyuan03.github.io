@@ -32,6 +32,18 @@
   };
 
   navs.forEach((nav) => {
+    // 修習學院入口：放在「活動」之後，全站共用此腳本補入。
+    if (!nav.querySelector("[data-academy-link]")) {
+      const activityItem = nav.querySelector('[aria-controls="global-nav-activity"]')?.closest(".global-nav-item");
+      if (activityItem) {
+        const item = document.createElement("li");
+        item.className = "global-nav-item";
+        item.innerHTML = '<a class="global-nav-link" href="/academy/" data-academy-link>修習學院</a>';
+        activityItem.after(item);
+        if (currentPath.startsWith("/academy")) item.querySelector("a").setAttribute("aria-current", "page");
+      }
+    }
+
     if (!nav.querySelector("#global-nav-services")) {
       const articleTrigger = nav.querySelector('[aria-controls="global-nav-articles"]');
       const articleItem = articleTrigger?.closest(".global-nav-item");

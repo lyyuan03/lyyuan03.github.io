@@ -1,0 +1,49 @@
+{
+  "academy": {
+    "name": "靈元院・修習學院",
+    "nameEn": "LYY ACADEMY",
+    "heroImage": { "src": "/assets/photos/16-daily-meditation-room.webp", "width": 1600, "height": 1066, "alt": "靈元院靜修空間，垂幔後方是整面窗光" },
+    "intro": [
+      "靈元院將多年累積的靈修思想、修習經驗與實務觀察，逐步整理為具有學習脈絡的系列課程。",
+      "從基礎觀念、元神探索，到感應辨識與日常修習，學習者可依照自身的修習階段，選擇適合的課程，建立對靈修更完整的理解。",
+      "目前各項課程正陸續規劃與建構中，正式開放時間將另行公告。"
+    ],
+    "concept": {
+      "title": "修習學院理念",
+      "quote": "以喚醒元神靈性為靈修根本，提供自修者一個心靈棲居靜修之所。",
+      "source": "靈元院緣起與法脈",
+      "image": { "src": "/assets/photos/17-daily-bodhi-art.webp", "width": 1600, "height": 1066, "alt": "窗邊柱面上的金色菩提葉畫作" }
+    },
+    "faq": [
+      { "q": "課程什麼時候開放？", "a": "各項課程正陸續規劃與建構中，正式開放時間將另行公告。" },
+      { "q": "現在可以報名或購買嗎？", "a": "現階段尚未開放購買與報名。" }
+    ]
+  },
+  "courses": [
+    {
+      "slug": "foundations", "name": "靈修基礎與入門", "status": "building", "order": 10,
+      "summary": "認識靈修的基本觀念、修習方向，以及初學者常見的疑問。",
+      "cover": { "src": "/assets/photos/02-dried-flowers.webp", "width": 1200, "height": 800, "alt": "青銅花器中的乾燥花與老木柱", "position": "40% 60%", "placeholder": true }
+    },
+    {
+      "slug": "yuanshen", "name": "元神覺醒與自我探索", "status": "building", "order": 20,
+      "summary": "以元神、靈性意識及自我認識為核心，建立對自身靈性發展的理解。",
+      "cover": { "src": "/assets/photos/14-daily-water-plant.webp", "width": 1600, "height": 1066, "alt": "玻璃瓶中的水生植物", "position": "70% 50%", "placeholder": true }
+    },
+    {
+      "slug": "discernment", "name": "靈感、感應與通靈辨識", "status": "building", "order": 30,
+      "summary": "探討靈感、感應及通靈現象，建立基本的辨識觀念。",
+      "cover": { "src": "/assets/photos/15-daily-bamboo-blinds.webp", "width": 1600, "height": 1066, "alt": "暖光透過竹簾映照枝影", "position": "65% 50%", "placeholder": true }
+    },
+    {
+      "slug": "meditation", "name": "靜坐、氣與意識的修習", "status": "building", "order": 40,
+      "summary": "認識靜坐、身體、氣與意識之間的關係，以及修習過程中的觀察方向。",
+      "cover": { "src": "/assets/course-awakening-practice.webp", "width": 1728, "height": 896, "alt": "香爐上升起的煙", "placeholder": true }
+    },
+    {
+      "slug": "daily-life", "name": "靈修與日常生活實踐", "status": "building", "order": 50,
+      "summary": "探討如何將靈修思想融入家庭、人際關係、工作及日常生活。",
+      "cover": { "src": "/assets/photos/01-twig-vase.webp", "width": 1200, "height": 804, "alt": "碎石上的小陶瓶與一枝綠葉", "position": "65% 60%", "placeholder": true }
+    }
+  ]
+}
