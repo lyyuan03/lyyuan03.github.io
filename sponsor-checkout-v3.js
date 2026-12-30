@@ -85,7 +85,7 @@ function tierPaymentUrl(tier) {
 }
 
 function money(value) {
-  return `NT${Number(value || 0).toLocaleString("zh-TW")}`;
+  return `NT$${Number(value || 0).toLocaleString("zh-TW")}`;
 }
 
 function currentReturnUrl() {

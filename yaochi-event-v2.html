@@ -281,6 +281,14 @@
   <script src="/analytics.js" defer></script>
   <link rel="stylesheet" href="/site-navigation.css?v=20261004-nav-1">
 <link rel="stylesheet" href="/site-footer.css?v=6152ecf0">
+<style id="rite-ended">
+/* 法儀已圓滿：狀態標示，非按鈕 */
+.rite-ended{display:inline-flex;align-items:center;gap:14px;min-height:46px;color:#e2c99e;font-family:"Noto Serif TC",Georgia,serif;font-size:19px;font-weight:500;letter-spacing:.1em}
+.rite-ended::before{content:"";width:28px;height:1px;background:currentColor;opacity:.7}
+.rite-ended-block{padding:36px 24px;border-top:1px solid rgba(200,170,123,.4);border-bottom:1px solid rgba(200,170,123,.4);text-align:center}
+.rite-ended-block h2{margin:0 0 12px;color:#f3ecdf;font-family:"Noto Serif TC",Georgia,serif;font-size:clamp(26px,3.4vw,34px);font-weight:500;letter-spacing:.08em}
+.rite-ended-block p{margin:0;color:rgba(247,242,233,.82);font-size:16px;line-height:1.9}
+</style>
 </head>
 <body>
   <!-- YAOCHI-CONTENT-LAYOUT-REVISION: 2026-08-18 -->
@@ -375,7 +383,7 @@
         </section>
         <div class="hero-meta">
           <div class="hero-summary">以<strong>母娘祝壽、解冤赦業、建院護持</strong>三願相合，將每一念祈願匯聚成靈元院建院與法脈相續的力量。</div>
-          <a class="btn btn-primary" href="#register">前往活動公告／報名</a>
+          <span class="rite-ended">法儀已圓滿</span>
         </div>
       </div>
     </header>
@@ -593,16 +601,12 @@
 
     <section class="final-cta" id="register">
       <div class="container">
-        <h2>2026年8月29日・遠距祝壽懺儀</h2>
-        <p>前往正式活動公告，查看最新護持項目、功德金與報名方式。</p>
+        <h2>2026年8月29日・遠距祝壽懺儀<br>法儀已圓滿</h2>
+        <p>本次法儀已圓滿，線上登記已截止。本頁保留法儀介紹與照片供閱讀。</p>
         <div class="cta-actions">
-          <a class="btn btn-primary" href="https://www.beclass.com/rid=30527d06a81232673891" target="_blank" rel="noopener">前往活動公告／報名</a>
           <a class="btn btn-secondary" href="https://t.me/lyyuan" target="_blank" rel="noopener">聯繫靈元院</a>
         </div>
         <p class="motto">一念連靈山・十方聚願力・共成建院聖業</p>
-        <div class="registration-embed">
-          <iframe class="registration-frame" src="https://www.beclass.com/m/showregist.php?regist_id=MzA1MjdkMDZhODEyMzI2NzM4OTE6U2hvd0Zvcm0=" frameborder="0" height="5355" width="440" marginwidth="0" marginheight="0" name="beclassmainframe" id="beclassmainframe" title="無極瑤池金母聖誕祝壽懺儀報名表" loading="lazy"></iframe>
-        </div>
       </div>
     </section>
 
@@ -625,7 +629,6 @@
   </div>
 </footer>
 
-  <a class="mobile-register" href="#register">前往遠距祈福登記</a>
 
   <script>
     document.documentElement.classList.add('motion-ready');

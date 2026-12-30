@@ -1,6 +1,10 @@
 .sv-page{--bg:#090d08;--gold:#c5a26f;--pale:#efd29d;--cream:#f5f0e8;margin:0;padding-top:56px;background:var(--bg);color:var(--cream);font-family:"Noto Sans TC",Arial,sans-serif;line-height:1.8}
 .sv-page a{color:inherit;text-decoration:none}
 .sv-wrap,.sv-section{max-width:1080px;margin:0 auto;padding:48px 20px}
+.sv-catalog>.sv-wrap{padding-bottom:20px}
+.sv-catalog>.sv-section{padding-block:16px 24px}
+.sv-catalog>#sv-all{padding-top:0}
+.sv-catalog .sv-tools input{min-width:0}
 .sv-kicker{display:block;color:var(--gold);font-size:12px;letter-spacing:.32em}
 .sv-wrap h1,.sv-section h1,.sv-section h2,.home-shorts h2{margin:8px 0 14px;font-family:"Noto Serif TC",serif;font-weight:400;color:var(--pale,#efd29d);letter-spacing:.08em;line-height:1.5}
 .sv-intro{max-width:680px;color:rgba(245,240,232,.76)}
