@@ -5,22 +5,13 @@ const $ = (id) => document.getElementById(id);
 const PAGE = 12;
 let videos = [], cats = [], views = {}, shown = PAGE, category = "";
 const name = (id) => cats.find((c) => c.id === id)?.name || "";
-const fill = (id, list) => { $(id).hidden = !list.length; $(id).querySelector(".sv-grid").innerHTML = list.map((v) => cardHtml(v, name(v.category))).join(""); };
 
 function render() {
   const q = $("sv-q").value.trim().toLowerCase(), sort = $("sv-sort").value;
-  const filtering = Boolean(q || category);
   let list = videos.filter((v) => (!category || v.category === category)
     && (!q || [v.title, v.summary, v.originalPost, ...(v.keywords || []), ...(v.hashtags || [])].join(" ").toLowerCase().includes(q)));
   list.sort(sort === "views" ? (a, b) => (views[b.slug] || 0) - (views[a.slug] || 0)
     : sort === "featured" ? (a, b) => Number(!!b.featured) - Number(!!a.featured) || bySort(a, b) : newestFirst);
-  // 影片夠多時才顯示推薦區塊，且同一支不重複出現在相鄰區塊。
-  const used = new Set();
-  const take = (items) => items.filter((v) => !used.has(v.slug)).slice(0, 4).map((v) => (used.add(v.slug), v));
-  const big = !filtering && videos.length >= 8;
-  fill("sv-featured", big ? take(videos.filter((v) => v.featured).sort(bySort)) : []);
-  fill("sv-latest", big ? take([...videos].sort(newestFirst)) : []);
-  fill("sv-popular", big ? take(videos.filter((v) => views[v.slug]).sort((a, b) => views[b.slug] - views[a.slug])) : []);
   $("sv-all").querySelector(".sv-grid").innerHTML = list.slice(0, shown).map((v) => cardHtml(v, name(v.category))).join("");
   $("sv-more").hidden = list.length <= shown;
   $("sv-empty").hidden = list.length > 0;

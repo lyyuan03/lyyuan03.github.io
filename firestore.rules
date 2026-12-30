@@ -313,6 +313,9 @@ service cloud.firestore {
     }
 
     match /paidArticleBodies/{articleId} {
+      // 管理員必須能讀取「尚不存在」的文件（後台新增付費文章時要先檢查舊版本）；
+      // 下方 read 規則會存取 resource.data，文件不存在時求值失敗，連管理員也會被拒絕。
+      allow get: if isAdmin();
       allow read: if canReadPaidArticles(articleId)
         && (isAdmin() || resource.data.status == "published")
         && resource.data.active != false;

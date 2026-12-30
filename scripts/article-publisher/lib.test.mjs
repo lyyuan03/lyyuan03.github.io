@@ -149,6 +149,18 @@ test('草稿轉發布：補上 publishedAt，內容未變時版本不增加', as
   assert.equal(report.version, 1);
 });
 
+test('補登舊文章：沿用指定的發表日期，且不覆寫既有日期', async () => {
+  const at = '2026-08-28T11:05:00.000Z';
+  const db = fakeDb();
+  await run(sample({ publishState: 'published', publishedAt: at }), { db });
+  assert.equal(db.store.get(`articles/${ID}`).publishedAt.toISOString(), at);
+  const existing = fakeDb({ [`articles/${ID}`]: { status: 'published', accessType: 'paid', publishedAt: 'x' } });
+  await run(sample({ publishState: 'published', publishedAt: at }), { db: existing });
+  assert.equal(existing.store.get(`articles/${ID}`).publishedAt, 'x');
+  await assert.rejects(run(sample({ publishState: 'published', publishedAt: '2999-01-01T00:00:00Z' })), /不可晚於現在/);
+  await assert.rejects(run(sample({ publishedAt: at })), /只有發布狀態/);
+});
+
 test('公開文章發布：不產生會員正文文件', async () => {
   const db = fakeDb();
   const content = `${pub}\n\n![a](${base}01-vessel.webp)\n\n${priv}`;

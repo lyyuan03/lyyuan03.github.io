@@ -34,6 +34,7 @@
      }
      ```
    - `body.md`：正文 Markdown，內文圖片用 `![說明](https://lyyuan.tw/assets/articles/<文章ID>/xx.webp)`。贊助專屬文章必須剛好有一個 `<!-- paid-only -->`，之前是公開試讀，之後是會員正文。
+   - 補登以前公開過、資料庫沒有紀錄的舊文章時，`meta.json` 可加 `"publishedAt": "2026-08-28T11:05:00.000Z"` 保留原發表日期。
 2. 產生加密檔（會先做格式檢查，不合格不會產生）：
    ```bash
    node scripts/article-publisher/encrypt-article.mjs --meta meta.json --body body.md
