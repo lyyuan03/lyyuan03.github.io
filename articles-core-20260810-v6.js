@@ -844,8 +844,14 @@ function paidGateWindowAttributes(article) {
     .map((item) => ({ id: articleKey(item), title: item.title || "未命名文章" }));
   return ` data-paid-published-at="${publishedAt}" data-paid-readable="${escapeHtml(JSON.stringify(readable))}"`;
 }
+// 內容預告：文章資料的 previewQuestions（公開欄位，3～5 個問題），只放問題，不放會員正文。
+function paidGatePreviewAttribute(article) {
+  const questions = (Array.isArray(article?.previewQuestions) ? article.previewQuestions : [])
+    .map((item) => String(item || "").trim()).filter(Boolean).slice(0, 5);
+  return questions.length ? ` data-paid-preview="${escapeHtml(JSON.stringify(questions))}"` : "";
+}
 function renderPaidGate(article) {
-  return `<section class="article-paid-gate"${paidGateWindowAttributes(article)}><strong>贊助專屬文章</strong><p>此篇為贊助專屬內容，請使用具有閱讀資格的 Gmail 登入。</p><button class="article-paid-login" type="button">會員登入</button></section>`;
+  return `<section class="article-paid-gate"${paidGateWindowAttributes(article)}${paidGatePreviewAttribute(article)}><strong>贊助專屬文章</strong><p>此篇為贊助專屬內容，請使用具有閱讀資格的 Gmail 登入。</p><button class="article-paid-login" type="button">會員登入</button></section>`;
 }
 function bindPaidLogin() { document.querySelector(".article-paid-login")?.addEventListener("click", () => document.getElementById("member-login-button")?.click()); }
 function renderEventGate(article) {
