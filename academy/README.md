@@ -15,6 +15,9 @@
 
 本資料檔是公開的，不得放入付費內容、私人影片網址或講義下載網址。
 
+## 線上課程頁
+`courses.json` 的 `online` 區段產生 `academy/online.html`；內容抄自 `/courses/` 的圖卡文字，原頁保留。
+
 ## 版型與技術
 編輯式不對稱格線、米紙底配夜綠首屏；CSS Grid、Flexbox、Custom Properties、clamp()、minmax()、aspect-ratio、Container Queries、邏輯屬性、transition／keyframes、IntersectionObserver、prefers-reduced-motion。未引入任何套件（不用 Motion、GSAP）。
 

@@ -27,7 +27,7 @@ export function visibleCourses(data) {
   const out = data.courses.filter((c) => c.visible !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const seen = new Set();
   for (const c of out) {
-    if (!SLUG.test(c.slug || '') || c.slug === 'index' || seen.has(c.slug)) throw new Error(`課程 slug 不合法或重複：${c.slug}`);
+    if (!SLUG.test(c.slug || '') || c.slug === 'index' || c.slug === 'online' || seen.has(c.slug)) throw new Error(`課程 slug 不合法或重複：${c.slug}`);
     if (!has(c.name)) throw new Error(`課程缺少名稱：${c.slug}`);
     seen.add(c.slug);
   }
@@ -128,6 +128,7 @@ export function renderHome(data, ui = chrome()) {
 <p class="ac-en" lang="en">${esc(a.nameEn)}</p>
 <div class="ac-intro">${paras(a.intro)}</div>
 <a class="ac-button" href="#courses">探索修習課程</a>
+${data.online ? '<a class="ac-hero-link" href="/academy/online.html">觀看現有線上課程</a>' : ''}
 </div>
 <figure class="ac-hero-photo">${img(a.heroImage, 'fetchpriority="high"')}</figure>
 </div>
@@ -139,6 +140,14 @@ export function renderHome(data, ui = chrome()) {
 <blockquote><p>${esc(a.concept.quote)}</p><cite>${esc(a.concept.source)}</cite></blockquote>
 </div>
 </section>
+${data.online ? `<section class="section ac-now" aria-labelledby="now-title" data-reveal>
+<div class="ac-wrap ac-featured-grid">
+<figure>${img(data.online.featured.image, 'loading="lazy"')}</figure>
+<div><h2 id="now-title">線上課程</h2><p>${esc(data.online.note)}從《${esc(data.online.featured.name)}》到覺醒、關係與身心照顧，依你現在的問題挑選。</p>
+<ul class="ac-inline">${data.online.groups.map((g) => `<li><a href="/academy/online.html#${esc(g.id)}">${esc(g.title)}</a></li>`).join('')}</ul>
+<a class="ac-button ac-button-quiet" href="/academy/online.html">進入線上課程</a></div>
+</div>
+</section>` : ''}
 <section class="section ac-courses" id="courses" aria-labelledby="courses-title">
 <div class="ac-wrap">
 <div class="ac-heading"><h2 id="courses-title">課程總覽</h2><p class="section-intro">以下課程名稱與簡介為暫定內容。</p></div>
@@ -162,6 +171,48 @@ ${has(a.faq) ? faqBlock(a.faq, '常見問題') : ''}
 </div>
 </nav>`;
   return page({ title: '修習學院｜靈元院', description: a.intro[0], path: '/academy/', body, ui });
+}
+
+const outLink = (url, label, name) => safeUrl(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${name}：${label}（另開分頁）`)}">${esc(label)} ↗</a>` : '';
+
+export function renderOnline(data, ui = chrome()) {
+  const o = data.online;
+  const f = o.featured;
+  const groups = o.groups.map((g) => `<section class="section ac-path" id="${esc(g.id)}" aria-labelledby="${esc(g.id)}-title" data-reveal>
+<div class="ac-wrap ac-path-grid">
+<div class="ac-path-head"><h2 id="${esc(g.id)}-title">${esc(g.title)}</h2><p>${esc(g.lead)}</p><figure>${img(g.image, 'loading="lazy"')}</figure></div>
+<ul class="ac-rows">${g.courses.map((c) => `<li><h3>${esc(c.name)}</h3><p class="ac-spec">${esc(c.spec)}</p><p>${esc(c.line)}</p>${outLink(c.url, c.label, c.name)}</li>`).join('\n')}</ul>
+</div>
+</section>`).join('\n');
+  const body = `<header class="ac-online-hero">
+${img(o.heroImage, 'fetchpriority="high"')}
+<div class="ac-wrap">
+<p class="ac-crumb"><a href="/academy/">修習學院</a></p>
+<h1>${esc(o.title)}</h1>
+<p class="ac-lead">${esc(o.lead)}</p>
+<ul>${o.groups.map((g) => `<li><a href="#${esc(g.id)}">${esc(g.title)}</a></li>`).join('')}</ul>
+</div>
+</header>
+<section class="section ac-featured" aria-labelledby="featured-title">
+<div class="ac-wrap ac-featured-grid">
+<figure>${img(f.image)}</figure>
+<div>
+<h2 id="featured-title">${esc(f.name).replace('學靈修的', '學靈修的<br>')}</h2>
+<p class="ac-question">${esc(f.question)}</p>
+<p>${esc(f.summary)}</p>
+<ul class="ac-inline">${f.facts.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+<ol class="ac-lessons">${f.lessons.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+<p class="ac-actions"><a class="ac-button ac-button-quiet" href="${esc(safeUrl(f.detail))}">查看完整課程介紹</a>${outLink(f.url, '前往報名頁', f.name)}</p>
+</div>
+</div>
+</section>
+${groups}
+<section class="section ac-before" aria-labelledby="before-title">
+<div class="ac-wrap"><h2 id="before-title">上課前</h2><p>${esc(o.note)}</p>
+<dl>${o.before.map((b) => `<div><dt>${esc(b.t)}</dt><dd>${esc(b.d)}</dd></div>`).join('')}</dl></div>
+</section>
+<div class="ac-back"><a class="ac-button ac-button-quiet" href="/academy/">回到修習學院</a></div>`;
+  return page({ title: '線上課程｜靈元院・修習學院', description: `${o.lead}${o.note}`, path: '/academy/online.html', body, ui });
 }
 
 export function renderCourse(data, course, ui = chrome()) {
@@ -205,6 +256,7 @@ ${related.length ? `<section class="section ac-related"><div class="ac-wrap ac-s
 export function build(data) {
   const ui = chrome();
   const pages = { 'academy/index.html': renderHome(data, ui) };
+  if (data.online) pages['academy/online.html'] = renderOnline(data, ui);
   for (const c of visibleCourses(data)) pages[`academy/${c.slug}.html`] = renderCourse(data, c, ui);
   return pages;
 }
