@@ -8,8 +8,8 @@ export const yuanqinDebtHeartArticle = {
   status: "published",
   publishedAt: "2026-08-28T11:05:00.000Z",
   updatedAt: "2026-08-28T08:05:00.000Z",
-  coverImage: "assets/articles/yuanqin-debt-heart/01-cover-yuanqin.webp?v=20260828-clean-text-2",
-  thumbnailImage: "assets/articles/yuanqin-debt-heart/thumbnail-450x800.webp?v=20261230-1",
+  coverImage: "assets/articles/yuanqin-debt-heart/01-cover-yuanqin.webp?v=20261230-clean-text-3",
+  thumbnailImage: "assets/articles/yuanqin-debt-heart/thumbnail-450x800.webp?v=20261230-2",
   excerpt: "每一年都在超渡、解冤、迴向，真正沒有結束的，究竟是外面的祂，還是心裡那個結？",
   accessType: "paid",
   topics: ["冤親債主", "解冤釋結", "心性修持"],
@@ -44,7 +44,7 @@ export const yuanqinDebtHeartArticle = {
 
 我對「冤結」的理解，從這裡開始。
 
-![為什麼冤親債主永遠度不完？](assets/articles/yuanqin-debt-heart/01-cover-yuanqin.webp?v=20260828-clean-text-2)
+![為什麼冤親債主永遠度不完？](assets/articles/yuanqin-debt-heart/01-cover-yuanqin.webp?v=20261230-clean-text-3)
 
 ## 人一定都有前世的冤親債主嗎？
 
@@ -72,7 +72,7 @@ export const yuanqinDebtHeartArticle = {
 
 所以，不必一直追問上輩子做過什麼。先看這一輩子正在經歷什麼。家裡有沒有很深的糾結，朋友之間有沒有恩怨，愛情與親情有沒有一直拉扯，心裡有沒有很深的嫉妒、憎恨與執著。如果有，需要面對的冤親債主，往往就在這些心念裡。
 
-![最痛那一刀，往往來自最親的人](assets/articles/yuanqin-debt-heart/05-family-grievance.webp?v=20260828-clean-text-2)
+![最痛那一刀，往往來自最親的人](assets/articles/yuanqin-debt-heart/05-family-grievance.webp?v=20261230-clean-text-3)
 
 <!-- paid-only -->`
 };

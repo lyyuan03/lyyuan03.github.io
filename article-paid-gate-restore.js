@@ -37,6 +37,24 @@ function gateReadableArticles(gate) {
   }
 }
 
+function insertGatePreview(section, gate) {
+  let questions = [];
+  try { questions = JSON.parse(gate.dataset.paidPreview || "[]"); } catch { return; }
+  if (!Array.isArray(questions) || !questions.length) return;
+  const box = document.createElement("div");
+  box.className = "paid-next";
+  const heading = document.createElement("h3");
+  heading.textContent = "接下來，這篇文章還會談到……";
+  const list = document.createElement("ul");
+  list.append(...questions.map((question) => {
+    const item = document.createElement("li");
+    item.textContent = String(question);
+    return item;
+  }));
+  box.append(heading, list);
+  section.prepend(box);
+}
+
 function gateIntroMarkup(range) {
   if (!range) return `<h3>解鎖全文</h3>
         <p>本篇前段開放試閱。加入贊助專屬文章閱讀方案後，可閱讀開通日前 30 天起發表的贊助專屬文章，直到方案到期為止。</p>`;
@@ -79,6 +97,13 @@ function installStyles() {
   style.id = "paid-gate-restore-styles";
   style.textContent = `
     [data-paid-gate-restored]{position:relative;margin:28px 0 18px;padding:26px 0 30px;overflow:visible}
+    [data-paid-gate-restored] .paid-lock-stage{position:relative}
+    [data-paid-gate-restored] .paid-next{margin:0 0 34px;padding:24px 0 0;border-top:1px solid rgba(118,85,45,.35);text-align:left}
+    [data-paid-gate-restored] .paid-next h3{margin:0 0 8px;font-size:22px;line-height:1.55;letter-spacing:.02em}
+    [data-paid-gate-restored] .paid-next ul{margin:0;padding:0;list-style:none}
+    [data-paid-gate-restored] .paid-next li{position:relative;padding:11px 0 11px 22px;border-bottom:1px solid rgba(118,85,45,.18);color:#352a20;font-family:'Noto Serif TC',serif;font-size:18px;line-height:1.75}
+    [data-paid-gate-restored] .paid-next li:last-child{border-bottom:0}
+    [data-paid-gate-restored] .paid-next li::before{content:"";position:absolute;left:2px;top:1.55em;width:9px;height:1px;background:#A58254}
     [data-paid-gate-restored] .paid-lock-preview{position:absolute;inset:0;overflow:hidden;opacity:.16;filter:blur(3px);pointer-events:none}
     [data-paid-gate-restored] .paid-lock-preview span{display:block;width:88%;height:12px;margin:0 auto 18px;border-radius:999px;background:rgba(89,79,71,.22)}
     [data-paid-gate-restored] .paid-lock-preview span:nth-child(2n){width:74%}
@@ -137,6 +162,7 @@ function restoredGateMarkup(range) {
   const month3 = plans.month3;
   return `
     <section class="member-lock-zone paid-lock-zone" data-paid-gate-restored aria-label="解鎖贊助專屬全文">
+      <div class="paid-lock-stage">
       <div class="paid-lock-preview" aria-hidden="true">
         <span></span><span></span><span></span><span></span><span></span><span></span>
       </div>
@@ -168,6 +194,7 @@ function restoredGateMarkup(range) {
         <a class="paid-help-link" href="https://t.me/lyyuan" target="_blank" rel="noopener noreferrer">付款完成仍未解鎖｜聯繫行政團隊</a>
         <small class="paid-login-note">請使用付款時登入的 Gmail 閱讀全文。</small>
       </div>
+      </div>
     </section>`;
 }
 
@@ -184,6 +211,7 @@ function upgradeSimpleGates(root = document) {
     const replacement = wrapper.firstElementChild;
     if (!replacement) return;
     fillReadableArticles(replacement, gateReadableArticles(gate));
+    insertGatePreview(replacement, gate);
     gate.replaceWith(replacement);
   });
   return gates.length;
