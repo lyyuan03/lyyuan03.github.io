@@ -1147,6 +1147,12 @@ async function saveArticle(event) {
       previousContentBackupAt: existingData?.content ? serverTimestamp() : null,
       updatedAt: serverTimestamp()
     };
+    if (data.accessType === "paid") {
+      // articles 已發布時任何人都讀得到；付費文章不得把舊的公開欄位（可能含全文）複製成公開備份。
+      // 會員正文的備份只存在受保護的 paidArticleBodies.previousContentBackup。
+      payload.previousContentBackup = "";
+      payload.previousContentBackupAt = null;
+    }
 
     let paidSave = null;
     if (data.accessType === "paid") {
