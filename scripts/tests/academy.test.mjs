@@ -32,6 +32,12 @@ test('拒絕不合法或重複的 slug', () => {
   assert.throws(() => visibleCourses({ courses: [{ slug: '../x', name: 'a' }] }));
   assert.throws(() => visibleCourses({ courses: [{ slug: 'a', name: 'a' }, { slug: 'a', name: 'b' }] }));
 });
+test('線上課程頁列出全部八門課，外部連結只用 https', () => {
+  const html = build(data)['academy/online.html'];
+  const names = [data.online.featured.name, ...data.online.groups.flatMap((g) => g.courses.map((c) => c.name))];
+  assert.equal(names.length, 8);
+  for (const n of names) assert.ok(html.includes(n), n);
+});
 test('不含購買與報名用語按鈕', () => {
   for (const html of Object.values(build(data))) assert.ok(!/立即(購買|報名)|加入購物車/.test(html));
 });

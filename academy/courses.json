@@ -2,7 +2,12 @@
   "academy": {
     "name": "靈元院・修習學院",
     "nameEn": "LYY ACADEMY",
-    "heroImage": { "src": "/assets/photos/16-daily-meditation-room.webp", "width": 1600, "height": 1066, "alt": "靈元院靜修空間，垂幔後方是整面窗光" },
+    "heroImage": {
+      "src": "/assets/photos/16-daily-meditation-room.webp",
+      "width": 1600,
+      "height": 1066,
+      "alt": "靈元院靜修空間，垂幔後方是整面窗光"
+    },
     "intro": [
       "靈元院將多年累積的靈修思想、修習經驗與實務觀察，逐步整理為具有學習脈絡的系列課程。",
       "從基礎觀念、元神探索，到感應辨識與日常修習，學習者可依照自身的修習階段，選擇適合的課程，建立對靈修更完整的理解。",
@@ -12,38 +17,237 @@
       "title": "修習學院理念",
       "quote": "以喚醒元神靈性為靈修根本，提供自修者一個心靈棲居靜修之所。",
       "source": "靈元院緣起與法脈",
-      "image": { "src": "/assets/photos/17-daily-bodhi-art.webp", "width": 1600, "height": 1066, "alt": "窗邊柱面上的金色菩提葉畫作" }
+      "image": {
+        "src": "/assets/photos/17-daily-bodhi-art.webp",
+        "width": 1600,
+        "height": 1066,
+        "alt": "窗邊柱面上的金色菩提葉畫作"
+      }
     },
     "faq": [
-      { "q": "課程什麼時候開放？", "a": "各項課程正陸續規劃與建構中，正式開放時間將另行公告。" },
-      { "q": "現在可以報名或購買嗎？", "a": "現階段尚未開放購買與報名。" }
+      {
+        "q": "系列課程什麼時候開放？",
+        "a": "各項系列課程正陸續規劃與建構中，正式開放時間將另行公告。"
+      },
+      {
+        "q": "現在有可以上的課嗎？",
+        "a": "有。線上課程頁列出的預錄課程，可以由各課的報名連結前往報名。"
+      }
     ]
   },
   "courses": [
     {
-      "slug": "foundations", "name": "靈修基礎與入門", "status": "building", "order": 10,
+      "slug": "foundations",
+      "name": "靈修基礎與入門",
+      "status": "building",
+      "order": 10,
       "summary": "認識靈修的基本觀念、修習方向，以及初學者常見的疑問。",
-      "cover": { "src": "/assets/photos/02-dried-flowers.webp", "width": 1200, "height": 800, "alt": "青銅花器中的乾燥花與老木柱", "position": "40% 60%", "placeholder": true }
+      "cover": {
+        "src": "/assets/photos/02-dried-flowers.webp",
+        "width": 1200,
+        "height": 800,
+        "alt": "青銅花器中的乾燥花與老木柱",
+        "position": "40% 60%",
+        "placeholder": true
+      }
     },
     {
-      "slug": "yuanshen", "name": "元神覺醒與自我探索", "status": "building", "order": 20,
+      "slug": "yuanshen",
+      "name": "元神覺醒與自我探索",
+      "status": "building",
+      "order": 20,
       "summary": "以元神、靈性意識及自我認識為核心，建立對自身靈性發展的理解。",
-      "cover": { "src": "/assets/photos/14-daily-water-plant.webp", "width": 1600, "height": 1066, "alt": "玻璃瓶中的水生植物", "position": "70% 50%", "placeholder": true }
+      "cover": {
+        "src": "/assets/photos/14-daily-water-plant.webp",
+        "width": 1600,
+        "height": 1066,
+        "alt": "玻璃瓶中的水生植物",
+        "position": "70% 50%",
+        "placeholder": true
+      }
     },
     {
-      "slug": "discernment", "name": "靈感、感應與通靈辨識", "status": "building", "order": 30,
+      "slug": "discernment",
+      "name": "靈感、感應與通靈辨識",
+      "status": "building",
+      "order": 30,
       "summary": "探討靈感、感應及通靈現象，建立基本的辨識觀念。",
-      "cover": { "src": "/assets/photos/15-daily-bamboo-blinds.webp", "width": 1600, "height": 1066, "alt": "暖光透過竹簾映照枝影", "position": "65% 50%", "placeholder": true }
+      "cover": {
+        "src": "/assets/photos/15-daily-bamboo-blinds.webp",
+        "width": 1600,
+        "height": 1066,
+        "alt": "暖光透過竹簾映照枝影",
+        "position": "65% 50%",
+        "placeholder": true
+      }
     },
     {
-      "slug": "meditation", "name": "靜坐、氣與意識的修習", "status": "building", "order": 40,
+      "slug": "meditation",
+      "name": "靜坐、氣與意識的修習",
+      "status": "building",
+      "order": 40,
       "summary": "認識靜坐、身體、氣與意識之間的關係，以及修習過程中的觀察方向。",
-      "cover": { "src": "/assets/course-awakening-practice.webp", "width": 1728, "height": 896, "alt": "香爐上升起的煙", "placeholder": true }
+      "cover": {
+        "src": "/assets/course-awakening-practice.webp",
+        "width": 1728,
+        "height": 896,
+        "alt": "香爐上升起的煙",
+        "placeholder": true
+      }
     },
     {
-      "slug": "daily-life", "name": "靈修與日常生活實踐", "status": "building", "order": 50,
+      "slug": "daily-life",
+      "name": "靈修與日常生活實踐",
+      "status": "building",
+      "order": 50,
       "summary": "探討如何將靈修思想融入家庭、人際關係、工作及日常生活。",
-      "cover": { "src": "/assets/photos/01-twig-vase.webp", "width": 1200, "height": 804, "alt": "碎石上的小陶瓶與一枝綠葉", "position": "65% 60%", "placeholder": true }
+      "cover": {
+        "src": "/assets/photos/01-twig-vase.webp",
+        "width": 1200,
+        "height": 804,
+        "alt": "碎石上的小陶瓶與一枝綠葉",
+        "position": "65% 60%",
+        "placeholder": true
+      }
     }
-  ]
+  ],
+  "online": {
+    "title": "線上課程",
+    "lead": "你現在最想解開哪一個問題？",
+    "note": "全部是預錄課程，可以自己安排時間觀看。",
+    "heroImage": {
+      "src": "/assets/photos/03-hall-banners.webp",
+      "width": 1200,
+      "height": 863,
+      "alt": "靈元院道場內的垂幔"
+    },
+    "featured": {
+      "name": "跟靈乩前輩學靈修的兩堂必修課",
+      "question": "乩童和靈乩，是同一件事嗎？",
+      "summary": "從台灣民間信仰與前輩經驗，把容易混在一起的說法拆開來看。",
+      "facts": [
+        "2 堂課",
+        "約 4 小時",
+        "附課程 PPT"
+      ],
+      "lessons": [
+        "你所不知道的靈修模式",
+        "靈乩前輩的修行祕密"
+      ],
+      "detail": "/courses/lingji-practice.html",
+      "url": "https://page.cashier.ecpay.com.tw/forms/bsVA",
+      "image": {
+        "src": "/assets/photos/05-buddha-class.webp",
+        "width": 800,
+        "height": 600,
+        "alt": "木雕佛首與後方靜坐的學員"
+      }
+    },
+    "groups": [
+      {
+        "id": "spiritual",
+        "title": "先把靈修弄懂",
+        "lead": "名詞很多沒關係，先一個個說清楚。",
+        "image": {
+          "src": "/assets/photos/17-daily-bodhi-art.webp",
+          "width": 1600,
+          "height": 1066,
+          "alt": "窗邊柱面上的金色菩提葉畫作"
+        },
+        "courses": [
+          {
+            "name": "宇色的靈修思路",
+            "spec": "12 單元，約 120 分鐘",
+            "line": "元神、啟靈、靈動、靈語，一次整理。",
+            "url": "https://page.cashier.ecpay.com.tw/forms/bsVA",
+            "label": "前往報名頁"
+          },
+          {
+            "name": "靈動的奧祕",
+            "spec": "2 集",
+            "line": "身體自己動起來，究竟發生了什麼？",
+            "url": "https://page.cashier.ecpay.com.tw/forms/bsVA",
+            "label": "前往報名頁"
+          }
+        ]
+      },
+      {
+        "id": "life",
+        "title": "把覺醒帶回生活",
+        "lead": "醒來之後，還是要好好過日子。",
+        "image": {
+          "src": "/assets/photos/14-daily-water-plant.webp",
+          "width": 1600,
+          "height": 1066,
+          "alt": "窗前的玻璃水生植物瓶",
+          "position": "70% 50%"
+        },
+        "courses": [
+          {
+            "name": "《請問覺醒》靈魂覺醒",
+            "spec": "3 小時 9 分鐘",
+            "line": "醒來之後，怎麼繼續過生活？",
+            "url": "https://maplebook.kaik.io/learning/soulawakening",
+            "label": "前往課程頁"
+          },
+          {
+            "name": "《請問財富》財富豐盛",
+            "spec": "2 堂，約 1 小時",
+            "line": "整理金錢、價值與匱乏。",
+            "url": "https://page.cashier.ecpay.com.tw/forms/bsVA",
+            "label": "前往報名頁"
+          },
+          {
+            "name": "《請問愛》愛的關係",
+            "spec": "4 堂",
+            "line": "重新看見自己如何愛人與被愛。",
+            "url": "https://page.cashier.ecpay.com.tw/forms/bsVA",
+            "label": "前往報名頁"
+          }
+        ]
+      },
+      {
+        "id": "wellness",
+        "title": "先照顧好身體與心",
+        "lead": "最近累了，就先讓自己喘口氣。",
+        "image": {
+          "src": "/assets/photos/15-daily-bamboo-blinds.webp",
+          "width": 1600,
+          "height": 1066,
+          "alt": "暖光透過竹簾映照枝影",
+          "position": "65% 50%"
+        },
+        "courses": [
+          {
+            "name": "身心療遇養護 4 堂必修課",
+            "spec": "食療 2 堂、補品 2 堂",
+            "line": "身體穩了，心才有空間安定。",
+            "url": "https://page.cashier.ecpay.com.tw/forms/bsVA",
+            "label": "前往報名頁"
+          },
+          {
+            "name": "靜心排毒與身心修煉",
+            "spec": "2 集",
+            "line": "讓腦中的聲音慢慢安靜下來。",
+            "url": "https://page.cashier.ecpay.com.tw/forms/bsVA",
+            "label": "前往報名頁"
+          }
+        ]
+      }
+    ],
+    "before": [
+      {
+        "t": "準備可以登入的 Gmail",
+        "d": "課程依報名資料開通。"
+      },
+      {
+        "t": "開通後 30 天內觀看",
+        "d": "替自己留幾個安靜的時段。"
+      },
+      {
+        "t": "可以先選一堂",
+        "d": "從現在最需要的地方開始。"
+      }
+    ]
+  }
 }

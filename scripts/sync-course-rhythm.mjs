@@ -16,6 +16,7 @@ const pages = [
   'courses/lingji-practice.html',
   'courses/lecture-series.html',
   'academy/index.html',
+  'academy/online.html',
   'academy/foundations.html',
   'academy/yuanshen.html',
   'academy/discernment.html',
