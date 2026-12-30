@@ -23,7 +23,7 @@
     {
       "slug": "foundations", "name": "靈修基礎與入門", "status": "building", "order": 10,
       "summary": "認識靈修的基本觀念、修習方向，以及初學者常見的疑問。",
-      "cover": { "src": "/assets/photos/04-zhongdao.webp", "width": 1130, "height": 1040, "alt": "木框中的「中道」書法", "placeholder": true }
+      "cover": { "src": "/assets/photos/02-dried-flowers.webp", "width": 1200, "height": 800, "alt": "青銅花器中的乾燥花與老木柱", "position": "40% 60%", "placeholder": true }
     },
     {
       "slug": "yuanshen", "name": "元神覺醒與自我探索", "status": "building", "order": 20,
