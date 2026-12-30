@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+// 修習學院頁面產生器：academy/courses.json（資料）＋本檔（版型）→ academy/*.html
+// 用法：node scripts/build-academy.mjs          產生頁面
+//       node scripts/build-academy.mjs --check  只比對，不一致就以非 0 結束
+// 導覽列取自 courses/index.html、頁尾取自 partials/site-footer.html，不另寫一份。
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const root = new URL('..', import.meta.url);
+const read = (p) => readFileSync(new URL(p, root), 'utf8');
+const hash = (s) => createHash('sha1').update(s).digest('hex').slice(0, 8);
+
+export const STATUS = { building: '課程建構中' };
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const has = (v) => Array.isArray(v) ? v.length > 0 : Boolean(v && String(v).trim());
+const safeUrl = (u) => /^\/(?!\/)/.test(u || '') || /^https:\/\//.test(u || '') ? u : '';
+const paras = (v) => [].concat(v).filter(has).map((t) => `<p>${esc(t)}</p>`).join('\n');
+const list = (v) => `<ul>${v.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+const status = (c) => `<span class="ac-status">${esc(STATUS[c.status] || STATUS.building)}</span>`;
+const href = (c) => `/academy/${c.slug}.html`;
+const img = (i, extra = '') => `<img src="${esc(i.src)}" alt="${esc(i.alt)}" width="${Number(i.width) || 1600}" height="${Number(i.height) || 1066}"${i.position ? ` style="object-position:${esc(i.position)}"` : ''} ${extra}>`;
+
+export function visibleCourses(data) {
+  const out = data.courses.filter((c) => c.visible !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const seen = new Set();
+  for (const c of out) {
+    if (!SLUG.test(c.slug || '') || c.slug === 'index' || seen.has(c.slug)) throw new Error(`課程 slug 不合法或重複：${c.slug}`);
+    if (!has(c.name)) throw new Error(`課程缺少名稱：${c.slug}`);
+    seen.add(c.slug);
+  }
+  return out;
+}
+
+function chrome() {
+  const nav = read('courses/index.html').match(/<nav class="global-site-nav"[\s\S]*?<\/nav>/)?.[0];
+  if (!nav) throw new Error('找不到 courses/index.html 的全站導覽列');
+  const clean = nav.replace(/ is-active/g, '').replace(/ aria-current="page"/g, '');
+  const footer = read('partials/site-footer.html').trim();
+  return {
+    nav: clean,
+    footer,
+    footerCss: `<link rel="stylesheet" href="/site-footer.css?v=${hash(Buffer.concat([readFileSync(new URL('site-footer.css', root)), Buffer.from(footer)]))}">`,
+    rhythmCss: `<link rel="stylesheet" href="/course-rhythm.css?v=${hash(read('course-rhythm.css'))}">`,
+    token: hash(read('academy/academy.css') + read('academy/academy.js')),
+  };
+}
+
+function page({ title, description, path, body, ui }) {
+  return `<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#080d07">
+<link rel="canonical" href="https://lyyuan.tw${path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="靈元院">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="https://lyyuan.tw${path}">
+<meta property="og:image" content="https://lyyuan.tw/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap">
+<script src="/analytics-config.js"></script>
+<script src="/analytics.js" defer></script>
+<link rel="stylesheet" href="/site-navigation.css?v=20261230-academy-1">
+<link rel="stylesheet" href="/academy/academy.css?v=${ui.token}">
+${ui.footerCss}
+${ui.rhythmCss}
+</head>
+<body class="ac">
+<a class="ac-skip" href="#main">跳到主要內容</a>
+${ui.nav}
+<script type="module" src="/site-auth-nav.js?v=20261115-zodiac-status-2"></script>
+<main id="main">
+${body}
+</main>
+${ui.footer}
+<script src="/site-navigation.js?v=20261230-academy-1" defer></script>
+<script src="/academy/academy.js?v=${ui.token}" defer></script>
+</body>
+</html>
+`;
+}
+
+const teacherOf = (c) => {
+  if (!c.teacher) return null;
+  if (c.teacher === 'osel') {
+    const t = JSON.parse(read('partials/course-instructor.config.json'));
+    return { name: t.name, image: { src: t.image, alt: t.alt, width: 2560, height: 1440 }, bio: [t.paragraphs[0]] };
+  }
+  return c.teacher;
+};
+
+const teacherBlock = (t, heading) => `<section class="section ac-teacher" data-reveal>
+<div class="ac-wrap ac-teacher-grid">
+<figure>${img(t.image, 'loading="lazy"')}</figure>
+<div><h2>${esc(heading)}</h2><p class="ac-teacher-name">${esc(t.name)}</p>${paras(t.bio)}</div>
+</div>
+</section>`;
+
+const faqBlock = (faq, heading) => `<section class="section ac-faq" data-reveal>
+<div class="ac-wrap ac-split"><h2>${esc(heading)}</h2>
+<div>${faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n')}</div></div>
+</section>`;
+
+export function renderHome(data, ui = chrome()) {
+  const a = data.academy;
+  const courses = visibleCourses(data);
+  const osel = teacherOf({ teacher: 'osel' });
+  const entries = courses.map((c) => `<li class="ac-entry">
+<a href="${href(c)}">
+<figure>${img(c.cover, 'loading="lazy"')}${c.cover.placeholder ? '<figcaption>暫用圖片</figcaption>' : ''}</figure>
+<div class="ac-entry-text"><h3>${esc(c.name)}</h3><p>${esc(c.summary)}</p>${status(c)}<span class="ac-more">閱讀課程介紹</span></div>
+</a>
+</li>`).join('\n');
+  const body = `<header class="ac-hero">
+<div class="ac-hero-grid">
+<div class="ac-hero-copy">
+<h1><span class="ac-house">靈元院<span aria-hidden="true">・</span></span>修習學院</h1>
+<p class="ac-en" lang="en">${esc(a.nameEn)}</p>
+<div class="ac-intro">${paras(a.intro)}</div>
+<a class="ac-button" href="#courses">探索修習課程</a>
+</div>
+<figure class="ac-hero-photo">${img(a.heroImage, 'fetchpriority="high"')}</figure>
+</div>
+</header>
+<section class="section ac-concept" data-reveal>
+<div class="ac-wrap ac-concept-grid">
+<h2>${esc(a.concept.title)}</h2>
+<figure>${img(a.concept.image, 'loading="lazy"')}</figure>
+<blockquote><p>${esc(a.concept.quote)}</p><cite>${esc(a.concept.source)}</cite></blockquote>
+</div>
+</section>
+<section class="section ac-courses" id="courses" aria-labelledby="courses-title">
+<div class="ac-wrap">
+<div class="ac-heading"><h2 id="courses-title">課程總覽</h2><p class="section-intro">以下課程名稱與簡介為暫定內容。</p></div>
+<ul class="ac-list">
+${entries}
+</ul>
+</div>
+</section>
+${teacherBlock(osel, '授課老師')}
+${has(a.faq) ? faqBlock(a.faq, '常見問題') : ''}
+<nav class="ac-colophon" aria-label="靈元院其他入口">
+<div class="ac-wrap">
+<p>修習學院</p>
+<ul>
+<li><a href="/courses/">現有課程</a></li>
+<li><a href="/articles.html">文選</a></li>
+<li><a href="/books.html">宇色靈修著作</a></li>
+<li><a href="/membership.html">會員</a></li>
+<li><a href="https://t.me/lyyuan" target="_blank" rel="noopener noreferrer">行政聯絡</a></li>
+</ul>
+</div>
+</nav>`;
+  return page({ title: '修習學院｜靈元院', description: a.intro[0], path: '/academy/', body, ui });
+}
+
+export function renderCourse(data, course, ui = chrome()) {
+  const c = course;
+  const sec = (title, html) => `<section class="section ac-block" data-reveal><div class="ac-wrap ac-split"><h2>${title}</h2><div>${html}</div></div></section>`;
+  const facts = [['授課方式', c.format], ['課程時數', c.hours], ['課程費用', c.price], ['觀看期限', c.accessPeriod]].filter(([, v]) => has(v));
+  const preview = c.preview && safeUrl(c.preview.url);
+  const materials = (c.materials || []).filter(has);
+  const teacher = teacherOf(c);
+  const related = (c.related || visibleCourses(data).map((x) => x.slug))
+    .filter((s) => s !== c.slug).map((s) => visibleCourses(data).find((x) => x.slug === s)).filter(Boolean);
+  const blocks = [
+    has(c.intro) && sec('課程核心介紹', paras(c.intro)),
+    teacher && teacherBlock(teacher, '授課老師'),
+    has(c.audience) && sec('適合修習對象', list(c.audience)),
+    has(c.prerequisites) && sec('修習前置條件', list(c.prerequisites)),
+    has(c.goals) && sec('學習目標', list(c.goals)),
+    has(c.chapters) && sec('課程章節', `<ol class="ac-chapters">${c.chapters.map((h) => `<li><h3>${esc(h.title)}</h3>${has(h.lessons) ? list(h.lessons) : ''}</li>`).join('')}</ol>`),
+    facts.length > 0 && sec('上課資訊', `<dl class="ac-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`),
+    preview && sec('試閱內容', `<p><a href="${esc(preview)}">${esc(c.preview.title || '閱讀試閱')}</a></p>`),
+    // 講義只列名稱；下載連結須等課程權限完成後由受保護儲存提供，不得放公開網址。
+    materials.length > 0 && sec('課程講義', list(materials)),
+    has(c.notices) && sec('修習注意事項', list(c.notices)),
+    has(c.faq) && faqBlock(c.faq, '常見問題'),
+  ].filter(Boolean).join('\n');
+  const body = `<header class="ac-course-hero">
+<div class="ac-wrap">
+<p class="ac-crumb"><a href="/academy/">修習學院</a></p>
+<h1>${esc(c.name)}</h1>
+<p class="ac-lead">${esc(c.summary)}</p>
+<p>${status(c)}</p>
+</div>
+${c.cover ? `<figure>${img(c.cover, 'fetchpriority="high"')}${c.cover.placeholder ? '<figcaption>暫用圖片</figcaption>' : ''}</figure>` : ''}
+</header>
+${blocks}
+${related.length ? `<section class="section ac-related"><div class="ac-wrap ac-split"><h2>其他課程</h2><ul>${related.map((r) => `<li><a href="${href(r)}"><span>${esc(r.name)}</span>${status(r)}</a></li>`).join('')}</ul></div></section>` : ''}
+<div class="ac-back"><a class="ac-button ac-button-quiet" href="/academy/#courses">回到課程總覽</a></div>`;
+  return page({ title: `${c.name}｜靈元院・修習學院`, description: c.summary, path: href(c), body, ui });
+}
+
+export function build(data) {
+  const ui = chrome();
+  const pages = { 'academy/index.html': renderHome(data, ui) };
+  for (const c of visibleCourses(data)) pages[`academy/${c.slug}.html`] = renderCourse(data, c, ui);
+  return pages;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const check = process.argv.includes('--check');
+  const pages = build(JSON.parse(read('academy/courses.json')));
+  const bad = [];
+  for (const [p, html] of Object.entries(pages)) {
+    const url = new URL(p, root);
+    if (!existsSync(url) || read(p) !== html) {
+      if (check) bad.push(p); else writeFileSync(url, html);
+    }
+  }
+  const stale = readdirSync(new URL('academy/', root)).filter((f) => f.endsWith('.html') && !pages[`academy/${f}`]);
+  if (stale.length) console.warn(`下列頁面已無對應課程，請自行確認後移除：${stale.join('、')}`);
+  if (bad.length) { console.error(`頁面與資料不一致：${bad.join('、')}`); process.exit(1); }
+  console.log(check ? '修習學院頁面檢查通過' : `已產生 ${Object.keys(pages).length} 頁`);
+}
