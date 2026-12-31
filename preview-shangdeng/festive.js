@@ -76,20 +76,20 @@
     /* A. 報名表開頭：春滿福（直幅，維持原比例，旁邊配文字） */
     put(head || document.querySelector('section.panel.reveal'), 'before',
       '<section class="yd-feature" aria-label="點亮心燈"><div class="yd-feature__txt"><h2>點亮心燈</h2><p>新春伊始，金光遍照，道場點起新年第一盞光明。</p><p>邀請您以一盞燈祈福迎新，為自己與家人點亮平安、接引新年吉祥。</p></div>' +
-      fig('sd-a', 'img/lighting-lamp.webp', 1100, 941, '法師於法儀中點燃供燈', '', '') + '</section>', 'div');
+      fig('sd-a sd-real', 'img/lighting-lamp.webp', 1100, 941, '法師於法儀中點燃供燈', '靈元院歷年實景拍攝', '目前閉院期間，暫不對外開放參訪') + '</section>', 'div');
     /* B. 登記人資料之後：法儀現場，與欄位左右切齊 */
     var name = document.getElementById('name'), first = name && name.closest('.panel');
-    put(first, 'after', fig('sd-line', 'img/ceremony.webp', 1390, 941, '法師持香主持法儀', '', ''));
+    put(first, 'after', fig('sd-line sd-real', 'img/ceremony.webp', 1390, 941, '法師持香主持法儀', '靈元院歷年實景拍攝', '目前閉院期間，暫不對外開放參訪'));
     /* C. 選擇燈別：靈元院門面與花藝（在欄位內，不加框）；02 與 03 之間穿插金燭與供花 */
-    put(document.querySelector('#lanterns .sectionline'), 'after', fig('yd-ph--band', 'img/entrance.webp', 1000, 750, '靈元院門面與新春花藝', '', ''));
+    put(document.querySelector('#lanterns .sectionline'), 'after', fig('yd-ph--band sd-real', 'img/entrance.webp', 1000, 750, '靈元院門面與新春花藝', '靈元院歷年實景拍攝', '目前閉院期間，暫不對外開放參訪'));
     put(document.getElementById('lanterns'), 'after', fig('sd-line', 'img/candle-flowers.webp', 1300, 975, '供桌上的金色蠟燭與供花', '', ''));
     /* D. 建院隨喜功德：建院工程現場 */
-    put(document.querySelector('#donationSection > h3'), 'after', fig('yd-ph--band', '/assets/photos/09-site-crane.webp', 1200, 754, '靈元院建院工程，模板與吊裝施工現場', '', ''));
+    put(document.querySelector('#donationSection > h3'), 'after', fig('yd-ph--band sd-real', '/assets/photos/09-site-crane.webp', 1200, 754, '靈元院建院工程，模板與吊裝施工現場', '靈元院建院工程實景拍攝', '目前閉院期間，暫不對外開放參訪'));
     /* E. 明細之前：梅花特寫 */
     var review = document.getElementById('review');
     put(review, 'before', fig('yd-ph--wide', 'img/plum.webp', 1536, 1024, '梅花特寫', '', ''));
     /* F. 匯款確認之前：道場新春布置 */
-    put(review, 'after', fig('sd-room', 'img/spring-room.webp', 1300, 975, '靈元院道場新春布置', '', ''));
+    put(review, 'after', fig('sd-room sd-real', 'img/spring-room.webp', 1300, 975, '靈元院道場新春布置', '靈元院歷年實景拍攝', '目前閉院期間，暫不對外開放參訪'));
   }
   /* 燈別按鈕配色（同功德項目表：紅、金、藍、綠）：依燈名標記，不受後台排序影響 */
   var TONES = [['無極老母', 'red'], ['瑤池金母', 'gold'], ['觀音', 'blue'], ['太歲', 'green']];
