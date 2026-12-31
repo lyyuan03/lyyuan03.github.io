@@ -240,3 +240,13 @@ body.signup-page .mobiletotal{background:#f3e9d3;border-top:1px solid #a58254;co
 /* 頁首頁尾：還原首頁的基準字級，並拿掉舊特效塞進頁尾的光點，版面與首頁一致 */
 html body.signup-page :is(.global-site-nav,#site-auth-bar,#site-canonical-footer){font-size:16px;line-height:1.8;letter-spacing:.04em;color:#f5f0e8}
 body.signup-page #site-canonical-footer>i{display:none}
+/* 手機導覽字級與選單位置：同 site-atelier.css 的首頁規則 */
+@media(max-width:768px){
+  html body.signup-page .global-nav-link,html body.signup-page .global-nav-trigger{font-size:clamp(11px,3.35vw,14px)!important;letter-spacing:0!important}
+  html body.signup-page .global-nav-dropdown a{font-size:14px!important;padding-top:11px!important;padding-bottom:11px!important}
+  html body.signup-page .global-nav-sublist a{font-size:13.5px!important}
+  html body.signup-page .global-nav-group{font-size:12px!important}
+  /* 登入列固定在導覽下方，選單改由登入列下緣展開，避免第一項被遮住 */
+  html body.signup-page.site-auth-enabled .global-nav-dropdown{top:calc(100% + 58px)!important}
+  html body.signup-page.site-auth-enabled .global-nav-activity-menu{top:116px!important;max-height:calc(100vh - 128px)!important;overflow-y:auto!important}
+}
