@@ -217,3 +217,5 @@ body.signup-page .yd-tabs .yd-tab-count{background:#7b3529}
 body.signup-page .required-star{color:#8a3b2d!important}
 html body.signup-page #annualFlipDigits :is(.annual-flip__number,.annual-flip__top,.annual-flip__bottom){color:#7d3529!important}
 html body.signup-page #annualFlipDigits :is(.annual-flip__top,.annual-flip__bottom){background:#f3ebdc!important}
+/* 16. 彩帶寬度為整個視窗，裁掉直向捲軸占去的寬度，避免出現橫向捲軸 */
+body.signup-page #front{overflow-x:clip}
