@@ -1,0 +1,74 @@
+/* 116年(丁未) 金光遍照 上燈祈福法儀專用樣式（疊在 style.css 之上；複製自 preview-yuandeng） */
+.yd-banner-slot{max-width:1120px;margin:0 auto;border:1px solid #c9a06370;border-radius:6px;overflow:hidden;background:#0a100c0d}
+.yd-banner-slot img{display:block;width:100%;height:auto}
+.yd-banner-slot.empty{aspect-ratio:2033/774;min-height:150px;display:grid;place-items:center;border-style:dashed;border-color:var(--line)}
+.yd-banner-empty{display:grid;gap:6px;text-align:center;padding:18px;color:var(--gold);font-family:var(--serif)}
+.yd-banner-empty span{font-size:14px;letter-spacing:.3em;opacity:.85}
+.yd-banner-empty strong{font-size:clamp(20px,4.6vw,38px);font-weight:600;letter-spacing:.18em}
+.yd-hero-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.yd-family .yd-options{padding-top:6px}
+/* 燈首／個人燈列：版型沿用太歲燈 .lamp 列（勾選框＋圖示＋標題＋金額，勾選後展開 .people 詳細框） */
+.yd-option{border:1px solid #c9a06330;border-radius:9px;background:#f8f2e7;margin:10px 0;transition:border-color .25s ease,box-shadow .25s ease,background .25s ease}
+.yd-option.on{border-color:#C9A063;background:linear-gradient(165deg,#fff5da 0%,#f8e0a6 58%,#f1cd84 100%);box-shadow:0 0 22px #f0b44a35}
+.yd-option .yd-opt-head{margin:0;border-bottom:0;font-size:inherit}
+.yd-option .yd-names{border-top:1px solid var(--line)}
+.review td.n{text-align:right;white-space:nowrap}
+.review tr.total td{font-weight:600;color:var(--gold);border-top:1px solid var(--line)}
+#profileNote p{margin:0 0 8px}
+
+
+/* ── 修正 1：右側浮動「限定選物」按鈕不遮住卡片右側文字（桌機）：捲動時縮成貼邊半圓，停止捲動後展開（見 app.js） ── */
+@media (min-width:741px){
+  .exclusive-float{transition:transform .35s ease,border-radius .35s ease,box-shadow .2s ease}
+  .exclusive-float.yd-dock{transform:translate(calc(100% + 18px - 30px),-50%);border-radius:999px 0 0 999px}
+  .exclusive-float.yd-dock>*{opacity:0;transition:opacity .2s ease}
+  .exclusive-float.yd-dock:hover,.exclusive-float.yd-dock:focus-visible{transform:translateY(-50%);border-radius:15px}
+  .exclusive-float.yd-dock:hover>*,.exclusive-float.yd-dock:focus-visible>*{opacity:1}
+}
+/* ── 修正 2：頂部固定列（導覽＋會員登入列）改為不透明底，下方內容文字不再透出 ── */
+html:root body.signup-page .global-site-nav,
+html:root body.signup-page .global-site-nav .global-nav-dropdown,
+html:root body.signup-page.site-auth-enabled #site-auth-bar,
+html:root body.signup-page.site-auth-enabled #site-auth-bar .site-account-menu{
+  background:#faf6ee!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* 燈首／個人燈列沿用彩色燈照片圖示：不讓 newyear-fx 的一次性光暈動畫套在照片上 */
+html.fx-on .yd-option.fx-lit-pulse .lamp-icon::before,html.fx-on .yd-option.fx-lit-pulse .lamp-icon svg{animation:none!important}
+
+/* ── 燈別分頁（沿用太歲燈 .tabs 底線樣式）＋ 燈首／個人燈卡片 ── */
+.yd-tabs{margin-top:4px}
+.yd-tabs button{flex:1 1 0;min-width:0;white-space:normal;line-height:1.45;padding:10px 6px;font-size:clamp(12px,3.3vw,15px);cursor:pointer}
+.yd-tabs .yd-tab-count{display:inline-block;margin-left:5px;min-width:18px;padding:0 5px;border-radius:9px;background:#B5302A;color:#fff;font:normal 11px/18px var(--sans);text-align:center;vertical-align:1px}
+.yd-tabs .yd-tab-count[hidden]{display:none}
+.yd-family .yd-options{padding-top:0}
+.yd-option .yd-opt-head .lamp-name small{display:block}
+.yd-option .yd-opt-head .price{margin-left:auto;white-space:nowrap}
+
+/* ── 功德項目表圖：位於「一盞燈，一份誠心」照片下方；相紙邊框與該照片一致，圖片依原比例完整顯示（不裁切） ── */
+.yd-merit{position:relative;margin:0 0 20px;overflow:hidden;border-radius:6px;background:#f6ecd6;line-height:0;
+  box-shadow:0 0 0 1px #8a5f2277,0 0 0 6px #f7f0e1,0 0 0 7px #c9a06355,0 14px 28px #3a1a0a44,0 30px 60px #3a1a0a22}
+.yd-merit img{display:block;width:100%;height:auto}
+
+/* ── 功德項目表：點圖放大提示＋燈箱 ── */
+.yd-merit-open{position:relative;display:block;width:100%;padding:0;margin:0;border:0;background:none;cursor:zoom-in;font:inherit;line-height:0;-webkit-tap-highlight-color:transparent}
+.yd-merit-open:focus-visible{outline:3px solid #B5302A;outline-offset:-3px}
+.yd-merit-hint{position:absolute;right:10px;bottom:10px;padding:3px 11px;border-radius:999px;background:#2a1a0cb8;color:#fbe9b4;font:500 12px/1.7 var(--sans);letter-spacing:.12em;pointer-events:none}
+.yd-lb{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:#0a0604ee;opacity:0;transition:opacity .25s ease}
+.yd-lb[hidden]{display:none}
+.yd-lb.yd-lb-on{opacity:1}
+.yd-lb-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:2;padding:8px 20px;border:1px solid #c9a063;border-radius:999px;background:#2a1a0ce6;color:#fbe9b4;font:600 15px/1.5 var(--sans);letter-spacing:.2em;cursor:pointer}
+.yd-lb-close:focus-visible{outline:3px solid #fbe9b4;outline-offset:2px}
+.yd-lb-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:contain;display:flex;padding:56px 12px 20px}
+.yd-lb-img{display:block;margin:auto;width:min(100%,1054px);height:auto;border-radius:4px;box-shadow:0 10px 40px #000a}
+@media (max-width:740px){.yd-lb-scroll{padding:56px 6px 16px}}
+html.yd-lb-lock{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.yd-lb{transition:none}}
+
+/* ── 02 下方：答謝仙佛內容（選填） ── */
+.yd-thanks{margin-top:22px}
+.yd-thanks .hint{margin:2px 0 8px}
+.yd-thanks textarea{min-height:110px}
+
+/* 116 年上燈：Banner／細項文宣品預留位（待替換）。正式圖到位後，改回圖片路徑即可，這段樣式可保留或刪除。 */
+.yd-ph--ph img{object-fit:contain!important;object-position:center!important}
+.yd-ph--ph figcaption{display:none}
+.yd-ph--ph::after{display:none}

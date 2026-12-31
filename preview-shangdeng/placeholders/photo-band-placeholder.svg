@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="細項文宣品預留位（待替換）">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf6ea"/><stop offset="1" stop-color="#f1e4c8"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect x="40.0" y="31.5" width="1520.0" height="837.0" rx="14" fill="none" stroke="#c9a063" stroke-width="3" stroke-dasharray="14 10"/>
+  <rect x="64.0" y="49.5" width="1472.0" height="801.0" rx="10" fill="none" stroke="#a58254" stroke-width="1" opacity=".55"/>
+  <g fill="none" stroke="#c9a063" stroke-width="3" stroke-linejoin="round">
+    <path d="M760.4 348.8 q39.6 -61.6 79.2 0 q-8.8 48.4 -39.6 55.0 q-30.8 -6.6 -39.6 -55.0 z"/>
+    <path d="M800.0 304.8 q15.4 -26.4 0 -44.0" stroke-linecap="round"/>
+  </g>
+  <text x="800.0" y="467.6" text-anchor="middle" font-family="'Noto Serif TC','Songti TC',serif" font-size="44" font-weight="600" fill="#6b4a1e" letter-spacing="2">細項文宣品預留位（待替換）</text>
+  <text x="800.0" y="516.0" text-anchor="middle" font-family="'Noto Serif TC','Songti TC',serif" font-size="24" fill="#8a6532" letter-spacing="3">橫式文宣</text>
+  <text x="800.0" y="560.0" text-anchor="middle" font-family="'Noto Sans TC',sans-serif" font-size="19" fill="#9a7a4a">建議比例 16 : 9</text>
+</svg>
