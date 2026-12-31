@@ -80,11 +80,11 @@
     /* B. 登記人資料之後：法儀現場，與欄位左右切齊 */
     var name = document.getElementById('name'), first = name && name.closest('.panel');
     put(first, 'after', fig('sd-line', 'img/ceremony.webp', 1390, 941, '法師持香主持法儀', '', ''));
-    /* C. 選擇燈別：靈元院門面與花藝（在欄位內，不加框）；紅燈籠改為 02 與 03 之間的穿插圖 */
+    /* C. 選擇燈別：靈元院門面與花藝（在欄位內，不加框）；02 與 03 之間穿插金燭與供花 */
     put(document.querySelector('#lanterns .sectionline'), 'after', fig('yd-ph--band', 'img/entrance.webp', 1000, 750, '靈元院門面與新春花藝', '', ''));
-    put(document.getElementById('lanterns'), 'after', fig('sd-line sd-red', 'img/lantern-plum.webp', 1300, 975, '新春紅燈籠與梅花', '', ''));
-    /* D. 建院隨喜功德：金燭與供花 */
-    put(document.querySelector('#donationSection > h3'), 'after', fig('yd-ph--band', 'img/candle-flowers.webp', 1300, 975, '供桌上的金色蠟燭與供花', '', ''));
+    put(document.getElementById('lanterns'), 'after', fig('sd-line', 'img/candle-flowers.webp', 1300, 975, '供桌上的金色蠟燭與供花', '', ''));
+    /* D. 建院隨喜功德：建院工程現場 */
+    put(document.querySelector('#donationSection > h3'), 'after', fig('yd-ph--band', '/assets/photos/09-site-crane.webp', 1200, 754, '靈元院建院工程，模板與吊裝施工現場', '', ''));
     /* E. 明細之前：梅花特寫 */
     var review = document.getElementById('review');
     put(review, 'before', fig('yd-ph--wide', 'img/plum.webp', 1536, 1024, '梅花特寫', '', ''));
