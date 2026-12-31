@@ -89,8 +89,8 @@ fig('yd-ph--tall', 'img/lighting-lamp.webp', 1100, 941, '法師於法儀中點�
     /* F. 匯款確認之前：道場新春布置 */
     put(review, 'after', fig('sd-room', 'img/spring-room.webp', 1300, 975, '靈元院道場新春布置', '', ''));
   }
-  /* 燈別按鈕配色：依燈名標記，不受後台排序影響 */
-  var TONES = [['無極老母', 'yellow'], ['瑤池金母', 'pink'], ['觀音', 'green'], ['太歲', 'blue']];
+  /* 燈別按鈕配色（同功德項目表：紅、金、藍、綠）：依燈名標記，不受後台排序影響 */
+  var TONES = [['無極老母', 'red'], ['瑤池金母', 'gold'], ['觀音', 'blue'], ['太歲', 'green']];
   function toneTabs() {
     document.querySelectorAll('#lampFamilies [data-yd-tab]').forEach(function (b) {
       TONES.forEach(function (t) { if (b.textContent.indexOf(t[0]) > -1) b.setAttribute('data-tone', t[1]); });

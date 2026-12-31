@@ -122,10 +122,10 @@ html body.signup-page #lampFamilies .yd-tabs button{--a:#f0e2b6;--b:#cfb468;--c:
   border-radius:34px 28px 38px 26px/30px 36px 28px 34px;background:radial-gradient(ellipse 72% 46% at 42% 12%,#fffa,#fff0),linear-gradient(172deg,var(--a),var(--b));
   box-shadow:inset 0 2px 1px #fffb,inset 0 -7px 12px -4px var(--c),0 1px 0 var(--c),0 3px 0 var(--c),0 6px 0 var(--c),0 9px 0 color-mix(in srgb,var(--c) 80%,#000),0 20px 20px -4px #3a2a1466;transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s ease}
 html body.signup-page #lampFamilies .yd-tabs button:nth-child(2){margin-top:20px}html body.signup-page #lampFamilies .yd-tabs button:nth-child(3){margin-top:5px}html body.signup-page #lampFamilies .yd-tabs button:nth-child(4){margin-top:26px}
-html body.signup-page #lampFamilies button[data-tone=yellow]{--a:#f3e8bf;--b:#d3b766;--c:#8f7732;--l:url("dream/lamp-3.webp")}
-html body.signup-page #lampFamilies button[data-tone=pink]{--a:#f3dde2;--b:#d6a3b0;--c:#946073;--l:url("dream/lamp-pink.webp")}
-html body.signup-page #lampFamilies button[data-tone=green]{--a:#dfe7cf;--b:#9db184;--c:#5d7450;--l:url("dream/lamp-4.webp")}
-html body.signup-page #lampFamilies button[data-tone=blue]{--a:#dceaee;--b:#9dbfcb;--c:#567d8b;--l:url("dream/lamp-5.webp")}
+html body.signup-page #lampFamilies button[data-tone=red]{--a:#f6dfd9;--b:#dda297;--c:#9c5348;--l:url("dream/lamp-1.webp")}
+html body.signup-page #lampFamilies button[data-tone=gold]{--a:#f5eaca;--b:#d9be7c;--c:#8f7435;--l:url("dream/lamp-gold.webp")}
+html body.signup-page #lampFamilies button[data-tone=blue]{--a:#dfe6f3;--b:#a3b4d6;--c:#596c9a;--l:url("dream/lamp-6.webp")}
+html body.signup-page #lampFamilies button[data-tone=green]{--a:#e0ead2;--b:#a2b98a;--c:#5b7650;--l:url("dream/lamp-4.webp")}
 html body.signup-page #lampFamilies .yd-tabs button::before{content:"";position:absolute;left:50%;bottom:calc(100% - 20px);width:112px;height:94px;margin-left:-56px;background:var(--l) center/contain no-repeat;filter:brightness(.8) saturate(.65) drop-shadow(0 8px 6px #3a2a1455);transition:transform .45s cubic-bezier(.3,1.5,.5,1),filter .45s ease}
 html body.signup-page #lampFamilies .yd-tabs button::after{content:"";position:absolute;z-index:-1;left:50%;bottom:60%;width:210px;height:170px;margin-left:-105px;background:radial-gradient(closest-side,#ffdf94b3,#0000);opacity:0;transition:opacity .5s ease}
 html body.signup-page #lampFamilies .yd-tabs button[aria-selected=true]{color:#1d1508;transform:translateY(5px);box-shadow:inset 0 2px 1px #fffb,inset 0 -7px 12px -4px var(--c),0 1px 0 var(--c),0 4px 0 color-mix(in srgb,var(--c) 80%,#000),0 0 0 2px #fff7e0,0 0 0 4px var(--c),0 12px 16px -2px #3a2a1466}
