@@ -333,3 +333,19 @@ body.signup-page .banner-hero{position:relative;z-index:6}
 .sd-lantern.n2{top:78px;-webkit-mask:linear-gradient(#0000,#000 9%);mask:linear-gradient(#0000,#000 9%)}
 body.signup-page #lanterns>.yd-ph img{object-position:50% 0}
 html body.signup-page #register .yd-ph:hover,html body.signup-page #register .yd-ph:hover img{transform:none}
+
+/* 實景照片說明：寫明為靈元院實際拍攝與閉院現況。有紙框的寫在紙框下緣，欄位內的寫在照片下方 */
+html body.signup-page #register .sd-real figcaption{display:block;position:absolute;inset:auto 0 0;z-index:2;padding:0 26px 25px;color:#4a3518;text-shadow:none;text-align:center;background:none}
+html body.signup-page #register .sd-real figcaption strong{display:block;font:600 16px/1.6 var(--serif);letter-spacing:.1em;color:#5d2a1c}
+html body.signup-page #register .sd-real figcaption span{display:block;margin:0;font-size:14.5px;line-height:1.6;letter-spacing:.04em}
+html body.signup-page #register :is(.yd-feature,form)>.sd-real img{height:calc(100% - 105px)}
+html body.signup-page #register .yd-feature>.sd-real{height:392px}
+html body.signup-page #register form>.sd-line.sd-real{height:392px}
+html body.signup-page #register form>.sd-room.sd-real{height:412px}
+html body.signup-page #register .panel>.sd-real{overflow:visible;margin-bottom:88px}
+html body.signup-page #register .panel>.sd-real figcaption{inset:calc(100% + 14px) 0 auto;padding:0}
+@media (max-width:740px){
+  html body.signup-page #register .yd-feature>.sd-real{height:352px}
+  html body.signup-page #register form>.sd-line.sd-real{height:312px}
+  html body.signup-page #register form>.sd-room.sd-real{height:322px}
+}
