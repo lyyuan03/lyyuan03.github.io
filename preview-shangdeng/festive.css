@@ -51,7 +51,7 @@ body.signup-page input[type=radio]{accent-color:var(--yd-red)}
 
 /* ── 2. 贊助項目：蓮花／寶珠／回紋基石，選取時浮起並發光 ── */
 body.signup-page .sponsor-card .lamp-icon::before{background-image:url("festive/yuandeng-flame-mark.svg")}
-body.signup-page .sponsor-card[data-yd-icon="landscape"] .lamp-icon::before{background-image:url("festive/yuandeng-sponsor-landscape.svg")}
+body.signup-page .sponsor-card[data-yd-icon="landscape"] .lamp-icon::before{background-image:url("festive/yuandeng-sponsor-landscape.svg?v=2")}
 body.signup-page .sponsor-card[data-yd-icon="ritual"] .lamp-icon::before{background-image:url("festive/yuandeng-sponsor-ritual.svg")}
 body.signup-page .sponsor-card[data-yd-icon="hardware"] .lamp-icon::before{background-image:url("festive/yuandeng-sponsor-hardware.svg")}
 body.signup-page .sponsor-card .lamp-icon{width:46px;height:46px}

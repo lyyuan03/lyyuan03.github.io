@@ -24,7 +24,7 @@ body.signup-page .banner-action{position:relative;z-index:6;justify-content:flex
 .sd-plum{position:absolute;right:-30px;top:14px;width:600px;height:auto;filter:saturate(.8) drop-shadow(0 16px 14px #2a0a0766);transform:translate3d(calc(var(--px)*-26px),0,0)}
 @keyframes sdSway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
 .sd-altar{position:absolute;left:0;right:0;top:var(--table);height:420px;background:url("dream/altar.webp") 50% 0/1800px 420px repeat-x}
-/* 供桌上的七盞蓮花燈：一字排開，只有火光與光暈在動 */
+/* 供桌上的七盞琉璃油燈：一字排開，只有火光與光暈在動 */
 .sd-lamps{position:absolute;left:0;right:0;top:calc(var(--table) + 34px);display:flex;justify-content:center;gap:12px}
 .sd-lamp{position:relative;width:var(--lw);margin-top:calc(var(--lw)*-.8333)}
 .sd-lamp img{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 9px 5px #1f0a0680)}
@@ -116,10 +116,10 @@ html body.signup-page #lampFamilies .yd-tabs button{--a:#f0e2b6;--b:#cfb468;--c:
   border-radius:34px 28px 38px 26px/30px 36px 28px 34px;background:radial-gradient(ellipse 72% 46% at 42% 12%,#fffa,#fff0),linear-gradient(172deg,var(--a),var(--b));
   box-shadow:inset 0 2px 1px #fffb,inset 0 -7px 12px -4px var(--c),0 1px 0 var(--c),0 3px 0 var(--c),0 6px 0 var(--c),0 9px 0 color-mix(in srgb,var(--c) 80%,#000),0 20px 20px -4px #3a2a1466;transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s ease}
 html body.signup-page #lampFamilies .yd-tabs button:nth-child(2){margin-top:20px}html body.signup-page #lampFamilies .yd-tabs button:nth-child(3){margin-top:5px}html body.signup-page #lampFamilies .yd-tabs button:nth-child(4){margin-top:26px}
-html body.signup-page #lampFamilies button[data-tone=red]{--a:#f6dfd9;--b:#dda297;--c:#9c5348;--l:url("dream/lamp-1.webp")}
-html body.signup-page #lampFamilies button[data-tone=gold]{--a:#f5eaca;--b:#d9be7c;--c:#8f7435;--l:url("dream/lamp-gold.webp")}
-html body.signup-page #lampFamilies button[data-tone=blue]{--a:#dfe6f3;--b:#a3b4d6;--c:#596c9a;--l:url("dream/lamp-6.webp")}
-html body.signup-page #lampFamilies button[data-tone=green]{--a:#e0ead2;--b:#a2b98a;--c:#5b7650;--l:url("dream/lamp-4.webp")}
+html body.signup-page #lampFamilies button[data-tone=red]{--a:#f6dfd9;--b:#dda297;--c:#9c5348;--l:url("dream/oil-1.webp")}
+html body.signup-page #lampFamilies button[data-tone=gold]{--a:#f5eaca;--b:#d9be7c;--c:#8f7435;--l:url("dream/oil-gold.webp")}
+html body.signup-page #lampFamilies button[data-tone=blue]{--a:#dfe6f3;--b:#a3b4d6;--c:#596c9a;--l:url("dream/oil-6.webp")}
+html body.signup-page #lampFamilies button[data-tone=green]{--a:#e0ead2;--b:#a2b98a;--c:#5b7650;--l:url("dream/oil-4.webp")}
 html body.signup-page #lampFamilies .yd-tabs button::before{content:"";position:absolute;left:50%;bottom:calc(100% - 20px);width:112px;height:94px;margin-left:-56px;background:var(--l) center/contain no-repeat;filter:brightness(.8) saturate(.65) drop-shadow(0 8px 6px #3a2a1455);transition:transform .45s cubic-bezier(.3,1.5,.5,1),filter .45s ease}
 html body.signup-page #lampFamilies .yd-tabs button::after{content:"";position:absolute;z-index:-1;left:50%;bottom:60%;width:210px;height:170px;margin-left:-105px;background:radial-gradient(closest-side,#ffdf94b3,#0000);opacity:0;transition:opacity .5s ease}
 html body.signup-page #lampFamilies .yd-tabs button[aria-selected=true]{color:#1d1508;transform:translateY(5px);box-shadow:inset 0 2px 1px #fffb,inset 0 -7px 12px -4px var(--c),0 1px 0 var(--c),0 4px 0 color-mix(in srgb,var(--c) 80%,#000),0 0 0 2px #fff7e0,0 0 0 4px var(--c),0 12px 16px -2px #3a2a1466}
@@ -135,8 +135,8 @@ body.signup-page #register :is(.yd-option:last-child,.sponsor-card:last-child){b
 body.signup-page #register :is(.yd-option.on,.sponsor-card.selected){background:radial-gradient(ellipse 60% 90% at 12% 30%,#f4d99a8c,#0000),linear-gradient(90deg,#efdcb0a6,#0000)}
 body.signup-page #register .lamp-head{padding:20px 12px;gap:16px;border:0}
 body.signup-page .yd-option .lamp-icon{width:76px;height:64px}
-html body.signup-page .yd-option .lamp-icon::before,html.fx-on body.signup-page .yd-option .lamp-icon::before{inset:0;background:url("dream/lamp-plain.webp") center/contain no-repeat;border-radius:0;box-shadow:none;filter:none;opacity:1}
-html body.signup-page .yd-option .lamp-icon::after{inset:0;background:url("dream/lamp-gold.webp") center/contain no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 12px #f0c469)}
+html body.signup-page .yd-option .lamp-icon::before,html.fx-on body.signup-page .yd-option .lamp-icon::before{inset:0;background:url("dream/oil-gold.webp") center/contain no-repeat;border-radius:0;box-shadow:none;filter:none;opacity:1}
+html body.signup-page .yd-option .lamp-icon::after{inset:0;background:url("dream/oil-gold.webp") center/contain no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 12px #f0c469)}
 body.signup-page .yd-option .lamp-name strong{font-size:20px;letter-spacing:.1em}
 body.signup-page .price{color:var(--ci-d);font-size:21px}
 body.signup-page input[type=checkbox]{accent-color:var(--ci)}
@@ -162,7 +162,7 @@ body.signup-page .remove{color:#6f3a2e}
 
 /* 本次登記明細：掛在一旁的紙籤 */
 html body.signup-page .layout>.summary{--r:1.1deg;top:152px!important;isolation:isolate;margin-top:24px!important;padding:74px 34px 40px;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
-body.signup-page .summary::after{content:"";position:absolute;left:50%;top:-34px;width:136px;height:114px;margin-left:-68px;background:url("dream/lamp-gold.webp") center/contain no-repeat;filter:drop-shadow(0 12px 9px #3a2a1466);pointer-events:none}
+body.signup-page .summary::after{content:"";position:absolute;left:50%;top:-34px;width:136px;height:114px;margin-left:-68px;background:url("dream/oil-gold.webp") center/contain no-repeat;filter:drop-shadow(0 12px 9px #3a2a1466);pointer-events:none}
 body.signup-page .summary .eyebrow{display:none}
 body.signup-page .summary h3{color:var(--ink2);letter-spacing:.1em}
 body.signup-page .summary .sumtotal b{color:var(--ci-d)}
@@ -257,12 +257,12 @@ body.signup-page #register #review.panel{margin-top:36px;margin-bottom:56px}
 html body.signup-page #register .sd-room{width:auto;height:300px;margin:0 var(--pad) 70px}
 body.signup-page .sd-room img{object-position:50% 62%}
 body.signup-page #lampFamilies .yd-tabs{margin-left:0;margin-right:0;gap:12px}
-/* 燈首／個人燈：點到哪一種燈，下面的蓮花就以同色點亮，附火光 */
-body.signup-page .yd-family{--l:url("dream/lamp-gold.webp");--g:#ffd98a}
-body.signup-page .yd-family[data-tone=red]{--l:url("dream/lamp-1.webp");--g:#ffab8c}
-body.signup-page .yd-family[data-tone=gold]{--l:url("dream/lamp-gold.webp");--g:#ffd98a}
-body.signup-page .yd-family[data-tone=blue]{--l:url("dream/lamp-6.webp");--g:#a9bcff}
-body.signup-page .yd-family[data-tone=green]{--l:url("dream/lamp-4.webp");--g:#b9e08c}
+/* 燈首／個人燈：點到哪一種燈，下面的油燈就以同色點亮，附火光 */
+body.signup-page .yd-family{--l:url("dream/oil-gold.webp");--g:#ffd98a}
+body.signup-page .yd-family[data-tone=red]{--l:url("dream/oil-1.webp");--g:#ffab8c}
+body.signup-page .yd-family[data-tone=gold]{--l:url("dream/oil-gold.webp");--g:#ffd98a}
+body.signup-page .yd-family[data-tone=blue]{--l:url("dream/oil-6.webp");--g:#a9bcff}
+body.signup-page .yd-family[data-tone=green]{--l:url("dream/oil-4.webp");--g:#b9e08c}
 body.signup-page .yd-option .lamp-icon{width:96px;height:80px;isolation:isolate}
 html body.signup-page .yd-option .lamp-icon svg{display:block;opacity:1;z-index:-1;inset:auto;left:-14px;top:-26px;width:calc(100% + 28px);height:calc(100% + 38px);max-width:none;opacity:.8;border-radius:50%;background:radial-gradient(closest-side,#fff0bd 0,var(--g) 34%,#0000 100%);filter:none;transform:none;animation:sdBreath 2.8s ease-in-out infinite alternate}
 html body.signup-page .yd-option .lamp-icon svg *{display:none}
@@ -348,4 +348,26 @@ html body.signup-page #register .panel>.sd-real figcaption{inset:calc(100% + 14p
   html body.signup-page #register .yd-feature>.sd-real{height:352px}
   html body.signup-page #register form>.sd-line.sd-real{height:312px}
   html body.signup-page #register form>.sd-room.sd-real{height:322px}
+}
+
+/* 琉璃油燈：樣式取自法儀實景中的玻璃燈盞與金色燈座；火焰底部對齊燈芯 */
+.sd-lamp::after{top:auto;bottom:70%;height:34%}
+html body.signup-page .yd-option .lamp-icon::after,html body.signup-page .yd-option.on .lamp-icon::after{top:auto;bottom:70%;width:15px;height:27px;margin-left:-7.5px}
+html body.signup-page #lampFamilies .yd-tabs button::before{height:93.3px;filter:brightness(.92) saturate(.75) drop-shadow(0 8px 6px #3a2a1455)}
+html body.signup-page #lampFamilies .yd-tabs button[aria-selected=true]::before{background:var(--flame) 50% 0/auto 27% no-repeat,var(--l) center/contain no-repeat;filter:drop-shadow(0 0 9px #ffc45c80) drop-shadow(0 12px 8px #3a2a1455)}
+body.signup-page .summary::after{background:var(--flame) 50% 0/auto 27% no-repeat,url("dream/oil-gold.webp") center/contain no-repeat}
+/* 欄位角落：只在 02、05 放小梅花 */
+.sd-perch,#lanterns .sd-perch{width:128px;right:-22px;top:-44px;animation:none;filter:saturate(.8) drop-shadow(0 8px 7px #4a341859)}
+@media (max-width:740px){
+  .sd-perch,#lanterns .sd-perch{width:88px;right:-4px;top:-30px}
+  html body.signup-page .yd-option .lamp-icon::after,html body.signup-page .yd-option.on .lamp-icon::after{width:10px;height:18px;margin-left:-5px}
+}
+/* 燈座立在按鈕與紙籤上緣，不壓文字 */
+body.signup-page #lampFamilies .yd-tabs{padding-top:118px}
+html body.signup-page #lampFamilies .yd-tabs button::before{bottom:calc(100% - 13px)}
+html body.signup-page #lampFamilies .yd-tabs button[aria-selected=true]::before{transform:translateY(-3px) scale(1.12);transform-origin:50% 100%}
+body.signup-page .summary::after{top:-54px}
+@media (max-width:740px){
+  body.signup-page #lampFamilies .yd-tabs{gap:100px 14px}
+  .sd-perch,#lanterns .sd-perch{width:72px;right:52px;top:-26px}
 }
