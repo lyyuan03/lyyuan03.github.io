@@ -18,12 +18,12 @@
       cards[i].setAttribute('data-yd-icon', kindOf(t ? t.textContent : ''));
     }
   }
-  /* 新春廳堂：高掛紅燈籠、梅枝，供桌上七盞蓮花燈一字排開（純裝飾） */
+  /* 新春廳堂：高掛紅燈籠、梅枝，供桌上七盞琉璃油燈一字排開（純裝飾） */
   function garland() {
     var hall = document.getElementById('sdHall');
     if (!hall || hall.querySelector('.sd-scene')) return;
     var img = function (cls, src, w, h) { return '<img class="' + cls + '" src="dream/' + src + '.webp" width="' + w + '" height="' + h + '" alt="" decoding="async">'; }, lamps = '';
-    for (var i = 1; i <= 7; i++) lamps += '<span class="sd-lamp" style="--i:' + i + '">' + img('', 'lamp-' + i, 480, 400) + '</span>';
+    for (var i = 1; i <= 7; i++) lamps += '<span class="sd-lamp" style="--i:' + i + '">' + img('', 'oil-' + i, 480, 400) + '</span>';
     hall.insertAdjacentHTML('afterbegin', '<div class="sd-scene" aria-hidden="true">' + img('sd-lantern n1', 'lantern', 360, 697) + img('sd-lantern n2', 'lantern', 360, 697) + img('sd-lantern n3', 'lantern', 360, 697) + img('sd-plum', 'plum-branch', 1000, 591) + '<div class="sd-altar"></div><div class="sd-lamps">' + lamps + '</div></div>');
     hall.insertAdjacentHTML('beforeend', '<canvas class="sd-motes" aria-hidden="true"></canvas>');
     motion(hall);
@@ -100,9 +100,9 @@
   }
   /* 每個區塊邊角停一盞燈 */
   function perch() {
-    [['#name', '7'], ['#lanterns', '3'], ['#donationSection', '4'], ['#review', '1'], ['#last5', '5']].forEach(function (x) {
-      var el = document.querySelector(x[0]), p = el && el.closest('.panel');
-      if (p && !p.querySelector('.sd-perch')) p.insertAdjacentHTML('beforeend', '<img class="sd-perch" src="dream/lamp-' + x[1] + '.webp" width="480" height="400" alt="" aria-hidden="true" loading="lazy" decoding="async">');
+    ['#lanterns', '#last5'].forEach(function (x) {
+      var el = document.querySelector(x), p = el && el.closest('.panel');
+      if (p && !p.querySelector('.sd-perch')) p.insertAdjacentHTML('beforeend', '<img class="sd-perch" src="dream/plum-sprig.webp" width="300" height="220" alt="" aria-hidden="true" loading="lazy" decoding="async">');
     });
   }
   function init() {
