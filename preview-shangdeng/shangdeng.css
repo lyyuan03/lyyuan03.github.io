@@ -139,7 +139,7 @@ body.signup-page .notice{border-left-color:var(--sd-red)}
   html body.signup-page .exclusive-float:hover{transform:translateY(-3px)}
 }
 @media (max-width:740px){
-  body.signup-page .summary{position:relative}
+  html body.signup-page .layout>.summary{position:relative!important;top:auto!important}
   body.signup-page .banner-hero{padding-top:64px}
   body.signup-page .banner-hero::before{height:48px;background-size:90px 48px}
   body.signup-page .journey{flex-direction:row;padding:14px 8px 24px}
