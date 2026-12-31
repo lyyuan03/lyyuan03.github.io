@@ -9,13 +9,14 @@ body.signup-page #front{overflow-x:clip}
 body.signup-page .fx-hero-embers,body.signup-page .fx-title-halo,body.signup-page .fx-corner,html body.signup-page .panel h3::before{display:none!important}
 
 /* ── 夜：Banner 與湖面 ── */
-.sd-night{position:relative;background:#0b110c;color:#f0e6d2}
+.sd-night{position:relative;background:#1c140b;color:#f0e6d2}
 body.signup-page .banner-hero{max-width:1500px;padding:0}
-body.signup-page .yd-banner-slot{max-width:none;border:0;border-radius:0;background:none;-webkit-mask:linear-gradient(#000 86%,#0000);mask:linear-gradient(#000 86%,#0000)}
-body.signup-page .banner-action{position:relative;z-index:6;justify-content:flex-start;gap:26px;padding:6px max(28px,calc(50vw - 540px)) 0;margin-bottom:-46px}
+body.signup-page .yd-banner-slot{max-width:none;border:0;border-radius:0;background:none}
+body.signup-page .banner-action::before{content:"";position:absolute;z-index:-1;left:50%;top:-1px;width:100vw;height:84px;margin-left:-50vw;background:url("dream/tear.webp") 50% 0/1600px 90px repeat-x;transform:scaleY(-1);pointer-events:none}
+body.signup-page .banner-action{position:relative;z-index:6;justify-content:flex-start;gap:26px;padding:96px max(28px,calc(50vw - 540px)) 0;margin-bottom:-46px}
 .sd-lake{position:relative;isolation:isolate;height:1060px;overflow:hidden;--px:0;--py:0}
 .sd-scene{position:absolute;inset:-4% -4% 0;z-index:-3;background:url("dream/lake.webp") 50% 100%/cover no-repeat;transform:translate3d(calc(var(--px)*-14px),calc(var(--py)*26px),0) scale(1.03);
-  -webkit-mask:linear-gradient(#0000,#000 26%);mask:linear-gradient(#0000,#000 26%)}
+  -webkit-mask:linear-gradient(#0000 5%,#000 34%);mask:linear-gradient(#0000 5%,#000 34%);filter:brightness(.8)}
 .sd-lake::after{content:"";position:absolute;z-index:5;left:-2%;right:-2%;bottom:-2px;height:90px;background:url("dream/tear.webp") 50% 0/1600px 90px repeat-x;pointer-events:none}
 .sd-mist{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .sd-mist i{position:absolute;left:0;width:200%;height:360px;background:url("dream/mist.webp") 0 0/50% 100% repeat-x;animation:sdDrift 90s linear infinite;opacity:.5}
@@ -41,16 +42,17 @@ body.signup-page .annual-deadline-wide{position:absolute;inset:0;max-width:1180p
 body.signup-page .annual-deadline{position:absolute!important;inset:0;display:block!important;width:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;color:#f0e6d2;min-height:0}
 body.signup-page .annual-deadline::before,body.signup-page .annual-deadline::after,body.signup-page .annual-deadline__ornament,body.signup-page .annual-deadline__eyebrow{display:none!important}
 body.signup-page .annual-deadline__heading{position:absolute;right:92px;top:132px;width:auto!important;height:auto!important;min-height:0!important;display:block!important}
-body.signup-page .annual-deadline__heading #annualDeadlineTitle{writing-mode:vertical-rl;font:500 58px/1.15 var(--serif)!important;letter-spacing:.2em;color:#f7efdd!important;text-shadow:0 2px 26px #0b110ccc,0 0 60px #cdae8055;margin:0;white-space:nowrap}
+body.signup-page .annual-deadline__heading #annualDeadlineTitle{writing-mode:vertical-rl;font:500 58px/1.15 var(--serif)!important;letter-spacing:.2em;color:#f7efdd!important;text-shadow:0 2px 26px #1c140bcc,0 0 60px #cdae8055;margin:0;white-space:nowrap}
 body.signup-page .annual-deadline__count{position:absolute;left:44px;top:168px;width:auto!important;min-height:0;gap:18px;align-items:flex-end}
-body.signup-page .annual-deadline__word{writing-mode:vertical-rl;color:#ead8b4;font-size:21px;letter-spacing:.24em;padding-bottom:22px;text-shadow:0 1px 10px #0b110c}
+body.signup-page .annual-deadline__word{writing-mode:vertical-rl;color:#ead8b4;font-size:21px;letter-spacing:.24em;padding-bottom:22px;text-shadow:0 1px 10px #1c140b}
 body.signup-page .annual-flip{gap:0}
 html body.signup-page .annual-flip__tile{width:104px!important;height:190px!important;--annual-tile-height:190px;filter:none;border-radius:0}
 html body.signup-page #annualFlipDigits :is(.annual-flip__top,.annual-flip__bottom){background:none!important;border:0!important;box-shadow:none!important}
 html body.signup-page #annualFlipDigits .annual-flip__tile::after{display:none!important}
-html body.signup-page #annualFlipDigits .annual-flip__number{font:500 214px/190px 'Cormorant Garamond',Georgia,serif!important;font-variant-numeric:lining-nums!important;color:#f3dfb4!important;text-shadow:0 0 46px #e8b86066,0 4px 18px #0b110c}
+html body.signup-page #annualFlipDigits .annual-flip__number{font:500 214px/190px 'Cormorant Garamond',Georgia,serif!important;font-variant-numeric:lining-nums!important;color:#f3dfb4!important;text-shadow:0 0 46px #e8b86066,0 4px 18px #1c140b}
 body.signup-page .annual-deadline__dates{position:absolute;left:70px;top:384px;width:330px;border:0;padding:0;display:grid;gap:12px}
-body.signup-page .annual-deadline__dates p{color:#efe4cc;font-size:15px;line-height:1.75;text-shadow:0 1px 8px #0b110c}
+body.signup-page .annual-deadline__dates::before{content:"";position:absolute;z-index:-1;inset:-50px -70px;background:radial-gradient(closest-side,#1c140bb8,#1c140b00)}
+body.signup-page .annual-deadline__dates p{color:#fbf2dc;font-size:15.5px;font-weight:500;line-height:1.75;text-shadow:0 1px 3px #1c140b,0 0 12px #1c140b}
 body.signup-page .annual-deadline__dates p:last-child{margin-left:46px}
 body.signup-page .annual-deadline__dates p>span:first-child{color:var(--au)}
 body.signup-page .annual-deadline__closed{position:absolute;left:44px;top:220px;color:#f3dfb4}
@@ -78,7 +80,7 @@ body.signup-page #register .panel:has(#name){--r:-.55deg;margin:0 66px 96px -12p
 body.signup-page #lanterns.panel{--r:.22deg;margin:0 -22px 104px 0}
 body.signup-page #donationSection.panel{--r:-.3deg;margin:0 40px 96px -26px}
 body.signup-page #review.panel{--r:.7deg;margin:-64px 0 92px 96px;z-index:2}
-body.signup-page #review+.panel{--r:-.2deg;margin:0 8px 60px -16px}
+body.signup-page #review~.panel{--r:-.2deg;margin:0 8px 60px -16px}
 
 /* 區塊標題：數字與燈都跨出紙緣，左右交錯 */
 html body.signup-page #register .panel>.sectionline,html body.signup-page #register .panel>h3:first-child{
@@ -96,13 +98,13 @@ body.signup-page #register .heading .eyebrow{display:none}
 body.signup-page #register>form>.heading h2{font-size:clamp(27px,3.2vw,38px);line-height:1.5;color:var(--ink2)!important;-webkit-text-fill-color:var(--ink2)!important}
 body.signup-page .yd-feature{position:relative;max-width:none;display:block;min-height:480px;margin:0 0 20px;padding:0}
 body.signup-page .yd-feature::before{display:none}
-body.signup-page .yd-feature>.yd-ph{position:absolute;right:-30px;top:-34px;width:66%;max-width:none;margin:0;aspect-ratio:auto;height:520px;border-radius:0;box-shadow:none;background:none;overflow:visible;
-  -webkit-mask:radial-gradient(ellipse 49% 49% at 50% 50%,#000 42%,#0000 98%);mask:radial-gradient(ellipse 49% 49% at 50% 50%,#000 42%,#0000 98%)}
+body.signup-page .yd-feature>.yd-ph{position:absolute;right:-6px;top:14px;width:57%;max-width:none;margin:0;aspect-ratio:auto;height:440px;border-radius:3px;background:#cdb590;box-shadow:0 22px 34px -14px #3a2a1480;transform:rotate(.7deg)}
+body.signup-page .yd-feature>.yd-ph img{object-position:50% 12%}
 body.signup-page .yd-feature>.yd-ph::before,body.signup-page .yd-feature>.yd-ph::after{display:none}
-body.signup-page .yd-feature__txt{position:relative;z-index:2;width:54%;padding:92px 0 0 8px}
+body.signup-page .yd-feature__txt{position:relative;z-index:2;width:39%;padding:70px 0 0 8px}
 body.signup-page .yd-feature__txt h2{font-size:50px;line-height:1.35;letter-spacing:.18em;color:var(--ci-d);margin-bottom:22px}
 body.signup-page .yd-feature__txt p{color:#3a2d1b;font-size:17px;line-height:2.05;text-shadow:0 0 12px #efe4cb,0 0 5px #efe4cb,0 0 2px #efe4cb}
-body.signup-page .yd-feature__txt p:last-child{margin-left:42px}
+body.signup-page .yd-feature__txt p:last-child{margin-left:20px}
 
 /* 照片：不裝框，跨出紙邊 */
 body.signup-page .panel>.yd-ph,body.signup-page .yd-ph--wide{border-radius:3px;box-shadow:0 22px 34px -14px #3a2a1480;background:#3d3a2a}
@@ -189,7 +191,7 @@ body.signup-page .mobiletotal{background:#f3e9d3;border-top:1px solid #a58254;co
 }
 @media (max-width:740px){
   body.signup-page{background-size:420px!important}
-  body.signup-page .banner-action{justify-content:center;gap:16px;padding:10px 14px 0;margin-bottom:-30px}
+  body.signup-page .banner-action{justify-content:center;gap:16px;padding:84px 14px 0;margin-bottom:-30px}
   html body.signup-page :is(.banner-action>.btn,#sd-none){padding:14px 26px 15px;font-size:16px}
   .sd-lake{height:880px}
   .sd-scene{background-position:52% 100%}
@@ -208,7 +210,7 @@ body.signup-page .mobiletotal{background:#f3e9d3;border-top:1px solid #a58254;co
   html body.signup-page .journey b,html.fx-on body.signup-page .journey>span.fx-step-done b{font-size:56px;top:-20px}
   .sd-lake::after{height:62px;background-size:1100px 62px}
   body.signup-page .layout{padding:26px 14px 40px;margin-top:0}
-  body.signup-page #register .panel,body.signup-page #register .panel:has(#name),body.signup-page #lanterns.panel,body.signup-page #donationSection.panel,body.signup-page #review+.panel{padding:56px 24px 40px;margin:0 0 76px}
+  body.signup-page #register .panel,body.signup-page #register .panel:has(#name),body.signup-page #lanterns.panel,body.signup-page #donationSection.panel,body.signup-page #review~.panel{padding:56px 24px 40px;margin:0 0 76px}
   body.signup-page #register .panel.return{padding:16px 26px;margin:0 26px 70px 0}
   body.signup-page #review.panel{padding:56px 24px 36px;margin:-26px 0 76px 22px}
   body.signup-page #register .panel::before{border-width:26px;border-image-width:26px;border-image-outset:4px}
@@ -217,8 +219,8 @@ body.signup-page .mobiletotal{background:#f3e9d3;border-top:1px solid #a58254;co
   html body.signup-page #register .panel h3 .num{font-size:80px;left:-14px;top:-26px}
   .sd-perch,#review .sd-perch{width:96px;right:-6px;top:-46px}#lanterns .sd-perch{width:108px;right:2px;top:-54px}#donationSection .sd-perch{width:96px;left:auto;right:2px;top:-50px}
   body.signup-page .yd-feature{min-height:0;margin-bottom:10px;padding:0}
-  body.signup-page .yd-feature>.yd-ph{position:relative;right:-24px;top:-14px;width:100%;height:330px;margin:0}
-  body.signup-page .yd-feature__txt{width:auto;padding:0 6px;margin-top:-74px}
+  body.signup-page .yd-feature>.yd-ph{position:relative;right:auto;left:10px;top:0;width:calc(100% - 10px);height:310px;margin:0}
+  body.signup-page .yd-feature__txt{width:auto;padding:0 6px;margin-top:28px}
   body.signup-page .yd-feature__txt h2{font-size:38px;text-align:left}
   body.signup-page .yd-feature__txt p:last-child{margin-left:0}
   body.signup-page #lanterns>.yd-ph{margin:0 -30px 28px 8px;aspect-ratio:16/10}
@@ -249,4 +251,24 @@ body.signup-page #site-canonical-footer>i{display:none}
   /* 登入列固定在導覽下方，選單改由登入列下緣展開，避免第一項被遮住 */
   html body.signup-page.site-auth-enabled .global-nav-dropdown{top:calc(100% + 58px)!important}
   html body.signup-page.site-auth-enabled .global-nav-activity-menu{top:116px!important;max-height:calc(100vh - 128px)!important;overflow-y:auto!important}
+}
+
+/* 道場照片：兩張交疊、錯位，與紙張互相壓邊 */
+body.signup-page .sd-pair{position:relative;height:600px;margin:-40px -10px 118px -40px}
+body.signup-page :is(.sd-pair .yd-ph,.sd-room){border-radius:3px;box-shadow:0 22px 34px -14px #3a2a1480;background:#cdb590}
+body.signup-page :is(.sd-pair .yd-ph,.sd-room)::before{display:none}
+body.signup-page .sd-pair .yd-ph{position:absolute;margin:0}
+body.signup-page .sd-pair .yd-ph:first-child{left:0;top:0;width:78%;height:430px;transform:rotate(-.5deg)}
+body.signup-page .sd-pair .yd-ph:last-child{right:0;bottom:0;width:44%;height:268px;transform:rotate(1.4deg);z-index:2}
+body.signup-page .sd-pair .yd-ph:first-child img{object-position:30% 20%}
+body.signup-page #lanterns>.yd-ph{aspect-ratio:3/2}
+body.signup-page #donationSection>.yd-ph{aspect-ratio:3/2}
+body.signup-page #donationSection>.yd-ph img{object-position:50% 60%}
+body.signup-page .yd-ph--wide img{object-position:50% 52%}
+body.signup-page .sd-room{width:84%;height:520px;margin:-58px 0 -50px auto;transform:rotate(-.6deg)}
+@media (max-width:740px){
+  body.signup-page .sd-pair{height:430px;margin:-30px -14px 88px}
+  body.signup-page .sd-pair .yd-ph:first-child{width:92%;height:272px}
+  body.signup-page .sd-pair .yd-ph:last-child{width:62%;height:186px;right:14px}
+  body.signup-page .sd-room{width:94%;height:280px;margin:-46px -14px -24px auto}
 }

@@ -74,16 +74,20 @@
     /* A. 報名表開頭：春滿福（直幅，維持原比例，旁邊配文字） */
     put(head || document.querySelector('section.panel.reveal'), 'before',
       '<section class="yd-feature" aria-label="點亮心燈">' +
-      fig('yd-ph--tall', 'dream/scene-dawn.webp', 900, 873, '晨霧山徑', '', '') +
+fig('yd-ph--tall', 'img/lighting-lamp.webp', 1100, 941, '法師於法儀中點燃供燈', '', '') +
       '<div class="yd-feature__txt"><h2>點亮心燈</h2><p>新春伊始，金光遍照，道場點起新年第一盞光明。</p><p>邀請您以一盞燈祈福迎新，為自己與家人點亮平安、接引新年吉祥。</p></div></section>', 'div');
-    /* B. 選擇燈別：燭光與菊花（16:9） */
-    var lan = document.querySelector('#lanterns .sectionline');
-    put(lan, 'after', fig('yd-ph--band', 'dream/scene-flowers.webp', 1200, 672, '供佛白菊', '', ''));
-    /* C. 建院隨喜功德：進寶招財（16:9） */
-    var don = document.querySelector('#donationSection > h3');
-    put(don, 'after', fig('yd-ph--band', 'dream/scene-hall.webp', 1300, 628, '靈元院新道場庭園設計圖', '', ''));
-    /* D. 明細之前：成排供燈（寬幅 21:9，作為收尾） */
-    put(document.getElementById('review'), 'before', fig('yd-ph--wide', 'dream/scene-lamps.webp', 1500, 643, '湖面蓮花燈', '', ''));
+    /* B. 登記人資料之後：法儀現場＋道場門面，兩張交疊 */
+    var name = document.getElementById('name'), first = name && name.closest('.panel');
+    put(first, 'after', '<div class="sd-pair">' + fig('', 'img/ceremony.webp', 1390, 941, '法師持香主持法儀', '', '') + fig('', 'img/entrance.webp', 1000, 750, '靈元院門面與新春花藝', '', '') + '</div>');
+    /* C. 選擇燈別：紅燈籠與梅枝 */
+    put(document.querySelector('#lanterns .sectionline'), 'after', fig('yd-ph--band', 'img/lantern-plum.webp', 1300, 975, '新春紅燈籠與梅花', '', ''));
+    /* D. 建院隨喜功德：金燭與供花 */
+    put(document.querySelector('#donationSection > h3'), 'after', fig('yd-ph--band', 'img/candle-flowers.webp', 1300, 975, '供桌上的金色蠟燭與供花', '', ''));
+    /* E. 明細之前：梅花特寫 */
+    var review = document.getElementById('review');
+    put(review, 'before', fig('yd-ph--wide', 'img/plum.webp', 1536, 1024, '梅花特寫', '', ''));
+    /* F. 匯款確認之前：道場新春布置 */
+    put(review, 'after', fig('sd-room', 'img/spring-room.webp', 1300, 975, '靈元院道場新春布置', '', ''));
   }
   /* 燈別按鈕配色：依燈名標記，不受後台排序影響 */
   var TONES = [['無極老母', 'yellow'], ['瑤池金母', 'pink'], ['觀音', 'green'], ['太歲', 'blue']];
