@@ -150,3 +150,64 @@ body.signup-page .notice{border-left-color:var(--sd-red)}
   .signup-page .yd-garland i,.signup-page .yd-garland i:nth-child(n){display:block;width:44px;height:44px}
   .signup-page .yd-garland i:nth-child(4){width:54px;height:54px}
 }
+
+/* 12. 七彩蓮花燈：依序點亮，火焰跳動、光暈呼吸 */
+.signup-page .yd-garland i:nth-child(n){position:relative;filter:none;animation:sdLampRise .8s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--n)*.16s)}
+.signup-page .yd-garland i:nth-child(1){--n:0;--glow:#ff6a55;background-image:url("shangdeng/lotus-1.svg")}
+.signup-page .yd-garland i:nth-child(2){--n:1;--glow:#ff9d3c;background-image:url("shangdeng/lotus-2.svg")}
+.signup-page .yd-garland i:nth-child(3){--n:2;--glow:#ffd93b;background-image:url("shangdeng/lotus-3.svg")}
+.signup-page .yd-garland i:nth-child(4){--n:3;--glow:#6fd45f;background-image:url("shangdeng/lotus-4.svg")}
+.signup-page .yd-garland i:nth-child(5){--n:4;--glow:#4cc3f2;background-image:url("shangdeng/lotus-5.svg")}
+.signup-page .yd-garland i:nth-child(6){--n:5;--glow:#6f8bf5;background-image:url("shangdeng/lotus-6.svg")}
+.signup-page .yd-garland i:nth-child(7){--n:6;--glow:#c06fe8;background-image:url("shangdeng/lotus-7.svg")}
+.signup-page .yd-garland i::before{content:"";position:absolute;z-index:-1;inset:-46% -36% -8%;border-radius:50%;background:radial-gradient(circle,#fffbe0 0,var(--glow) 28%,transparent 68%);opacity:.6;animation:sdGlow 3.2s ease-in-out infinite alternate;animation-delay:calc(var(--n)*-.7s)}
+.signup-page .yd-garland i::after{content:"";position:absolute;left:39%;top:3%;width:22%;height:38%;background:url("shangdeng/flame.svg") center/contain no-repeat;transform-origin:50% 100%;animation:sdFlame 1.5s ease-in-out infinite;animation-delay:calc(var(--n)*-.37s)}
+@keyframes sdLampRise{from{opacity:0;transform:translateY(26px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes sdGlow{from{opacity:.35;transform:scale(.88)}to{opacity:.8;transform:scale(1.1)}}
+@keyframes sdFlame{0%,100%{transform:scale(1) rotate(-2deg)}25%{transform:scale(.93,1.1) rotate(3deg)}55%{transform:scale(1.06,.92) rotate(-3deg)}80%{transform:scale(.96,1.06) rotate(2deg)}}
+
+/* 13. 燈別按鈕：四色漸層（色別由 festive.js 依燈名標記，後台調整順序也不會配錯） */
+body.signup-page #lampFamilies .yd-tabs{gap:8px;border-bottom:0;padding:4px 0 10px;overflow:visible}
+html body.signup-page #lampFamilies .yd-tabs button{
+  --a:#fff3bf;--b:#f3cf74;--c:#a86f16;position:relative;overflow:hidden;padding:13px 6px;border:1px solid var(--c);border-radius:6px;
+  color:#38220d;font-weight:600;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 3px 8px #8a570f26;transition:transform .25s ease,box-shadow .25s ease}
+html body.signup-page #lampFamilies button[data-tone=yellow]{--a:#fff7bd;--b:#ffcf2e;--c:#b88400}
+html body.signup-page #lampFamilies button[data-tone=pink]{--a:#ffe6ee;--b:#ff9dbd;--c:#c24a75}
+html body.signup-page #lampFamilies button[data-tone=green]{--a:#e6f8d6;--b:#8ed27c;--c:#3f8a37}
+html body.signup-page #lampFamilies button[data-tone=blue]{--a:#e8f7ff;--b:#9bd6f5;--c:#3a86b0}
+html body.signup-page #lampFamilies .yd-tabs button[aria-selected=true]{color:#2a1707;font-weight:700;border-color:var(--c);transform:translateY(-4px);box-shadow:0 0 0 2px var(--c),0 9px 16px #8a570f45}
+html body.signup-page #lampFamilies .yd-tabs button:focus-visible{outline:3px solid #8f1717;outline-offset:3px}
+html body.signup-page #lampFamilies .yd-tabs button::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fffc 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+html body.signup-page #lampFamilies .yd-tabs button[aria-selected=true]::after{animation:sdSweep 1s ease-out}
+body.signup-page .yd-family:not([hidden]) .yd-option .lamp-icon{animation:sdLampRise .5s ease-out}
+
+/* 14. 全頁氣氛：金光緩緩轉動、彩帶微擺、朱紅倒數牌與金色標題流光 */
+body.signup-page::after{
+  content:"";display:block;position:fixed;left:50%;top:-110vmax;width:220vmax;height:220vmax;margin-left:-110vmax;z-index:0;pointer-events:none;
+  opacity:.5!important;mix-blend-mode:normal;will-change:transform;
+  background:repeating-conic-gradient(#fff0 0 14deg,#fffbe0b0 20deg,#fff0 26deg 45deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);
+  animation:sdTurn 120s linear infinite}
+@keyframes sdTurn{to{transform:rotate(360deg)}}
+body.signup-page .banner-hero::before{transform-origin:50% 0;animation:sdDrape 5s ease-in-out infinite alternate}
+@keyframes sdDrape{from{transform:translateX(-50%) scaleY(.95)}to{transform:translateX(-50%) scaleY(1.06)}}
+body.signup-page .annual-deadline::after{
+  content:"";display:block;position:absolute;inset:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none;z-index:-1;pointer-events:none;
+  background:linear-gradient(110deg,transparent 38%,#ffe9a84d 50%,transparent 62%);transform:translateX(-120%);animation:sdSweepLoop 7s ease-in-out infinite}
+@keyframes sdSweep{to{transform:translateX(120%)}}
+@keyframes sdSweepLoop{0%,45%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+body.signup-page #register .panel>.sectionline,body.signup-page #register .panel>h3:first-child{background-size:220% 100%;animation:sdFoil 9s ease-in-out infinite alternate}
+@keyframes sdFoil{from{background-position:0 0}to{background-position:100% 0}}
+.signup-page .sd-foil{position:absolute;top:-20px;width:8px;height:8px;background:linear-gradient(135deg,#fff3bd,#dba02a 60%,#b97f1f);opacity:0;animation:signup-leaf-fall 18s linear infinite}
+@media (max-width:740px){
+  body.signup-page #lampFamilies .yd-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  html body.signup-page #lampFamilies .yd-tabs button{font-size:15px;padding:13px 4px}
+  .signup-page .yd-garland{padding:0 20px}
+  .signup-page .yd-garland i:nth-child(n){width:40px;height:40px}
+  .signup-page .yd-garland i:nth-child(4){width:50px;height:50px}
+  .signup-page .sd-foil:nth-of-type(2n){display:none}
+}
+/* 尊重「減少動態效果」設定：靜態顯示，不隱藏內容 */
+@media (prefers-reduced-motion:reduce){
+  body.signup-page::after,.signup-page .sd-foil,body.signup-page .annual-deadline::after{display:none}
+}

@@ -55,7 +55,27 @@
     /* D. 明細之前：成排供燈（寬幅 21:9，作為收尾） */
     put(document.getElementById('review'), 'before', fig('yd-ph--wide yd-ph--ph', 'placeholders/photo-wide-placeholder.svg', 2100, 900, '細項文宣品預留位（待替換）', '', ''));
   }
+  /* 燈別按鈕配色：依燈名標記，不受後台排序影響 */
+  var TONES = [['無極老母', 'yellow'], ['瑤池金母', 'pink'], ['觀音', 'green'], ['太歲', 'blue']];
+  function toneTabs() {
+    document.querySelectorAll('#lampFamilies [data-yd-tab]').forEach(function (b) {
+      TONES.forEach(function (t) { if (b.textContent.indexOf(t[0]) > -1) b.setAttribute('data-tone', t[1]); });
+    });
+  }
+  /* 飄落金箔（純裝飾；數量固定，動畫只用 transform／opacity） */
+  function foil() {
+    var box = document.querySelector('.falling-leaves');
+    if (!box || box.querySelector('.sd-foil')) return;
+    for (var i = 0; i < 14; i++) {
+      var f = document.createElement('b'), z = 5 + i * 5 % 7;
+      f.className = 'sd-foil';
+      f.style.cssText = 'left:' + (i * 37 + 4) % 100 + '%;width:' + z + 'px;height:' + (z + i % 3 * 2) + 'px;animation-duration:' + (15 + i * 3 % 10) + 's;animation-delay:-' + i * 2.3 + 's';
+      box.appendChild(f);
+    }
+  }
   function init() {
+    document.addEventListener('lyyuan-config', toneTabs); toneTabs();
+    foil();
     garland();
     photos();
     var box = document.getElementById('sponsorChoices');
