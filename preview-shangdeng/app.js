@@ -45,8 +45,8 @@ function applyStaticCopy() {
   $$('[data-cfg]').forEach(el => { const v = cfgGet(el.dataset.cfg); if (typeof v === 'string' && v) el.textContent = v; });
   $$('[data-cfg-html]').forEach(el => { const v = cfgGet(el.dataset.cfgHtml); if (typeof v === 'string' && v) el.innerHTML = rich(v); });
   $$('[data-cfg-tail]').forEach(el => { const v = cfgGet(el.dataset.cfgTail); let t = null; el.childNodes.forEach(n => { if (n.nodeType === 3 && n.nodeValue.trim()) t = n; }); if (t && typeof v === 'string' && v) t.nodeValue = v; });
-  const img = { src: 'placeholders/banner-placeholder.svg', srcset: '', alt: '116 年上燈法儀 Banner 預留位（待替換）' }, slot = $('#bannerSlot'), pic = $('#bannerImg');
-  if (img && img.src) { if (img.srcset) { pic.srcset = img.srcset; pic.sizes = '(max-width: 1120px) 100vw, 1120px'; } pic.src = img.src; pic.alt = img.alt || ''; pic.hidden = false; slot.classList.remove('empty'); }
+  const img = { src: 'img/banner.webp', srcset: 'img/banner-1048.webp 1048w, img/banner.webp 2097w', alt: '丁未 金光遍照 上燈祈福法儀，116（2027）年 2 月 14 日（日）大年初九；祈願眾仙佛護祐平安、靈山派科儀誦經迴向。' }, slot = $('#bannerSlot'), pic = $('#bannerImg');
+  if (img && img.src) { if (img.srcset) { pic.srcset = img.srcset; pic.sizes = '100vw'; } pic.src = img.src; pic.alt = img.alt || ''; pic.hidden = false; slot.classList.remove('empty'); }
   else { pic.hidden = true; slot.classList.add('empty'); }
   $('#transferInfo').innerHTML = rich(CFG.page.transferInfo || '');
   const note = $('#modeNote');
@@ -418,7 +418,7 @@ window.addEventListener('beforeunload', e => { if (editToken) { e.preventDefault
 /* ───── 功德項目表：點圖放大（燈箱）；Esc／點背景／「關閉」皆可關閉，開啟時焦點移到關閉鈕、關閉後還給原按鈕 ───── */
 (function () {
   const opener = document.querySelector('.yd-merit-open'); if (!opener) return;
-  const HQ = 'placeholders/merit-items-placeholder.svg';
+  const HQ = 'img/merit.webp';
   let box = null, last = null;
   function build() {
     const src = opener.querySelector('img');

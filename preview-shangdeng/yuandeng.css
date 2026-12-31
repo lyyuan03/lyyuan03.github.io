@@ -25,12 +25,6 @@
   .exclusive-float.yd-dock:hover,.exclusive-float.yd-dock:focus-visible{transform:translateY(-50%);border-radius:15px}
   .exclusive-float.yd-dock:hover>*,.exclusive-float.yd-dock:focus-visible>*{opacity:1}
 }
-/* ── 修正 2：頂部固定列（導覽＋會員登入列）改為不透明底，下方內容文字不再透出 ── */
-html:root body.signup-page .global-site-nav,
-html:root body.signup-page .global-site-nav .global-nav-dropdown,
-html:root body.signup-page.site-auth-enabled #site-auth-bar,
-html:root body.signup-page.site-auth-enabled #site-auth-bar .site-account-menu{
-  background:#faf6ee!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* 燈首／個人燈列沿用彩色燈照片圖示：不讓 newyear-fx 的一次性光暈動畫套在照片上 */
 html.fx-on .yd-option.fx-lit-pulse .lamp-icon::before,html.fx-on .yd-option.fx-lit-pulse .lamp-icon svg{animation:none!important}
 

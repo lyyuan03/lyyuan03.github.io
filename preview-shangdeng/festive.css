@@ -154,9 +154,6 @@ body.signup-page .journey b{
   .yd-garland i:nth-child(n+6){display:none}
 }
 
-/* ── 6. 頂端「會員登入」列改為不透明，避免下方文字透出 ── */
-html body.signup-page.site-auth-enabled #site-auth-bar{background:#faf6ee!important}
-
 /* ── 7. 送出成功：伺服器確認後（#result.yd-ok）才出現真實燭光照片與「圓滿迴向」 ── */
 #result.yd-ok h2{text-align:center}
 #result.yd-ok h2::before{
