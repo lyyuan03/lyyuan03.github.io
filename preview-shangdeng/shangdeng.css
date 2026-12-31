@@ -1,0 +1,152 @@
+/* 116 上燈祈福法儀・「金光遍照」視覺層（最後載入）
+   只覆寫外觀，不改表單結構、文字、金額與送出流程。
+   金為主：#FFF8DC #F6D583 #E3B04A #A86F16；朱紅點綴：#C8281F #8F1717；內文 #3D2712 */
+body.signup-page{
+  --sd-red:#c8281f;--sd-red-lo:#8f1717;--sd-gold:#e3b04a;--sd-gold-hi:#fbe3a0;--sd-gold-lo:#a86f16;--sd-ink:#3d2712;
+  --yd-red:var(--sd-red);--shu:var(--sd-red);
+  background:#f8dc97!important;
+}
+/* 1. 底圖：金光自上方放射、散金箔、底部祥雲（固定圖層，手機也不跳動） */
+body.signup-page::before{
+  content:"";position:fixed;inset:0;opacity:1!important;
+  background:url("shangdeng/bg-golden-light.svg") center top / cover no-repeat;
+}
+body.signup-page::after{display:none}
+.signup-page .walking-goat,.signup-page .mountain-smoke{display:none}
+.signup-page .falling-leaf{width:9px;height:9px;border-radius:1px;background:linear-gradient(135deg,#fff0b0,#d99c25 60%,#b97f1f)}
+.signup-page .falling-leaf:nth-child(2n){width:6px;height:11px;background:linear-gradient(135deg,#f3cf74,#c78a1e)}
+
+/* 2. 頁首：紅布金穗彩帶 */
+body.signup-page .banner-hero{position:relative;padding-top:86px}
+body.signup-page .banner-hero::before{
+  content:"";position:absolute;top:0;left:50%;width:100vw;height:64px;transform:translateX(-50%);
+  background:url("shangdeng/valance.svg") center top / 120px 64px repeat-x;filter:drop-shadow(0 5px 5px #6b3a0a40);pointer-events:none;
+}
+body.signup-page .yd-banner-slot{border:3px solid var(--sd-gold);border-radius:4px;box-shadow:0 0 0 5px #fff6d9,0 0 0 6px var(--sd-gold-lo),0 18px 36px #8a570f45}
+
+/* 3. 三步驟：由三張分開的卡片改為一條相連的金色流程，紅色斗方在上、文字在下 */
+body.signup-page .journey{gap:0;max-width:900px;margin:0 auto;padding:26px 20px 34px;position:relative}
+body.signup-page .journey::before{content:"";position:absolute;left:18%;right:18%;top:49px;height:2px;background:var(--sd-gold-lo)}
+html body.signup-page .journey>span{
+  flex:1;flex-direction:column;justify-content:flex-start;gap:16px;padding:0 6px;overflow:visible;text-align:center;
+  background:none;border:0;box-shadow:none;color:var(--sd-ink);font-weight:600;font-size:15px;text-wrap:balance;
+}
+body.signup-page .journey>span::after{display:none}
+html body.signup-page .journey b,html.fx-on body.signup-page .journey>span.fx-step-done b{
+  display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:4px 0;border-radius:3px;transform:rotate(45deg);
+  background:var(--sd-red);border:2px solid var(--sd-gold-hi);box-shadow:0 0 0 2px var(--sd-red-lo),0 6px 12px #8a2a0f45;color:transparent;font-size:0;
+}
+body.signup-page .journey b::before{transform:rotate(-45deg);color:#ffe9ad;font:700 22px/1 'Cormorant Garamond',serif;font-variant-numeric:lining-nums;letter-spacing:0;content:"1"}
+body.signup-page .journey>span:nth-child(2) b::before{content:"2"}
+body.signup-page .journey>span:nth-child(3) b::before{content:"3"}
+
+/* 4. 倒數：整頁唯一的大面積朱紅 */
+body.signup-page .annual-deadline{
+  background:url("shangdeng/coin-tile.svg"),radial-gradient(ellipse at 50% -20%,#e2442f 0,#b81f1a 55%,#8f1717 100%);
+  border:3px solid var(--sd-gold);border-radius:6px;box-shadow:0 0 0 1px var(--sd-red-lo),0 14px 30px #7a2a0f55;
+}
+body.signup-page .annual-deadline::before{border-color:#f3cf7480;border-radius:2px}
+body.signup-page .annual-deadline::after{display:none}
+body.signup-page .annual-deadline :is(h3,.annual-deadline__word,.annual-deadline__dates p,.annual-deadline__dates b,.annual-deadline__closed){color:#fff0c4!important}
+body.signup-page .annual-deadline :is(.annual-deadline__eyebrow,.annual-deadline__ornament,.annual-deadline__dates p>span:first-child){color:#f3cf74!important}
+body.signup-page .annual-deadline__dates{border-color:#f3cf7470}
+
+/* 5. 供燈：以蓮花燈排成向上的弧線，取代紅燈籠串 */
+.signup-page .yd-garland{height:112px;max-width:760px;margin:22px auto 6px;padding:0 10px;align-items:flex-end}
+.signup-page .yd-garland::before{display:none}
+.signup-page .yd-garland i,.signup-page .yd-garland i:nth-child(n){
+  width:66px;height:66px;margin:0;animation:none;filter:drop-shadow(0 6px 6px #8a570f50);
+  background-image:url("shangdeng/lotus-lamp-lit.svg");
+}
+.signup-page .yd-garland i:nth-child(2),.signup-page .yd-garland i:nth-child(6){margin-bottom:18px}
+.signup-page .yd-garland i:nth-child(3),.signup-page .yd-garland i:nth-child(5){margin-bottom:31px}
+.signup-page .yd-garland i:nth-child(4){width:78px;height:78px;margin-bottom:34px}
+
+/* 6. 點亮心燈：圖文左右對調 */
+@media (min-width:761px){
+  body.signup-page .yd-feature{grid-template-columns:1fr minmax(0,300px)}
+  body.signup-page .yd-feature>.yd-ph{order:2}
+}
+body.signup-page .yd-feature__txt h2{color:var(--sd-red-lo)}
+body.signup-page .yd-feature__txt p,body.signup-page .hint{color:#4a3015}
+body.signup-page :is(.yd-ph,.yd-merit){border-radius:3px;box-shadow:0 0 0 2px var(--sd-gold),0 0 0 7px #fffaf0,0 0 0 8px var(--sd-gold-lo),0 14px 26px #8a570f38}
+
+body.signup-page .yd-feature{max-width:none;padding:26px 28px;background:#fffaf0e8;border-top:2px solid var(--sd-gold);border-bottom:2px solid var(--sd-gold)}
+body.signup-page .yd-ph--ph{background:#f8edd2}
+html body.signup-page #register .panel>.sectionline h3::before{display:none!important}
+
+/* 7. 區塊：白底金框；標題列為金箔底朱字，紅色斗方編號跨在上緣中央 */
+body.signup-page #register .panel{
+  background:url("shangdeng/coin-tile.svg"),linear-gradient(180deg,#fffdf6,#fff8e6);background-size:48px 48px,auto;
+  border:2px solid var(--sd-gold);border-radius:6px;box-shadow:0 12px 26px #8a570f30;
+}
+body.signup-page #register .panel::before{border-color:#e3b04a55;border-radius:2px}
+body.signup-page #register .panel::after{background-image:url("shangdeng/cloud-tl.svg"),url("shangdeng/cloud-tr.svg"),url("shangdeng/cloud-bl.svg"),url("shangdeng/cloud-br.svg")}
+body.signup-page #register .panel:has(h3 .num){margin-top:52px}
+body.signup-page #register .panel>.sectionline,
+body.signup-page #register .panel>h3:first-child{
+  flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding-top:36px;padding-bottom:14px;border-radius:4px 4px 0 0;
+  background:linear-gradient(100deg,#e6b44c 0%,#fbe6a6 28%,#f0c763 50%,#fdf0c0 72%,#e0a93c 100%);
+  border-bottom:3px solid var(--sd-red);box-shadow:inset 0 1px 0 #fff9;
+}
+body.signup-page #register .panel>.sectionline h3,
+body.signup-page #register .panel>h3:first-child{color:var(--sd-red-lo);text-shadow:0 1px 0 #fff7;font-weight:700}
+body.signup-page #register .panel>.sectionline small{color:#5c3510;opacity:1}
+body.signup-page #register .panel h3 .num{
+  position:absolute;z-index:3;left:50%;top:-24px;margin:0 0 0 -22px;width:44px;height:44px;min-width:0;border-radius:3px;transform:rotate(45deg);
+  background:var(--sd-red);border:2px solid var(--sd-gold-hi);box-shadow:0 0 0 2px var(--sd-red-lo),0 5px 10px #8a2a0f50;
+  color:transparent!important;font-size:0;text-shadow:none;
+}
+body.signup-page #register .panel h3 .num::before{content:"1";transform:rotate(-45deg);color:#ffe9ad;font:700 24px/1 'Cormorant Garamond',serif;font-variant-numeric:lining-nums}
+body.signup-page #lanterns h3 .num::before{content:"2"!important}
+body.signup-page #donationSection h3 .num::before{content:"3"!important}
+body.signup-page #review h3 .num::before{content:"4"!important}
+body.signup-page #review+section h3 .num::before{content:"5"!important}
+html body.signup-page #register .panel>.sectionline::after,html body.signup-page #register .panel>h3:first-child::after,
+html body.signup-page #register .panel>.sectionline::before,html body.signup-page #register .panel>h3:first-child::before{display:none!important}
+
+/* 8. 燈別圖示：蓮花燈，勾選後點亮 */
+html body.signup-page .yd-option .lamp-icon::before,html.fx-on body.signup-page .yd-option .lamp-icon::before{background:url("shangdeng/lotus-lamp-unlit.svg") center/contain no-repeat;border-radius:0;box-shadow:none;filter:none}
+html body.signup-page .yd-option .lamp-icon::after{background:url("shangdeng/lotus-lamp-lit.svg") center/contain no-repeat;border-radius:0;box-shadow:none}
+body.signup-page .yd-option{background:#fffaf0;border-color:#dcb35c;border-radius:4px}
+body.signup-page :is(.yd-option.on,.lamp.selected){background:linear-gradient(100deg,#fff3cd,#fbdf94);border-color:var(--sd-red);box-shadow:inset 5px 0 0 var(--sd-red)}
+body.signup-page .lamp{border-radius:4px;border-color:#dcb35c;background:#fffaf0}
+body.signup-page .tabs button[aria-selected=true]{color:var(--sd-red-lo);border-color:var(--sd-red);font-weight:700}
+body.signup-page .price{color:var(--sd-red-lo)}
+
+/* 9. 右側明細：紅包封口式的紅色上緣 */
+body.signup-page .summary{
+  background:linear-gradient(180deg,#fffdf6,#fdebb8);border:2px solid var(--sd-gold);border-radius:6px;padding-top:66px;overflow:hidden;box-shadow:0 14px 28px #8a570f38}
+body.signup-page .summary::before{inset:0 0 auto;height:46px;border:0;border-bottom:3px solid var(--sd-gold);border-radius:0 0 50% 50%/0 0 100% 100%;background:linear-gradient(#8f1717,#c8281f)}
+body.signup-page .summary .sumtotal b{color:var(--sd-red-lo)}
+
+/* 10. 主要按鈕：朱紅金字 */
+html body.signup-page :is(.banner-action>.btn,.summary .btn,.mobiletotal .btn,#form button[type=submit]){
+  color:#fff0c4!important;background:linear-gradient(180deg,#d8392b,#a91c18)!important;border:2px solid var(--sd-gold)!important;border-radius:6px;box-shadow:0 6px 14px #8a2a0f45;text-shadow:none!important}
+html body.signup-page :is(.summary .btn,#form button[type=submit])::before{display:none}
+html body.signup-page :is(.summary .btn,#form button[type=submit])::after{opacity:.12}
+body.signup-page .mobiletotal{background:#fff6da;border-top:2px solid var(--sd-gold)}
+body.signup-page .notice{border-left-color:var(--sd-red)}
+
+/* 11. 選物廣告移到右下角並縮小，不再蓋住「確認送出」 */
+@media (min-width:741px){
+  html body.signup-page .exclusive-float,html body.signup-page .exclusive-float.yd-dock{
+    top:auto;bottom:18px;right:18px;width:150px;min-height:0;padding:9px 8px;gap:2px;transform:none;border-radius:8px;animation:none}
+  html body.signup-page .exclusive-float.yd-dock>*{opacity:1}
+  html body.signup-page .exclusive-float .exclusive-float__title{font-size:16px}
+  html body.signup-page .exclusive-float :is(.exclusive-float__action){display:none}
+  html body.signup-page .exclusive-float::after{display:none}
+  html body.signup-page .exclusive-float:hover{transform:translateY(-3px)}
+}
+@media (max-width:740px){
+  body.signup-page .summary{position:relative}
+  body.signup-page .banner-hero{padding-top:64px}
+  body.signup-page .banner-hero::before{height:48px;background-size:90px 48px}
+  body.signup-page .journey{flex-direction:row;padding:14px 8px 24px}
+  body.signup-page .journey::before{top:36px}
+  html body.signup-page .journey>span{width:auto;padding:0 4px;font-size:13px;line-height:1.6}
+  html body.signup-page .journey b{width:34px;height:34px}
+  .signup-page .yd-garland{height:82px;margin-top:14px}
+  .signup-page .yd-garland i,.signup-page .yd-garland i:nth-child(n){display:block;width:44px;height:44px}
+  .signup-page .yd-garland i:nth-child(4){width:54px;height:54px}
+}
