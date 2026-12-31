@@ -73,12 +73,11 @@
     var head = h2 && h2.closest('.heading');
     /* A. 報名表開頭：春滿福（直幅，維持原比例，旁邊配文字） */
     put(head || document.querySelector('section.panel.reveal'), 'before',
-      '<section class="yd-feature" aria-label="點亮心燈">' +
-fig('yd-ph--tall', 'img/lighting-lamp.webp', 1100, 941, '法師於法儀中點燃供燈', '', '') +
-      '<div class="yd-feature__txt"><h2>點亮心燈</h2><p>新春伊始，金光遍照，道場點起新年第一盞光明。</p><p>邀請您以一盞燈祈福迎新，為自己與家人點亮平安、接引新年吉祥。</p></div></section>', 'div');
-    /* B. 登記人資料之後：法儀現場＋道場門面，兩張交疊 */
+      '<section class="yd-feature" aria-label="點亮心燈"><div class="yd-feature__txt"><h2>點亮心燈</h2><p>新春伊始，金光遍照，道場點起新年第一盞光明。</p><p>邀請您以一盞燈祈福迎新，為自己與家人點亮平安、接引新年吉祥。</p></div>' +
+      fig('sd-a', 'img/lighting-lamp.webp', 1100, 941, '法師於法儀中點燃供燈', '', '') + fig('sd-b', 'img/entrance.webp', 1000, 750, '靈元院門面與新春花藝', '', '') + '</section>', 'div');
+    /* B. 登記人資料之後：法儀現場，與欄位左右切齊 */
     var name = document.getElementById('name'), first = name && name.closest('.panel');
-    put(first, 'after', '<div class="sd-pair">' + fig('', 'img/ceremony.webp', 1390, 941, '法師持香主持法儀', '', '') + fig('', 'img/entrance.webp', 1000, 750, '靈元院門面與新春花藝', '', '') + '</div>');
+    put(first, 'after', fig('sd-line', 'img/ceremony.webp', 1390, 941, '法師持香主持法儀', '', ''));
     /* C. 選擇燈別：紅燈籠與梅枝 */
     put(document.querySelector('#lanterns .sectionline'), 'after', fig('yd-ph--band', 'img/lantern-plum.webp', 1300, 975, '新春紅燈籠與梅花', '', ''));
     /* D. 建院隨喜功德：金燭與供花 */
@@ -89,11 +88,11 @@ fig('yd-ph--tall', 'img/lighting-lamp.webp', 1100, 941, '法師於法儀中點�
     /* F. 匯款確認之前：道場新春布置 */
     put(review, 'after', fig('sd-room', 'img/spring-room.webp', 1300, 975, '靈元院道場新春布置', '', ''));
   }
-  /* 燈別按鈕配色：依燈名標記，不受後台排序影響 */
-  var TONES = [['無極老母', 'yellow'], ['瑤池金母', 'pink'], ['觀音', 'green'], ['太歲', 'blue']];
+  /* 燈別按鈕配色（同功德項目表：紅、金、藍、綠）：依燈名標記，不受後台排序影響 */
+  var TONES = [['無極老母', 'red'], ['瑤池金母', 'gold'], ['觀音', 'blue'], ['太歲', 'green']];
   function toneTabs() {
     document.querySelectorAll('#lampFamilies [data-yd-tab]').forEach(function (b) {
-      TONES.forEach(function (t) { if (b.textContent.indexOf(t[0]) > -1) b.setAttribute('data-tone', t[1]); });
+      TONES.forEach(function (t) { if (b.textContent.indexOf(t[0]) < 0) return; b.setAttribute('data-tone', t[1]); var f = document.getElementById(b.getAttribute('aria-controls')); if (f) f.setAttribute('data-tone', t[1]); });
     });
   }
   /* 每個區塊邊角停一盞燈 */
