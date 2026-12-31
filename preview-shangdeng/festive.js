@@ -18,43 +18,45 @@
       cards[i].setAttribute('data-yd-icon', kindOf(t ? t.textContent : ''));
     }
   }
-  /* 霧湖放燈：七盞立體蓮花燈浮在湖面（位置與大小依透視，純裝飾） */
+  /* 新春廳堂：高掛紅燈籠、梅枝，供桌上七盞蓮花燈一字排開（純裝飾） */
   function garland() {
-    var lake = document.getElementById('sdLake');
-    if (!lake || lake.querySelector('.sd-lamps')) return;
-    var g = document.createElement('div');
-    g.className = 'sd-lamps'; g.setAttribute('aria-hidden', 'true');
-    for (var i = 1; i <= 7; i++) g.insertAdjacentHTML('beforeend', '<span class="sd-lamp l' + i + '"><img src="dream/lamp-' + i + '.webp" width="480" height="400" alt="" decoding="async"><img class="rf" src="dream/lamp-' + i + '.webp" width="480" height="400" alt="" decoding="async"></span>');
-    lake.insertBefore(g, lake.firstChild);
-    lake.insertAdjacentHTML('afterbegin', '<div class="sd-scene" aria-hidden="true"></div>');
-    lake.insertAdjacentHTML('beforeend', '<div class="sd-mist" aria-hidden="true"><i></i><i></i></div><canvas class="sd-motes" aria-hidden="true"></canvas>');
-    motion(lake);
+    var hall = document.getElementById('sdHall');
+    if (!hall || hall.querySelector('.sd-scene')) return;
+    var img = function (cls, src, w, h) { return '<img class="' + cls + '" src="dream/' + src + '.webp" width="' + w + '" height="' + h + '" alt="" decoding="async">'; }, lamps = '';
+    for (var i = 1; i <= 7; i++) lamps += '<span class="sd-lamp" style="--i:' + i + '">' + img('', 'lamp-' + i, 480, 400) + '</span>';
+    hall.insertAdjacentHTML('afterbegin', '<div class="sd-scene" aria-hidden="true">' + img('sd-lantern n1', 'lantern', 360, 697) + img('sd-lantern n2', 'lantern', 360, 697) + img('sd-lantern n3', 'lantern', 360, 697) + img('sd-plum', 'plum-branch', 1000, 591) + '<div class="sd-altar"></div><div class="sd-lamps">' + lamps + '</div></div>');
+    hall.insertAdjacentHTML('beforeend', '<canvas class="sd-motes" aria-hidden="true"></canvas>');
+    motion(hall);
   }
-  /* 景深與飄光：只在湖面可見時執行；「減少動態效果」時不啟動 */
-  function motion(lake) {
+  /* 金粉上揚、梅瓣飄落：只在畫面內執行；「減少動態效果」時不啟動 */
+  function motion(hall) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var cv = lake.querySelector('.sd-motes'), c = cv.getContext('2d'), on = false, w = 0, h = 0, m = [], px = 0, tx = 0, last = 0;
-    function size() { w = cv.width = Math.round(lake.clientWidth / 2); h = cv.height = Math.round(lake.clientHeight / 2); }
-    function mote(p, any) { p.x = Math.random() * w; p.y = any ? h * (.3 + Math.random() * .6) : h * (.55 + Math.random() * .35); p.r = .5 + Math.random() * 1.7; p.v = .08 + Math.random() * .2; p.s = Math.random() * 6.3; p.life = any ? Math.random() : 0; return p; }
-    size(); for (var i = 0; i < (innerWidth < 741 ? 26 : 54); i++) m.push(mote({}, true));
+    var cv = hall.querySelector('.sd-motes'), c = cv.getContext('2d'), on = false, w = 0, h = 0, m = [], f = [], px = 0, tx = 0, last = 0, small = innerWidth < 741;
+    function size() { w = cv.width = Math.round(hall.clientWidth / 1.5); h = cv.height = Math.round(hall.clientHeight / 1.5); }
+    function mote(p, any) { p.x = Math.random() * w; p.y = h * (.1 + Math.random() * .5); p.r = .6 + Math.random() * 1.6; p.v = .06 + Math.random() * .16; p.s = Math.random() * 6.3; p.life = any ? Math.random() : 0; return p; }
+    function petal(p, any) { p.x = w * (.35 + Math.random() * .7); p.y = any ? Math.random() * h * .6 : h * (Math.random() * .2); p.r = 3 + Math.random() * 3.4; p.v = .35 + Math.random() * .4; p.s = Math.random() * 6.3; p.c = Math.random() < .5 ? '201,84,74' : '224,142,128'; return p; }
+    size(); for (var i = 0; i < (small ? 18 : 40); i++) m.push(mote({}, true)); for (i = 0; i < (small ? 7 : 14); i++) f.push(petal({}, true));
     addEventListener('resize', size, { passive: true });
-    if (matchMedia('(hover:hover) and (pointer:fine)').matches) lake.addEventListener('pointermove', function (e) { tx = e.clientX / innerWidth - .5; }, { passive: true });
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) hall.addEventListener('pointermove', function (e) { tx = e.clientX / innerWidth - .5; }, { passive: true });
     function frame(t) {
       if (!on) return; requestAnimationFrame(frame);
       if (t - last < 30) return; last = t;
-      px += (tx - px) * .05;
-      lake.style.setProperty('--px', px.toFixed(4));
-      lake.style.setProperty('--py', Math.max(-1, Math.min(1, -lake.getBoundingClientRect().top / innerHeight)).toFixed(4));
+      px += (tx - px) * .05; hall.style.setProperty('--px', px.toFixed(4));
       c.clearRect(0, 0, w, h);
       m.forEach(function (p) {
-        p.life += .0035; p.y -= p.v; p.x += Math.sin(t / 1900 + p.s) * .16;
-        if (p.life > 1) mote(p);
-        var a = Math.sin(Math.PI * p.life) * (.5 + .3 * Math.sin(t / 430 + p.s)), R = p.r * 5, g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
-        g.addColorStop(0, 'rgba(255,238,196,' + a + ')'); g.addColorStop(.25, 'rgba(226,186,112,' + a * .5 + ')'); g.addColorStop(1, 'rgba(201,160,99,0)');
+        p.life += .0035; p.y -= p.v; p.x += Math.sin(t / 1900 + p.s) * .14; if (p.life > 1) mote(p);
+        var a = Math.sin(Math.PI * p.life) * (.5 + .3 * Math.sin(t / 430 + p.s)), R = p.r * 4.5, g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
+        g.addColorStop(0, 'rgba(255,238,196,' + a + ')'); g.addColorStop(.25, 'rgba(236,198,122,' + a * .5 + ')'); g.addColorStop(1, 'rgba(214,170,99,0)');
         c.fillStyle = g; c.fillRect(p.x - R, p.y - R, R * 2, R * 2);
       });
+      f.forEach(function (p) {
+        p.y += p.v; p.x += Math.sin(t / 1300 + p.s) * .5 - .22; if (p.y > h * .64) petal(p);
+        var a = Math.min(1, (h * .64 - p.y) / (h * .1)) * .85;
+        c.save(); c.translate(p.x, p.y); c.rotate(t / 1700 + p.s); c.scale(1, .45 + .4 * Math.abs(Math.sin(t / 900 + p.s)));
+        c.fillStyle = 'rgba(' + p.c + ',' + a + ')'; c.beginPath(); c.moveTo(0, p.r); c.bezierCurveTo(p.r * 1.3, p.r * .2, p.r * .8, -p.r, 0, -p.r * .75); c.bezierCurveTo(-p.r * .8, -p.r, -p.r * 1.3, p.r * .2, 0, p.r); c.fill(); c.restore();
+      });
     }
-    new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !on) { on = true; requestAnimationFrame(frame); } else on = v; }).observe(lake);
+    new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !on) { on = true; requestAnimationFrame(frame); } else on = v; }).observe(hall);
   }
   /* 照片分散在報名流程各處，各自配合所在區塊的文案 */
   function fig(cls, src, w, h, alt, title, text) {
@@ -74,12 +76,13 @@
     /* A. 報名表開頭：春滿福（直幅，維持原比例，旁邊配文字） */
     put(head || document.querySelector('section.panel.reveal'), 'before',
       '<section class="yd-feature" aria-label="點亮心燈"><div class="yd-feature__txt"><h2>點亮心燈</h2><p>新春伊始，金光遍照，道場點起新年第一盞光明。</p><p>邀請您以一盞燈祈福迎新，為自己與家人點亮平安、接引新年吉祥。</p></div>' +
-      fig('sd-a', 'img/lighting-lamp.webp', 1100, 941, '法師於法儀中點燃供燈', '', '') + fig('sd-b', 'img/entrance.webp', 1000, 750, '靈元院門面與新春花藝', '', '') + '</section>', 'div');
+      fig('sd-a', 'img/lighting-lamp.webp', 1100, 941, '法師於法儀中點燃供燈', '', '') + '</section>', 'div');
     /* B. 登記人資料之後：法儀現場，與欄位左右切齊 */
     var name = document.getElementById('name'), first = name && name.closest('.panel');
     put(first, 'after', fig('sd-line', 'img/ceremony.webp', 1390, 941, '法師持香主持法儀', '', ''));
-    /* C. 選擇燈別：紅燈籠與梅枝 */
-    put(document.querySelector('#lanterns .sectionline'), 'after', fig('yd-ph--band', 'img/lantern-plum.webp', 1300, 975, '新春紅燈籠與梅花', '', ''));
+    /* C. 選擇燈別：靈元院門面與花藝（在欄位內，不加框）；紅燈籠改為 02 與 03 之間的穿插圖 */
+    put(document.querySelector('#lanterns .sectionline'), 'after', fig('yd-ph--band', 'img/entrance.webp', 1000, 750, '靈元院門面與新春花藝', '', ''));
+    put(document.getElementById('lanterns'), 'after', fig('sd-line sd-red', 'img/lantern-plum.webp', 1300, 975, '新春紅燈籠與梅花', '', ''));
     /* D. 建院隨喜功德：金燭與供花 */
     put(document.querySelector('#donationSection > h3'), 'after', fig('yd-ph--band', 'img/candle-flowers.webp', 1300, 975, '供桌上的金色蠟燭與供花', '', ''));
     /* E. 明細之前：梅花特寫 */
