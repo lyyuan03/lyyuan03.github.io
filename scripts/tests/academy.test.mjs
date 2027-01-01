@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { build, renderCourse, visibleCourses } from '../build-academy.mjs';
+import { build, onlineCourses, renderCourse, renderOnline, visibleCourses } from '../build-academy.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../../academy/courses.json', import.meta.url), 'utf8'));
 const OPTIONAL = ['課程核心介紹', '授課老師', '適合修習對象', '修習前置條件', '學習目標', '課程章節', '上課資訊', '試閱內容', '課程講義', '修習注意事項', '常見問題'];
@@ -40,4 +40,33 @@ test('線上課程頁列出全部八門課，外部連結只用 https', () => {
 });
 test('不含購買與報名用語按鈕', () => {
   for (const html of Object.values(build(data))) assert.ok(!/立即(購買|報名)|加入購物車/.test(html));
+});
+
+test('線上課程：八張封面存在，提問、錨點與導引都對得上', () => {
+  const html = build(data)['academy/online.html'];
+  const all = onlineCourses(data.online);
+  assert.deepEqual(all.map((c) => c.id).sort(), ['01', '02', '03', '04', '05', '06', '07', '08']);
+  for (const c of all) {
+    assert.ok(existsSync(new URL(`../..${c.cover.src}`, import.meta.url)), c.cover.src);
+    assert.ok(html.includes(c.cover.src) && html.includes(c.question), c.id);
+    assert.equal(html.split(`id="${c.anchor}"`).length, 2, c.anchor);
+  }
+  for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), id);
+});
+test('綠界課程顯示報名品名、售價與 30 天期限', () => {
+  const html = build(data)['academy/online.html'];
+  const ecpay = onlineCourses(data.online).filter((c) => (c.url || '').includes('ecpay'));
+  assert.deepEqual(ecpay.map((c) => c.id).sort(), ['01', '02', '03', '05', '06', '08']);
+  for (const c of ecpay) for (const v of [c.formName, c.price, c.access]) assert.ok(v && html.includes(v), c.id);
+});
+test('04 不套用綠界規則，07 只有介紹、沒有購買連結', () => {
+  const by = Object.fromEntries(onlineCourses(data.online).map((c) => [c.id, c]));
+  assert.ok(!by['04'].price && !by['04'].access);
+  assert.ok(by['07'].closed && !by['07'].url && !by['07'].price);
+  const html = build(data)['academy/online.html'];
+  const block = html.slice(html.indexOf('id="terms-07"'), html.indexOf('</details>', html.indexOf('id="terms-07"')));
+  assert.ok(!block.includes('<a '));
+  const bad = structuredClone(data);
+  bad.online.groups[2].courses[0].url = 'https://example.com/';
+  assert.throws(() => renderOnline(bad));
 });
