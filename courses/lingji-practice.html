@@ -178,6 +178,9 @@ html{scroll-padding-top:116px}.container,.narrow{width:calc(100% - 40px)}
 .lp-hero-photo{height:auto}.lp-hero-photo img{object-position:50% 14%}
 .lp-hero-photo:after{background:linear-gradient(90deg,var(--deep),transparent 26%)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+/* 會員列（site-auth-nav.js）出現後，章節選單往下讓位 */
+body.site-auth-enabled .course-subnav{top:104px}html:has(body.site-auth-enabled){scroll-padding-top:176px}
+@media(max-width:768px){body.site-auth-enabled .course-subnav{top:110px}html:has(body.site-auth-enabled){scroll-padding-top:168px}}
 </style>
 <link rel="stylesheet" href="/site-footer.css?v=6152ecf0">
 <link rel="stylesheet" href="/course-instructor.css?v=a997730d">
