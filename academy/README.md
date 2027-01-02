@@ -46,4 +46,4 @@ Hallmark（MIT，https://github.com/Nutlope/hallmark ）；Unslop by Damir Sokol
 建議 Firestore `academyCourses/{slug}` 存公開欄位（同上），於 `admin.html` 增加編輯分頁；部署時比照 `scripts/build-shorts.mjs` 讀取已發布資料產生靜態頁。影片、講義、觀看權限放另一組受保護集合與 Storage，沿用既有會員資格判定。Firestore 規則屬受保護核心，需另開 PR 並經同意。
 
 ## 上線前
-頁面目前帶 `noindex`。內容定案後移除產生器中的該行並重新產生。
+只有 `academy/online.html` 開放搜尋收錄（2027-01-02），標題、摘要、分享圖填在 `online.seo`，結構化資料由產生器依課程資料輸出。學院首頁與建構中的課程頁維持 `noindex`；日後要開放時，在 `page()` 傳入 `index: true`，並把網址加進 `scripts/build-shorts.mjs` 的 `PAGES`。

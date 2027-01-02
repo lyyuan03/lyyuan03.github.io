@@ -48,7 +48,12 @@ function chrome() {
   };
 }
 
-function page({ title, description, path, body, ui }) {
+const SITE = 'https://lyyuan.tw';
+const jsonLd = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+
+// index 預設 false：建構中的課程與學院首頁維持 noindex，只有明確開放的頁面可收錄。
+function page({ title, description, path, body, ui, index = false, social = {}, schema }) {
+  const image = social.image;
   return `<!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -56,16 +61,21 @@ function page({ title, description, path, body, ui }) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="robots" content="noindex">
+<meta name="robots" content="${index ? 'index,follow,max-image-preview:large' : 'noindex'}">
 <meta name="theme-color" content="#080d07">
 <link rel="canonical" href="https://lyyuan.tw${path}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="靈元院">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}">
+<meta property="og:title" content="${esc(social.title || title)}">
+<meta property="og:description" content="${esc(social.description || description)}">
 <meta property="og:url" content="https://lyyuan.tw${path}">
-<meta property="og:image" content="https://lyyuan.tw/logo.png">
+<meta property="og:image" content="${SITE}${esc(image ? image.src : '/logo.png')}">${image ? `
+<meta property="og:image:width" content="${Number(image.width)}">
+<meta property="og:image:height" content="${Number(image.height)}">
+<meta property="og:image:alt" content="${esc(image.alt)}">
+<meta name="twitter:card" content="summary_large_image">` : ''}${schema ? `
+${jsonLd(schema)}` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap">
 <script src="/analytics-config.js"></script>
@@ -202,6 +212,31 @@ ${has(c.formName) ? `<h4>綠界報名品名</h4><p class="ac-form-name">${esc(c.
 ${has(c.closed) ? `<p class="ac-closed">${esc(c.closed)}</p>` : `<p class="ac-actions">${outLink(c.url, c.linkLabel || '到綠界選課報名', c.name)}</p>`}
 </div></details>`;
 
+// 結構化資料只取頁面上看得到的內容；暫不開放報名的課程不標價格與上課方式。
+export function onlineSchema(o) {
+  const url = `${SITE}/academy/online.html`;
+  const org = { '@id': `${SITE}/#organization` };
+  const course = (c) => {
+    const price = Number(String(c.price || '').replace(/[^\d]/g, ''));
+    return {
+      '@type': 'Course', '@id': `${url}#${c.anchor}`, url: `${url}#${c.anchor}`, name: c.name, description: c.desc,
+      image: SITE + c.cover.src, inLanguage: 'zh-Hant', provider: org,
+      ...(has(c.closed) ? {} : { hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', ...(c.duration ? { courseWorkload: c.duration } : {}) } }),
+      ...(price && safeUrl(c.url) ? { offers: { '@type': 'Offer', category: 'Paid', price, priceCurrency: 'TWD', url: c.url } } : {}),
+    };
+  };
+  return { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Organization', '@id': `${SITE}/#organization`, name: '靈元院', alternateName: 'Ling Yuan Yuan', url: `${SITE}/`, logo: `${SITE}/logo.png`,
+      sameAs: ['https://www.youtube.com/@lyyuan03', 'https://www.instagram.com/lyyuan03/', 'https://t.me/lyyuan_channel'] },
+    { '@type': 'CollectionPage', '@id': `${url}#webpage`, url, name: o.seo.title, description: o.seo.description, inLanguage: 'zh-Hant', publisher: org,
+      breadcrumb: { '@id': `${url}#breadcrumb` }, mainEntity: { '@id': `${url}#course-list` } },
+    { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [['首頁', `${SITE}/`], ['修習學院', `${SITE}/academy/`], [o.title, url]]
+      .map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
+    { '@type': 'ItemList', '@id': `${url}#course-list`, name: o.title, itemListElement: onlineCourses(o).map((c, i) => ({ '@type': 'ListItem', position: i + 1, item: course(c) })) },
+    { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: o.before.map((b) => ({ '@type': 'Question', name: b.t, acceptedAnswer: { '@type': 'Answer', text: b.d } })) },
+  ] };
+}
+
 export function renderOnline(data, ui = chrome()) {
   const o = data.online;
   const f = o.featured;
@@ -226,7 +261,7 @@ ${courseDetails(c)}</div>
   const body = `<header class="ac-online-hero">
 ${img(o.heroImage, 'fetchpriority="high"')}
 <div class="ac-wrap">
-<p class="ac-crumb"><a href="/academy/">靈元院・修習學院</a></p>
+<nav class="ac-crumb" aria-label="麵包屑"><a href="/">首頁</a>／<a href="/academy/">修習學院</a>／<span aria-current="page">${esc(o.title)}</span></nav>
 <h1>${esc(o.title)}</h1>
 <p class="ac-lead">${esc(o.lead)}</p>
 <div class="ac-intro">${paras(o.intro)}</div>
@@ -255,8 +290,13 @@ ${groups}
 <div class="ac-wrap"><h2 id="before-title">報名和上課</h2><p>${esc(o.note)}</p>
 <dl>${o.before.map((b) => `<div><dt>${esc(b.t)}</dt><dd>${esc(b.d)}</dd></div>`).join('')}</dl></div>
 </section>
-<div class="ac-back"><a class="ac-button ac-button-quiet" href="/academy/">回到修習學院</a></div>`;
-  return page({ title: '線上課程｜靈元院・修習學院', description: `${o.lead}。${o.entry.text}`, path: '/academy/online.html', body, ui });
+${o.reading ? `<section class="section ac-related ac-reading" aria-labelledby="reading-title">
+<div class="ac-wrap ac-split"><div><h2 id="reading-title">${esc(o.reading.title)}</h2><p class="section-intro">${esc(o.reading.lead)}</p></div>
+<ul>${o.reading.items.map((r) => `<li><a href="${esc(safeUrl(r.url))}"><span>${esc(r.title)}</span></a></li>`).join('')}</ul></div>
+</section>` : ''}
+<div class="ac-back"><p>想面對面上課？<a href="/courses/">看實體課程與講座</a></p><a class="ac-button ac-button-quiet" href="/academy/">回到修習學院</a></div>`;
+  return page({ title: o.seo.title, description: o.seo.description, path: '/academy/online.html', body, ui, index: true,
+    social: { title: o.seo.socialTitle, description: o.seo.socialDescription, image: o.seo.image }, schema: onlineSchema(o) });
 }
 
 export function renderCourse(data, course, ui = chrome()) {

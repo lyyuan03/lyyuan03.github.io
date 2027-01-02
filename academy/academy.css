@@ -199,3 +199,4 @@
   .ac *{animation:none!important;transition:none!important}
   .ac-entry a:hover img{transform:none}
 }
+.ac nav.ac-crumb a{padding-block:4px}.ac-reading{background:var(--ac-paper-2)}.ac-reading+.ac-back{padding-block-start:48px}

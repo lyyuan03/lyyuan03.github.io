@@ -29,9 +29,17 @@ ${json({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListEl
   return template.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, () => head).replace(/<main class="sv-section" id="sv-video">[\s\S]*?<\/main>/, () => body);
 }
 
+// 固定收錄的公開頁。只放可公開收錄的頁面；建構中、會員限定與 noindex 頁不得列入。
+export const PAGES = ["/", "/academy/online.html", "/courses/", "/courses/lingji-practice.html"];
+
 export function sitemap(videos) {
   const items = videos.map((v) => `<url><loc>${SITE}${pageUrl(v.slug)}</loc><video:video><video:thumbnail_loc>${esc(absolute(coverOf(v)))}</video:thumbnail_loc><video:title>${esc(v.title)}</video:title><video:description>${esc((v.summary || v.title).slice(0, 500))}</video:description>${youtubeId(v.youtubeUrl) ? `<video:player_loc>https://www.youtube.com/embed/${youtubeId(v.youtubeUrl)}</video:player_loc>` : httpsUrl(v.videoFile) ? `<video:content_loc>${esc(v.videoFile)}</video:content_loc>` : ""}</video:video></url>`);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n<url><loc>${SITE}/shorts/</loc></url>\n${items.join("\n")}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${[...PAGES, "/shorts/"].map((p) => `<url><loc>${SITE}${p}</loc></url>`).join("\n")}\n${items.join("\n")}\n</urlset>\n`;
+}
+
+function writeSeoFiles(videos) {
+  writeFileSync("sitemap.xml", sitemap(videos));
+  writeFileSync("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 }
 
 async function main() {
@@ -42,15 +50,15 @@ async function main() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     videos = (await res.json()).filter((r) => r.document).map((r) => ({ ...decode({ mapValue: r.document }), slug: r.document.name.split("/").pop() }));
   } catch (error) {
-    console.log(`::warning title=短影音靜態頁未產生::${error.message}`); return;
+    console.log(`::warning title=短影音靜態頁未產生::${error.message}`);
+    writeSeoFiles([]); return;
   }
   const template = readFileSync("shorts/video.html", "utf8");
   for (const v of videos.filter((x) => SLUG_RE.test(x.slug))) {
     mkdirSync(`shorts/${v.slug}`, { recursive: true });
     writeFileSync(`shorts/${v.slug}/index.html`, renderPage(template, v));
   }
-  writeFileSync("sitemap.xml", sitemap(videos.filter((x) => SLUG_RE.test(x.slug))));
-  writeFileSync("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+  writeSeoFiles(videos.filter((x) => SLUG_RE.test(x.slug)));
   console.log(`短影音靜態頁：${videos.length} 支`);
 }
 

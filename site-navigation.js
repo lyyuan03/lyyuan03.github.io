@@ -44,6 +44,15 @@
       }
     }
 
+    // 線上課程總覽：放在「課程」子選單第一項，全站（含文選）共用此腳本補入。
+    const courseList = nav.querySelector(".global-nav-sublist");
+    if (courseList && !courseList.querySelector("[data-online-courses-link]")) {
+      const onlineItem = document.createElement("li");
+      onlineItem.innerHTML = '<a href="/academy/online.html" data-online-courses-link>線上課程總覽（八門）</a>';
+      courseList.prepend(onlineItem);
+      if (currentPath === "/academy/online.html") onlineItem.querySelector("a").setAttribute("aria-current", "page");
+    }
+
     if (!nav.querySelector("#global-nav-services")) {
       const articleTrigger = nav.querySelector('[aria-controls="global-nav-articles"]');
       const articleItem = articleTrigger?.closest(".global-nav-item");
