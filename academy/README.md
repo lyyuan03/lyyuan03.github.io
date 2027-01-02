@@ -20,6 +20,7 @@
 
 - `featured` 與 `groups[].courses[]` 欄位相同：`id`、`name`、`anchor`、`cover`、`question`、`desc`、`who`、`facts[]`、`label`（展開鈕文字）、`chapters[{title,lessons[],nth,official}]`（`nth` 如「第一堂」；`official` 為正式課綱名稱，選填）。
 - 綠界課程另填 `formName`（照綠界品名原字）、`price`、`access`、`url`。官網課名用「奧祕」，綠界品名保留「奧秘」。
+- `tag` 為課名上方的用途標示（例：07 的「會員前行課程」）；`note` 可填單一字串或陣列。
 - 暫不開放報名的課程填 `closed`，不得填 `url`，產生器會擋下。
 - 封面放 `assets/academy/online/`，1600 × 900 WebP，圖上已有課名，不再疊字、不翻轉。
 

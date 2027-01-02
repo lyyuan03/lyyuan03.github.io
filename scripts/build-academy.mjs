@@ -207,7 +207,7 @@ const courseDetails = (c) => `<details class="ac-more-info" id="${esc(c.anchor)}
 <h4>適合對象</h4><p>${esc(c.who)}</p>
 ${outline(c)}
 ${has(c.access) ? `<h4>觀看期限</h4><p>${esc(c.access)}</p>` : ''}
-${has(c.note) ? `<p class="ac-remark">${esc(c.note)}</p>` : ''}
+${[].concat(c.note).filter(has).map((t) => `<p class="ac-remark">${esc(t)}</p>`).join('')}
 ${has(c.formName) ? `<h4>綠界報名品名</h4><p class="ac-form-name">${esc(c.formName)}</p>` : ''}
 ${has(c.closed) ? `<p class="ac-closed">${esc(c.closed)}</p>` : `<p class="ac-actions">${outLink(c.url, c.linkLabel || '到綠界選課報名', c.name)}</p>`}
 </div></details>`;
@@ -251,7 +251,7 @@ export function renderOnline(data, ui = chrome()) {
 <div class="ac-heading"><h2 id="${esc(g.id)}-title">${esc(g.title)}</h2><p>${esc(g.lead)}</p></div>
 <ul class="ac-cards">${g.courses.map((c) => `<li class="ac-card">
 <figure class="ac-cover">${img(c.cover, 'loading="lazy"')}</figure>
-<div><h3>${esc(c.name)}</h3>
+<div>${has(c.tag) ? `<p class="ac-tag">${esc(c.tag)}</p>` : ''}<h3>${esc(c.name)}</h3>
 <p class="ac-question">${esc(c.question)}</p>
 ${infoLine(c)}
 ${courseDetails(c)}</div>
