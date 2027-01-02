@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { PAGES } from '../build-shorts.mjs';
 import { build, onlineCourses, renderCourse, renderOnline, visibleCourses } from '../build-academy.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../../academy/courses.json', import.meta.url), 'utf8'));
@@ -69,4 +70,26 @@ test('04 不套用綠界規則，07 只有介紹、沒有購買連結', () => {
   const bad = structuredClone(data);
   bad.online.groups[2].courses[0].url = 'https://example.com/';
   assert.throws(() => renderOnline(bad));
+});
+test('只有線上課程總覽開放收錄，其他學院頁維持 noindex', () => {
+  for (const [path, html] of Object.entries(build(data))) {
+    const open = path === 'academy/online.html';
+    assert.equal(/name="robots" content="noindex"/.test(html), !open, path);
+    assert.equal(PAGES.includes(`/${path}`), open, path);
+  }
+  assert.ok(build(data)['academy/online.html'].includes('<link rel="canonical" href="https://lyyuan.tw/academy/online.html">'));
+});
+test('結構化資料與頁面內容一致，07 不標價格', () => {
+  const html = build(data)['academy/online.html'];
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+  const items = graph.find((x) => x['@type'] === 'ItemList').itemListElement.map((x) => x.item);
+  const all = onlineCourses(data.online);
+  assert.equal(items.length, 8);
+  items.forEach((it, i) => {
+    assert.equal(it.name, all[i].name);
+    assert.ok(html.includes(`id="${it.url.split('#')[1]}"`));
+    if (it.offers) assert.equal(`NT$${it.offers.price.toLocaleString('en-US')}`, all[i].price);
+    else assert.ok(['04', '07'].includes(all[i].id));
+  });
+  for (const q of graph.find((x) => x['@type'] === 'FAQPage').mainEntity) assert.ok(html.includes(q.name));
 });

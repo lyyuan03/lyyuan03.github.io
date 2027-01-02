@@ -112,7 +112,7 @@
     }
   ],
   "online": {
-    "title": "線上課程",
+    "title": "靈修線上課程",
     "lead": "靈修，從你遇到的那件事談起",
     "intro": [
       "靜坐時，手忽然抬了起來。回去問了三個人，聽到三種說法。這時候，你想弄清楚的是身體怎麼了，還是自己究竟在修什麼？",
@@ -238,7 +238,8 @@
       "url": "https://page.cashier.ecpay.com.tw/forms/bsVA",
       "access": "開通後 30 天，期限內可重複觀看",
       "detail": "/courses/lingji-practice.html",
-      "preview": "https://www.youtube.com/watch?v=SHv1Hvi8pJc"
+      "preview": "https://www.youtube.com/watch?v=SHv1Hvi8pJc",
+      "duration": "PT4H"
     },
     "groups": [
       {
@@ -291,7 +292,8 @@
             "formName": "【靈修觀念必修課】宇色的靈修思路：從實修到修練元神的12堂課",
             "price": "NT$4,800",
             "url": "https://page.cashier.ecpay.com.tw/forms/bsVA",
-            "access": "開通後 30 天，期限內可重複觀看"
+            "access": "開通後 30 天，期限內可重複觀看",
+            "duration": "PT2H"
           },
           {
             "id": "03",
@@ -365,7 +367,8 @@
             ],
             "url": "https://maplebook.kaik.io/learning/soulawakening",
             "linkLabel": "到書適圈查看音訊章節",
-            "note": "本課程由書適圈平台提供，費用、觀看權限與期限請以平台顯示為準。"
+            "note": "本課程由書適圈平台提供，費用、觀看權限與期限請以平台顯示為準。",
+            "duration": "PT3H9M"
           },
           {
             "id": "05",
@@ -389,7 +392,8 @@
             "formName": "《請問財富》富足意識心法2堂線上修練課",
             "price": "NT$3,400",
             "url": "https://page.cashier.ecpay.com.tw/forms/bsVA",
-            "access": "開通後 30 天，期限內可重複觀看"
+            "access": "開通後 30 天，期限內可重複觀看",
+            "duration": "PT1H"
           },
           {
             "id": "06",
@@ -505,6 +509,40 @@
         "t": "可以退費嗎？",
         "d": "依綠界報名頁的購課注意事項，付款完成後不受理退費，費用也無法保留、延期或轉讓。報名前請先確認自己的帳號可以上線觀看。"
       }
-    ]
+    ],
+    "seo": {
+      "title": "靈修線上課程｜八門課程內容、費用與選課指引｜靈元院修習學院",
+      "description": "靈元院八門靈修線上課程，談在家自修、啟靈、元神、靈動與靈乩源流，也有覺醒、財富、關係與靜心題目。查看各課單元、費用、觀看期限與適合對象。",
+      "socialTitle": "靈修線上課程｜靈元院修習學院",
+      "socialDescription": "從你遇到的問題開始選課。八門課程的內容、費用與觀看期限，一頁看完。",
+      "image": {
+        "src": "/assets/academy/online/og-online.jpg",
+        "width": 1200,
+        "height": 630,
+        "alt": "靈元院修習學院靈修線上課程"
+      }
+    },
+    "reading": {
+      "title": "選課前，可以先讀",
+      "lead": "免費文選，談幾個常在課前被問到的問題。",
+      "items": [
+        {
+          "title": "元神覺醒後，一定會說靈語、寫天文、打靈拳嗎？",
+          "url": "/articles.html?id=yuanshen-awakening-lingyu-tianwen-lingquan"
+        },
+        {
+          "title": "靈修現實論：你問的不是通靈，你問的是你有沒有元神",
+          "url": "/articles.html?id=lingxiu-yuanshen-reality"
+        },
+        {
+          "title": "當靈修碰到鬼神、牽亡、前世與神通，我們究竟知道到哪裡？",
+          "url": "/articles.html?id=lingxiu-ghosts-past-lives-supernatural-knowing"
+        },
+        {
+          "title": "通靈人走到最後，最可怕的，是再也回不去",
+          "url": "/articles.html?id=tonglingren-wufa-huifu-putongren"
+        }
+      ]
+    }
   }
 }
