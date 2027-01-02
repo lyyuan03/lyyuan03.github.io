@@ -57,18 +57,18 @@ test('線上課程：八張封面存在，提問、錨點與導引都對得上',
 test('綠界課程顯示報名品名、售價與 30 天期限', () => {
   const html = build(data)['academy/online.html'];
   const ecpay = onlineCourses(data.online).filter((c) => (c.url || '').includes('ecpay'));
-  assert.deepEqual(ecpay.map((c) => c.id).sort(), ['01', '02', '03', '05', '06', '08']);
+  assert.deepEqual(ecpay.map((c) => c.id).sort(), ['01', '02', '03', '05', '06', '07', '08']);
   for (const c of ecpay) for (const v of [c.formName, c.price, c.access]) assert.ok(v && html.includes(v), c.id);
 });
-test('04 不套用綠界規則，07 只有介紹、沒有購買連結', () => {
+test('04 不套用綠界規則；07 為會員前行課程，不得承諾會員資格；填 closed 的課程不得有報名網址', () => {
   const by = Object.fromEntries(onlineCourses(data.online).map((c) => [c.id, c]));
   assert.ok(!by['04'].price && !by['04'].access);
-  assert.ok(by['07'].closed && !by['07'].url && !by['07'].price);
   const html = build(data)['academy/online.html'];
   const block = html.slice(html.indexOf('id="terms-07"'), html.indexOf('</details>', html.indexOf('id="terms-07"')));
-  assert.ok(!block.includes('<a '));
+  for (const v of ['報名會員入門課程', '購買本課程不等於自動取得會員資格', '養生產品', '不受理退費']) assert.ok(block.includes(v), v);
+  assert.equal(by['07'].tag, '會員前行課程');
   const bad = structuredClone(data);
-  bad.online.groups[2].courses[0].url = 'https://example.com/';
+  bad.online.groups[2].courses[0].closed = '暫停';
   assert.throws(() => renderOnline(bad));
 });
 test('只有線上課程總覽開放收錄，其他學院頁維持 noindex', () => {
@@ -79,7 +79,7 @@ test('只有線上課程總覽開放收錄，其他學院頁維持 noindex', () 
   }
   assert.ok(build(data)['academy/online.html'].includes('<link rel="canonical" href="https://lyyuan.tw/academy/online.html">'));
 });
-test('結構化資料與頁面內容一致，07 不標價格', () => {
+test('結構化資料與頁面內容一致', () => {
   const html = build(data)['academy/online.html'];
   const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
   const items = graph.find((x) => x['@type'] === 'ItemList').itemListElement.map((x) => x.item);
@@ -89,13 +89,13 @@ test('結構化資料與頁面內容一致，07 不標價格', () => {
     assert.equal(it.name, all[i].name);
     assert.ok(html.includes(`id="${it.url.split('#')[1]}"`));
     if (it.offers) assert.equal(`NT$${it.offers.price.toLocaleString('en-US')}`, all[i].price);
-    else assert.ok(['04', '07'].includes(all[i].id));
+    else assert.equal(all[i].id, '04');
   });
   for (const q of graph.find((x) => x['@type'] === 'FAQPage').mainEntity) assert.ok(html.includes(q.name));
 });
-test('07 在全站都沒有報名連結，兩堂課名與獨立介紹頁一致', () => {
+test('07 的名稱與報名入口兩頁一致，兩堂課名與獨立介紹頁一致', () => {
   const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
-  assert.ok(!/<a [^>]*href="https:[^>]*>[^<]*身心療遇養護/.test(read('courses/index.html') + build(data)['academy/online.html']));
+  for (const v of ['身心療遇養護｜會員入門必修課', '會員前行課程', '報名會員入門課程']) for (const html of [read('courses/index.html'), build(data)['academy/online.html']]) assert.ok(html.includes(v) && !html.includes('暫不開放報名'), v);
   const detail = read('courses/lingji-practice.html').replace(/<br>/g, '');
   for (const c of data.online.featured.chapters) for (const v of [c.nth, c.title, c.official]) assert.ok(detail.includes(v), v);
 });
