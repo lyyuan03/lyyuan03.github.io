@@ -1656,7 +1656,20 @@ loginButton.addEventListener("click", async () => {
     gateStatus.textContent = "登入失敗，請確認瀏覽器未封鎖彈出視窗。";
   }
 });
-logoutButton.addEventListener("click", () => signOut(auth));
+logoutButton.addEventListener("click", async () => {
+  // 離開後台會清掉編輯中的內容；尚未儲存、儲存中或儲存失敗時先確認。
+  const hasUnsavedWork = ["dirty", "saving", "error"].includes(saveStatusInline?.dataset.state);
+  if (hasUnsavedWork && !confirm("文章內容尚未儲存，登出後會遺失。確定要登出嗎？")) return;
+  logoutButton.disabled = true;
+  try {
+    await signOut(auth);
+    window.location.replace("/");
+  } catch (error) {
+    console.error("管理員登出失敗：", error);
+    logoutButton.disabled = false;
+    alert("目前無法登出，請稍後再試。");
+  }
+});
 
 window.addEventListener("activity-events-updated", (event) => {
   eventOptions = event.detail?.events || [];
