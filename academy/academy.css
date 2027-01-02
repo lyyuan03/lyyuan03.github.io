@@ -200,3 +200,4 @@
   .ac-entry a:hover img{transform:none}
 }
 .ac nav.ac-crumb a{padding-block:4px}.ac-reading{background:var(--ac-paper-2)}.ac-reading+.ac-back{padding-block-start:48px}
+.ac-outline-named{list-style:none;padding-inline-start:0}.ac-outline-named strong{font-family:var(--serif);font-size:19px;font-weight:500}.ac .ac-official{margin:0 0 4px;color:var(--ac-umber)}

@@ -93,3 +93,9 @@ test('結構化資料與頁面內容一致，07 不標價格', () => {
   });
   for (const q of graph.find((x) => x['@type'] === 'FAQPage').mainEntity) assert.ok(html.includes(q.name));
 });
+test('07 在全站都沒有報名連結，兩堂課名與獨立介紹頁一致', () => {
+  const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+  assert.ok(!/<a [^>]*href="https:[^>]*>[^<]*身心療遇養護/.test(read('courses/index.html') + build(data)['academy/online.html']));
+  const detail = read('courses/lingji-practice.html').replace(/<br>/g, '');
+  for (const c of data.online.featured.chapters) for (const v of [c.nth, c.title, c.official]) assert.ok(detail.includes(v), v);
+});

@@ -18,7 +18,7 @@
 ## 線上課程頁
 `courses.json` 的 `online` 區段產生 `academy/online.html`，學院首頁的入口用 `online.entry`（與 `featured` 分開）。舊 `/courses/` 原頁保留。
 
-- `featured` 與 `groups[].courses[]` 欄位相同：`id`、`name`、`anchor`、`cover`、`question`、`desc`、`who`、`facts[]`、`label`（展開鈕文字）、`chapters[]`。
+- `featured` 與 `groups[].courses[]` 欄位相同：`id`、`name`、`anchor`、`cover`、`question`、`desc`、`who`、`facts[]`、`label`（展開鈕文字）、`chapters[{title,lessons[],nth,official}]`（`nth` 如「第一堂」；`official` 為正式課綱名稱，選填）。
 - 綠界課程另填 `formName`（照綠界品名原字）、`price`、`access`、`url`。官網課名用「奧祕」，綠界品名保留「奧秘」。
 - 暫不開放報名的課程填 `closed`，不得填 `url`，產生器會擋下。
 - 封面放 `assets/academy/online/`，1600 × 900 WebP，圖上已有課名，不再疊字、不翻轉。

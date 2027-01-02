@@ -199,7 +199,7 @@ export function onlineCourses(o) {
 }
 
 const infoLine = (c) => `<ul class="ac-inline">${[...c.facts, c.price].filter(has).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
-const outline = (c) => has(c.chapters) ? `<h4>課程內容</h4><ol class="ac-outline">${c.chapters.map((h) => `<li>${esc(h.title)}${has(h.lessons) ? `<ul>${h.lessons.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ol>` : '';
+const outline = (c) => has(c.chapters) ? `<h4>課程內容</h4><ol class="ac-outline${c.chapters.every((h) => has(h.nth)) ? ' ac-outline-named' : ''}">${c.chapters.map((h) => `<li>${has(h.nth) ? `<strong>${esc(h.nth)}｜${esc(h.title)}</strong>` : esc(h.title)}${has(h.official) ? `<p class="ac-official">課綱名稱：${esc(h.official)}</p>` : ''}${has(h.lessons) ? `<ul>${h.lessons.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ol>` : '';
 // 報名前一定同時顯示綠界品名，七門課共用一張表單，學員要靠品名找課。
 const courseDetails = (c) => `<details class="ac-more-info" id="${esc(c.anchor)}"><summary>${esc(c.label)}</summary>
 <div>
