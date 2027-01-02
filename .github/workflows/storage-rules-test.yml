@@ -1,0 +1,33 @@
+name: Storage rules test (emulator only)
+
+# 只在模擬器中驗證 storage.rules，不使用任何憑證、不連正式資料、不部署。
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - storage.rules
+      - tests/storage/**
+      - .github/workflows/storage-rules-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  rules-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          mkdir -p /tmp/storage-test && cd /tmp/storage-test
+          npm init -y >/dev/null
+          npm i --legacy-peer-deps firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10
+          cp "$GITHUB_WORKSPACE/storage.rules" "$GITHUB_WORKSPACE/tests/storage/storage.test.mjs" .
+          echo '{"storage":{"rules":"storage.rules"},"emulators":{"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.json
+          npx firebase emulators:exec --only storage --project demo-storage "node --test storage.test.mjs"

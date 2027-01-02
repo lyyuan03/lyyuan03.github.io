@@ -13,6 +13,7 @@ service firebase.storage {
     match /articles/{allPaths=**} {
       allow read: if true;
       allow write: if isAdmin()
+        && request.auth.token.email_verified == true
         && request.resource.size < 10 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
     }

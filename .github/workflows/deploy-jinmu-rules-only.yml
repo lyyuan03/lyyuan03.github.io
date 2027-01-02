@@ -11,8 +11,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: firestore-rules-release
+  cancel-in-progress: false
+
 jobs:
   deploy-rules:
+    # 一般提交由 firebase-firestore.yml 部署；這裡只處理它刻意略過的 [jinmu-secure] 提交。
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[jinmu-secure]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
