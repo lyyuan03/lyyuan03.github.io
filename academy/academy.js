@@ -12,3 +12,21 @@
     io.observe(el);
   });
 })();
+
+// 由錨點（含選課導引）進來時，展開對應的課程說明。
+(() => {
+  const openTarget = () => {
+    const el = /^#[a-z]+-\d{2}$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    if (!el || el.tagName !== 'DETAILS') return;
+    el.open = true;
+    el.parentElement.scrollIntoView(); // 從課名開始看
+    el.querySelector('summary')?.focus({ preventScroll: true });
+  };
+  addEventListener('hashchange', openTarget);
+  // 同一個錨點重複點擊不會觸發 hashchange
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a && a.getAttribute('href') === location.hash) openTarget();
+  });
+  openTarget();
+})();
